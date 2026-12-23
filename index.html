@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v8 -->
+<!-- версия v9 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -168,7 +168,7 @@ main[hidden]{display:none}
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v8</span>
+      <span class="ver" id="ver">v9</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -246,7 +246,7 @@ main[hidden]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='8';
+var VER='9';
 var LS='projects_site_v1';
 var COLORS=['#3f7fa8','#4e9a7c','#8c5f9e','#a86a2f','#2f8f8f','#a8436a','#6b7f3a','#7a8087'];
 var STATUS=['new','work','done'];
@@ -763,6 +763,7 @@ document.addEventListener('DOMContentLoaded',function(){
     var tags=el('aTags').value.split(',').map(function(s){return s.trim().toLowerCase();}).filter(Boolean);
     store.articles.unshift({id:uid(),title:tt,url:u,text:tx,tags:tags,date:todayS()});
     save();el('aTitle').value='';el('aUrl').value='';el('aText').value='';el('aTags').value='';
+    aTag='';el('aSearch').value='';
     renderArticles();toast('Статья сохранена');
   };
   el('aSearch').addEventListener('input',renderArticles);
@@ -793,6 +794,7 @@ document.addEventListener('DOMContentLoaded',function(){
       }
       if(!obj.projects&&!obj.tasks)throw new Error('не тот файл');
       var res=mergeIncoming(obj);
+      aTag='';try{el('aSearch').value='';}catch(e){}
       save();renderProjects();renderGantt();renderArticles();
       toast('Добавлено проектов: '+res.added+', обновлено: '+res.upd+', задач: '+store.tasks.length);
     }catch(err){toast('Не получилось: '+err.message);}};
@@ -817,6 +819,14 @@ document.addEventListener('DOMContentLoaded',function(){
   if(!store.projects.length&&!store.tasks.length&&!store.articles.length&&!localStorage.getItem(LS)){
     renderProjects();
   }
+  window.addEventListener('storage',function(e){
+    if(e.key!==LOCKKEY||!KEY)return;
+    var lk=lockData();if(!lk||!lk.ct)return;
+    decStore(KEY,{iv:lk.iv,ct:lk.ct}).then(function(obj){
+      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];
+      renderProjects();renderGantt();renderArticles();
+    }).catch(function(){});
+  });
   if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
 });
 </script>
