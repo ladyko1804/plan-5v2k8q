@@ -1,11 +1,11 @@
 {
- "name": "Проекты — личный план",
- "short_name": "Проекты",
+ "name": "Koza Nostra",
+ "short_name": "Koza",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#f6f3ee",
- "theme_color": "#3f8c94",
+ "background_color": "#ffffff",
+ "theme_color": "#3d4db7",
  "icons": [
   {
    "src": "icon-192.png?v=1",
