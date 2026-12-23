@@ -1,124 +1,138 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v1 -->
+<!-- версия v3 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
-<title>Проекты</title>
+<title>Koza Nostra</title>
 <link rel="manifest" href="manifest.json">
 <style>
 :root{
-  --bg:#f6f3ee; --card:#ffffff; --ink:#2b2a26; --muted:#7b776d; --line:#e4ded3;
-  --acc:#3f8c94; --acc-d:#1c5b62; --warn:#b73855; --soft:#eef6f6;
+  --bg:#ffffff; --card:#ffffff; --ink:#22252b; --muted:#70788a; --line:#c9d2ea; --line2:#e4e9f5;
+  --acc:#3d4db7; --acc-d:#2c3a8f; --warn:#c0392b; --soft:#f2f4fb;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.45}
-a{color:var(--acc-d)}
-.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 22px 0}
-.toprow{display:flex;align-items:center;gap:12px;max-width:1240px;margin:0 auto}
-h1{font-size:23px;margin:0;font-weight:650;letter-spacing:-.2px}
-.ver{font-size:12px;color:var(--muted)}
+body{background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.45}
+a{color:var(--acc)}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.topbar{background:var(--acc);color:#fff}
+.toprow{display:flex;align-items:center;gap:12px;max-width:1240px;margin:0 auto;padding:14px 22px}
+h1{font-size:24px;margin:0;font-weight:700;letter-spacing:.2px}
+.ver{font-size:12px;color:rgba(255,255,255,.7)}
 .spacer{flex:1}
 .hbtns{display:flex;gap:6px;align-items:center}
-.iconbtn{width:38px;height:38px;border-radius:10px;border:1px solid transparent;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-.iconbtn:hover{background:var(--acc-d)}
+.iconbtn{width:38px;height:38px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.10);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.iconbtn:hover{background:rgba(255,255,255,.22)}
 .iconbtn svg{display:block;stroke:#fff}
-nav.tabs{display:flex;gap:4px;max-width:1240px;margin:12px auto 0;flex-wrap:wrap}
-nav.tabs button{border:0;background:transparent;padding:10px 16px;font:inherit;font-size:15px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;border-radius:8px 8px 0 0}
-nav.tabs button.on{color:var(--acc-d);border-bottom-color:var(--acc);font-weight:600;background:var(--soft)}
-main{max-width:1240px;margin:0 auto;padding:22px}
+nav.tabs{display:flex;gap:2px;max-width:1240px;margin:0 auto;padding:0 22px;flex-wrap:wrap}
+nav.tabs button{border:0;background:transparent;padding:14px 16px 12px;font:inherit;font-size:12.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
+nav.tabs button.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:700}
+main{max-width:1240px;margin:0 auto;padding:24px 22px}
 main[hidden]{display:none}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
-.btn:hover{border-color:var(--acc);color:var(--acc-d)}
+.btn{border:1px solid var(--line);background:#fff;color:var(--acc);padding:8px 14px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;letter-spacing:.2px}
+.btn:hover{border-color:var(--acc);background:var(--soft)}
 .btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn.primary:hover{background:var(--acc-d);color:#fff}
-.btn.small{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn.small{padding:5px 10px;font-size:12.5px;border-radius:5px}
 .btn.danger{color:var(--warn)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .empty{color:var(--muted);font-size:14px;padding:18px 0}
 /* проекты */
-.proj{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:16px;overflow:hidden}
-.proj-head{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
-.dot{width:12px;height:12px;border-radius:50%;flex:none}
-.pname{font-weight:600;font-size:17px;cursor:pointer}
-.pmeta{color:var(--muted);font-size:13px}
-.pbar{width:150px;height:7px;border-radius:6px;background:#eae5da;overflow:hidden}
+.proj{background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:16px;overflow:hidden}
+.proj-head{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line2)}
+.dot{width:10px;height:10px;border-radius:2px;flex:none}
+.pname{font-weight:700;font-size:17px;cursor:pointer;color:var(--ink)}
+.pmeta{color:var(--muted);font-size:12px;letter-spacing:.3px;text-transform:uppercase}
+.pbar{width:150px;height:5px;background:var(--line2);overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--acc)}
-.pbody{padding:6px 8px 10px}
-.trow{display:grid;grid-template-columns:112px 1fr 62px 62px 130px 46px 26px;gap:8px;align-items:center;padding:7px 8px;border-radius:10px}
-.trow:hover{background:#faf8f4}
+.pnum{font-size:22px;font-weight:700;color:var(--acc);line-height:1;min-width:64px;text-align:right}
+.pbody{padding:4px 8px 8px}
+.trow{display:grid;grid-template-columns:112px 1fr 62px 62px 130px 46px 26px;gap:8px;align-items:center;padding:9px 10px;border-bottom:1px solid var(--line2);border-radius:0}
+.trow:hover{background:var(--soft)}
 .trow .tn{font-size:14.5px;cursor:pointer}
 .trow .td{font-size:12.5px;color:var(--muted);white-space:nowrap}
-.tstat{border:0;background:#efece5;color:var(--ink);border-radius:999px;padding:4px 8px;font-size:12px;cursor:pointer;white-space:nowrap;width:100%;text-align:center;overflow:hidden;text-overflow:ellipsis}
-.tstat.work{background:#e2f0f1;color:var(--acc-d)}
-.tstat.done{background:#e5efe1;color:#3c6b35}
-.tstat.late{background:#f7e3e7;color:var(--warn)}
-.tbar{height:6px;border-radius:5px;background:#eae5da;overflow:hidden}
+.tstat{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:4px;padding:4px 8px;font-size:11.5px;cursor:pointer;white-space:nowrap;width:100%;text-align:center;overflow:hidden;text-overflow:ellipsis;letter-spacing:.2px}
+.tstat.work{background:var(--soft);color:var(--acc);border-color:var(--acc)}
+.tstat.done{background:#eef3ee;color:#2f6b3a;border-color:#9dbfa4}
+.tstat.late{background:#fbeeec;color:var(--warn);border-color:#e0b0a8}
+.tbar{height:5px;background:var(--line2);overflow:hidden}
 .tbar i{display:block;height:100%;background:var(--acc)}
-.tdel{border:0;background:transparent;color:#b8b2a6;font-size:18px;cursor:pointer;line-height:1}
+.tdel{border:0;background:transparent;color:#b3b9c7;font-size:18px;cursor:pointer;line-height:1}
 .tdel:hover{color:var(--warn)}
-.proj-foot{padding:8px 16px 12px;display:flex;gap:10px;align-items:center}
+.proj-foot{padding:10px 18px 14px;display:flex;gap:10px;align-items:center}
 .tagline{font-size:12.5px;color:var(--muted)}
 /* гантт */
-.gwrap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden}
+.gwrap{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .gflex{display:flex;align-items:flex-start}
-.gleft{flex:none;width:270px;border-right:1px solid var(--line);background:var(--card)}
-.gh{height:56px;display:flex;align-items:end;padding:0 12px 8px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
-.ghead{height:30px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#fbf9f5;font-weight:600;font-size:13.5px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden}
-.gline{height:34px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid #f0ece4;font-size:14px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gline:hover{background:#faf8f4}
-.gline.done{color:#9a9589;text-decoration:line-through}
+.gleft{flex:none;width:270px;border-right:1px solid var(--line);background:#fff}
+.gh{height:48px;display:flex;align-items:end;padding:0 12px 9px;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
+.ghead{height:30px;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--soft);font-weight:700;font-size:13px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden}
+.gline{height:34px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line2);font-size:14px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gline:hover{background:var(--soft)}
+.gline.done{color:#9aa1b0;text-decoration:line-through}
 .gright{flex:1;overflow-x:auto;overflow-y:hidden}
 .gright svg{display:block}
-.legend{display:flex;gap:14px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--line2);font-size:12.5px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 /* статьи */
-.artform{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:18px}
-.artform input[type=text],.artform input[type=url],.artform textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:14.5px;background:#fdfcf9;color:var(--ink)}
+.artform{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:18px}
+.artform input[type=text],.artform input[type=url],.artform textarea{width:100%;border:1px solid var(--line);border-radius:5px;padding:9px 11px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink)}
 .artform textarea{min-height:120px;resize:vertical;line-height:1.5}
 .artlist{display:flex;flex-direction:column;gap:12px}
-.art{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.art h3{margin:0 0 4px;font-size:17px;font-weight:600}
-.art .ameta{font-size:12.5px;color:var(--muted);margin-bottom:8px;display:flex;gap:10px;flex-wrap:wrap}
+.art{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 18px}
+.art h3{margin:0 0 4px;font-size:17px;font-weight:700}
+.art .ameta{font-size:12px;color:var(--muted);margin-bottom:10px;display:flex;gap:10px;flex-wrap:wrap;text-transform:uppercase;letter-spacing:.3px}
 .art .atext{font-size:14.5px;white-space:pre-wrap;line-height:1.55;max-height:260px;overflow:hidden;position:relative}
 .art.open .atext{max-height:none}
 .art .atext.clip:after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(rgba(255,255,255,0),#fff)}
 .art.open .atext.clip:after{display:none}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 11px;font-size:13px;cursor:pointer;color:var(--muted)}
+.chip{border:1px solid var(--line);background:#fff;border-radius:4px;padding:4px 11px;font-size:12.5px;cursor:pointer;color:var(--muted)}
 .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
 /* модалка */
-.ovl{position:fixed;inset:0;background:rgba(30,28,24,.45);display:flex;align-items:flex-start;justify-content:center;padding:50px 16px 30px;z-index:60;overflow-y:auto}
+.ovl{position:fixed;inset:0;background:rgba(20,24,34,.45);display:flex;align-items:flex-start;justify-content:center;padding:50px 16px 30px;z-index:60;overflow-y:auto}
 .ovl[hidden]{display:none}
-.dlg{background:var(--card);border-radius:16px;width:100%;max-width:560px;padding:18px 20px 20px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
-.dlg h2{margin:0 0 14px;font-size:19px}
+.dlg{background:#fff;border-radius:8px;width:100%;max-width:560px;padding:20px 22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.25);border-top:5px solid var(--acc)}
+.dlg h2{margin:0 0 16px;font-size:18px;font-weight:700}
 .fld{margin-bottom:12px}
-.fld label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
-.fld input[type=text],.fld input[type=url],.fld input[type=date],.fld input[type=number],.fld textarea,.fld select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:14.5px;background:#fdfcf9;color:var(--ink)}
+.fld label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px;letter-spacing:.4px;text-transform:uppercase}
+.fld input[type=text],.fld input[type=url],.fld input[type=date],.fld input[type=number],.fld textarea,.fld select{width:100%;border:1px solid var(--line);border-radius:5px;padding:9px 11px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink)}
 .fld textarea{min-height:80px;resize:vertical}
 .two{display:flex;gap:10px}
 .two .fld{flex:1}
 .swatches{display:flex;gap:8px;flex-wrap:wrap}
-.sw{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.sw{width:24px;height:24px;border-radius:3px;border:2px solid transparent;cursor:pointer}
 .sw.on{border-color:var(--ink)}
-.dlgfoot{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
-.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2b2a26;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;z-index:80;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.dlgfoot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--acc);color:#fff;padding:10px 18px;border-radius:6px;font-size:13.5px;z-index:80;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.show{opacity:1}
+.lock{position:fixed;inset:0;background:var(--acc);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.lock[hidden]{display:none}
+.lockbox{background:#fff;border-radius:8px;padding:26px 28px 24px;width:100%;max-width:400px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.lockbox .lt{font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--acc);font-weight:700;margin-bottom:6px}
+.lockbox h2{margin:0 0 6px;font-size:20px}
+.lockbox p{margin:0 0 16px;font-size:13px;color:var(--muted);line-height:1.4}
+.lockbox input{width:100%;border:1px solid var(--line);border-radius:5px;padding:11px 12px;font:inherit;font-size:15px;margin-bottom:10px}
+.lockbox button{width:100%;border:0;background:var(--acc);color:#fff;padding:11px;border-radius:5px;font:inherit;font-size:14px;cursor:pointer;letter-spacing:.3px}
+.lockbox button:hover{background:var(--acc-d)}
+.lockerr{color:var(--warn);font-size:13px;min-height:18px;margin-top:8px}
 @media(max-width:820px){
   .trow{grid-template-columns:100px 1fr 52px 26px}
   .trow .endcol,.trow .tbar,.trow .td.pcol{display:none}
   .gleft{width:170px}
-  main{padding:14px}
-  .top{padding:12px 14px 0}
+  main{padding:16px 14px}
+  .toprow{padding:12px 14px}
+  nav.tabs{padding:0 8px}
+  .pnum{font-size:18px}
 }
 </style>
 </head>
 <body>
 <div class="top">
-  <div class="toprow">
-    <h1>Проекты</h1><span class="ver">v1</span>
+  <div class="topbar"><div class="toprow">
+    <h1>Koza Nostra</h1><span class="ver">v3</span>
     <div class="spacer"></div>
     <div class="hbtns">
       <button class="iconbtn" id="btnReload" title="Обновить">
@@ -128,7 +142,7 @@ main[hidden]{display:none}
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
       </button>
     </div>
-  </div>
+  </div></div>
   <nav class="tabs">
     <button data-tab="projects" class="on">Проекты</button>
     <button data-tab="gantt">Диаграмма Ганта</button>
@@ -184,27 +198,58 @@ main[hidden]{display:none}
         <button class="btn primary" id="btnDisk">Сохранить на Яндекс.Диск</button>
         <label class="btn" style="cursor:pointer">Загрузить из файла<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
       </div>
-      <div class="tagline" style="margin-top:10px">Данные этого сайта хранятся только в этом браузере, на этом компьютере. На Диске — твоя копия, её можно загрузить обратно на другом компьютере.</div>
+      <div class="tagline" style="margin-top:10px">Данные зашифрованы паролем и хранятся только в этом браузере, на этом компьютере. Файл копии тоже зашифрован — без пароля его не прочитать.</div>
     </div>
     <div class="fld"><label>Опасное</label>
+      <button class="btn small" id="btnPass">Сменить пароль</button>
       <button class="btn danger small" id="btnClear">Стереть все данные здесь</button>
     </div>
   </div>
 </main>
 
+<div class="lock" id="lock" hidden><div class="lockbox"><div class="lt">Koza Nostra</div><div id="lockBody"></div><div class="lockerr" id="lockErr"></div></div></div>
 <div class="ovl" id="ovl" hidden><div class="dlg" id="dlg"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='1';
+var VER='3';
 var LS='projects_site_v1';
-var COLORS=['#3f8c94','#b73855','#d9a441','#5a7d4f','#5b6ea8','#8a5aa8','#b5651d','#6b7280'];
+var COLORS=['#3d4db7','#2c7f8c','#6a4fa3','#b06a2c','#5c6b7a','#2f7d4f','#a33b56','#8a8f99'];
 var STATUS=['new','work','done'];
 var STNAME={new:'не начата',work:'в работе',done:'сделана'};
 
 var store={v:1,projects:[],tasks:[],articles:[]};
-function load(){try{var s=localStorage.getItem(LS);if(s){var o=JSON.parse(s);if(o&&o.projects){store.projects=o.projects||[];store.tasks=o.tasks||[];store.articles=o.articles||[];}}}catch(e){}}
-function save(){try{localStorage.setItem(LS,JSON.stringify(store));}catch(e){toast('Не удалось сохранить');}}
+var LOCKKEY='kn_vault_v1';
+var KEY=null;
+function loadLegacy(){try{var s=localStorage.getItem(LS);if(s){var o=JSON.parse(s);if(o&&o.projects){store.projects=o.projects||[];store.tasks=o.tasks||[];store.articles=o.articles||[];return true;}}}catch(e){}return false;}
+/* --- шифрование паролем (WebCrypto, AES-GCM + PBKDF2) --- */
+function buf2b64(buf){var b=new Uint8Array(buf),s='';for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s);}
+function b642buf(s){var bin=atob(s),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
+async function deriveKey(pass,salt,iter){
+  var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encStore(key){
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(JSON.stringify(store)));
+  return {iv:buf2b64(iv),ct:buf2b64(ct)};
+}
+async function decStore(key,o){
+  var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b642buf(o.iv)},key,b642buf(o.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+var _saving=null;
+function save(){
+  if(!KEY)return;
+  _saving=(_saving||Promise.resolve()).then(async function(){
+    var r=await encStore(KEY);
+    var lock=JSON.parse(localStorage.getItem(LOCKKEY)||'{}');
+    lock.iv=r.iv;lock.ct=r.ct;
+    localStorage.setItem(LOCKKEY,JSON.stringify(lock));
+  }).catch(function(e){toast('Не удалось сохранить');});
+  return _saving;
+}
+function lockData(){try{return JSON.parse(localStorage.getItem(LOCKKEY)||'null');}catch(e){return null;}}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 var _tt=null;
 function toast(t){var e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(_tt);_tt=setTimeout(function(){e.classList.remove('show');},2400);}
@@ -258,7 +303,7 @@ function renderProjects(){
     h+='<div class="pmeta">'+esc(sub.join(' · '))+'</div></div>';
     h+='<div class="spacer" style="flex:1"></div>';
     var pr=projProg(p);
-    h+='<div class="pbar"><i style="width:'+pr+'%;background:'+p.color+'"></i></div><span class="pmeta">'+pr+'%</span>';
+    h+='<div class="pnum">'+pr+'%</div><div class="pbar"><i style="width:'+pr+'%;background:'+p.color+'"></i></div>';
     h+='<button class="btn small" data-pedit="'+p.id+'">Изменить</button>';
     h+='<button class="tdel" data-pdel="'+p.id+'" title="Удалить проект">×</button></div>';
     h+='<div class="pbody">';
@@ -299,7 +344,7 @@ function renderGantt(){
     right.innerHTML='<div class="empty" style="padding:20px 16px">Поставь задачам даты начала и конца — здесь появится диаграмма.</div>';
     leg.innerHTML='';return;
   }
-  var dayW=24,rowH=34,headH=30,colHead=56;
+  var dayW=26,rowH=34,headH=48,colHead=56;
   var t0=todayN()+gShift-7, ndays=28;
   ts.forEach(function(t){
     var a=d2n(t.start),b=d2n(t.end);
@@ -309,22 +354,22 @@ function renderGantt(){
   var W=ndays*dayW,H=headH+ts.length*rowH;
   var hsvg='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="font-family:inherit">';
   /* шапка: месяцы + дни */
-  hsvg+='<rect x="0" y="0" width="'+W+'" height="'+headH+'" fill="#fbf9f5"/>';
+  hsvg+='<rect x="0" y="0" width="'+W+'" height="'+headH+'" fill="#f2f4fb"/>';
   var i=0;
   while(i<ndays){
     var n=t0+i,d=new Date(n*86400000),m=d.getUTCMonth();
     var j=i;while(j<ndays&&new Date((t0+j)*86400000).getUTCMonth()===m)j++;
-    hsvg+='<text x="'+(i*dayW+4)+'" y="12" font-size="11" font-weight="600" fill="#7b776d">'+MONTHS[m]+' '+(new Date(n*86400000).getUTCFullYear()===new Date().getFullYear()?'':new Date(n*86400000).getUTCFullYear())+'</text>';
-    hsvg+='<line x1="'+(i*dayW)+'" y1="0" x2="'+(i*dayW)+'" y2="'+H+'" stroke="#e9e3d8"/>';
+    hsvg+='<text x="'+(i*dayW+4)+'" y="15" font-size="11" font-weight="600" fill="#3d4db7">'+MONTHS[m]+' '+(new Date(n*86400000).getUTCFullYear()===new Date().getFullYear()?'':new Date(n*86400000).getUTCFullYear())+'</text>';
+    hsvg+='<line x1="'+(i*dayW)+'" y1="0" x2="'+(i*dayW)+'" y2="'+H+'" stroke="#dfe5f3"/>';
     i=j;
   }
   for(var k=0;k<ndays;k++){
-    var n=t0+k,dw=new Date(n*86400000).getUTCDay();
+    var n=t0+k,dt=new Date(n*86400000),dw=dt.getUTCDay();
     var weekend=(dw===0||dw===6);
-    if(weekend)hsvg+='<rect x="'+(k*dayW)+'" y="'+headH+'" width="'+dayW+'" height="'+(H-headH)+'" fill="#f3efe7"/>';
-    hsvg+='<text x="'+(k*dayW+dayW/2)+'" y="'+(headH-9)+'" font-size="10" text-anchor="middle" fill="'+(weekend?'#b0a99c':'#8d877b')+'">'+WD[dw]+'</text>';
-    hsvg+='<text x="'+(k*dayW+dayW/2)+'" y="'+(headH-1)+'" font-size="10" text-anchor="middle" fill="'+(weekend?'#b0a99c':'#5f5b52')+'">'+d.getUTCDate()+'</text>';
-    if(n===todayN())hsvg+='<line x1="'+(k*dayW+dayW/2)+'" y1="0" x2="'+(k*dayW+dayW/2)+'" y2="'+H+'" stroke="#b73855" stroke-dasharray="3 3" stroke-width="1.2"/>';
+    if(weekend)hsvg+='<rect x="'+(k*dayW)+'" y="'+headH+'" width="'+dayW+'" height="'+(H-headH)+'" fill="#f7f9fe"/>';
+    hsvg+='<text x="'+(k*dayW+dayW/2)+'" y="'+(headH-20)+'" font-size="10" text-anchor="middle" fill="'+(weekend?'#a9b1c4':'#7d8598')+'">'+WD[dw]+'</text>';
+    hsvg+='<text x="'+(k*dayW+dayW/2)+'" y="'+(headH-6)+'" font-size="11" text-anchor="middle" fill="'+(weekend?'#a9b1c4':'#22252b')+'">'+dt.getUTCDate()+'</text>';
+    if(n===todayN())hsvg+='<line x1="'+(k*dayW+dayW/2)+'" y1="0" x2="'+(k*dayW+dayW/2)+'" y2="'+H+'" stroke="#3d4db7" stroke-dasharray="3 3" stroke-width="1.2"/>';
   }
   /* строки */
   var hl='<div class="gh">Задача</div>';
@@ -339,7 +384,7 @@ function renderGantt(){
     hsvg+='<rect x="'+x+'" y="'+(y+8)+'" width="'+w+'" height="18" rx="6" fill="'+p.color+'" opacity="'+(t.status==='done'?0.28:0.32)+'"/>';
     if(pr>0)hsvg+='<rect x="'+x+'" y="'+(y+8)+'" width="'+Math.max(3,w*pr/100)+'" height="18" rx="6" fill="'+p.color+'" opacity="'+(t.status==='done'?0.55:0.95)+'"/>';
     if(w>60)hsvg+='<text x="'+(x+6)+'" y="'+(y+21)+'" font-size="11" fill="'+(pr>25?'#fff':'#4a463e')+'">'+esc(p.name)+' · '+pr+'%</text>';
-    hsvg+='<line x1="0" y1="'+(y+rowH)+'" x2="'+W+'" y2="'+(y+rowH)+'" stroke="#f0ece4"/>';
+    hsvg+='<line x1="0" y1="'+(y+rowH)+'" x2="'+W+'" y2="'+(y+rowH)+'" stroke="#e4e9f5"/>';
     hsvg+='</g>';
     hl+='<div class="gline'+(t.status==='done'?' done':'')+'" data-gtid="'+t.id+'"><span class="dot" style="background:'+p.color+';width:9px;height:9px"></span>'+esc(t.name)+'</div>';
   });
@@ -480,10 +525,82 @@ function artForm(a){
 
 /* ---------- копии ---------- */
 function ydToken(){try{return localStorage.getItem('ya_disk_token')||''}catch(e){return ''}}
-function backupName(){var d=new Date();return 'Проекты_'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'_'+pad(d.getHours())+'-'+pad(d.getMinutes())+'.json';}
-function backupJson(){return JSON.stringify({app:'Проекты',ver:VER,date:todayS(),projects:store.projects,tasks:store.tasks,articles:store.articles},null,1);}
+function backupName(){var d=new Date();return 'KozaNostra_'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'_'+pad(d.getHours())+'-'+pad(d.getMinutes())+'.json';}
+function backupJson(){var lk=lockData()||{};return JSON.stringify({app:'Koza Nostra',enc:1,ver:VER,date:todayS(),iter:lk.iter,salt:lk.salt,iv:lk.iv,ct:lk.ct},null,1);}
+function exportCopy(){save();Promise.resolve(_saving).then(function(){downloadFile(new Blob([backupJson()],{type:'application/json'}),backupName());});}
+/* ---------- замок: вход по паролю ---------- */
+function lockShow(mode){
+  var elL=el('lock');elL.hidden=false;el('lockErr').textContent='';
+  var b=el('lockBody');
+  if(mode==='set'){
+    var legacy=!!localStorage.getItem(LS);
+    b.innerHTML='<h2>Придумай пароль</h2><p>Сайт личный: без пароля в него не войти. Пароль не хранится нигде — если забудешь, данные и копии не открыть. Лучше сохранить его в менеджере паролей.'+(legacy?' Старые записи перенесутся под пароль автоматически.':'')+'</p>'+
+      '<input type="password" id="p1" placeholder="Пароль (минимум 6 знаков)" autocomplete="new-password">'+
+      '<input type="password" id="p2" placeholder="Повтори пароль" autocomplete="new-password">'+
+      '<button id="pOk">Сохранить пароль и войти</button>';
+    el('pOk').onclick=async function(){
+      var a=el('p1').value,b2=el('p2').value;
+      if(a.length<6){el('lockErr').textContent='Короткий пароль — нужно от 6 знаков';return;}
+      if(a!==b2){el('lockErr').textContent='Пароли не совпадают';return;}
+      try{
+        var salt=crypto.getRandomValues(new Uint8Array(16)),iter=200000;
+        KEY=await deriveKey(a,salt,iter);
+        loadLegacy();
+        localStorage.setItem(LOCKKEY,JSON.stringify({salt:buf2b64(salt),iter:iter,iv:'',ct:''}));
+        await save();
+        localStorage.removeItem(LS);
+        unlockUI();
+      }catch(e){el('lockErr').textContent='Не получилось: '+e.message;}
+    };
+    el('p2').addEventListener('keydown',function(e){if(e.key==='Enter')el('pOk').click();});
+  }else{
+    b.innerHTML='<h2>Вход</h2><p>Введи пароль, чтобы открыть проекты.</p>'+
+      '<input type="password" id="p1" placeholder="Пароль" autocomplete="current-password">'+
+      '<button id="pOk">Войти</button>';
+    el('pOk').onclick=async function(){
+      var a=el('p1').value;if(!a){el('lockErr').textContent='Введи пароль';return;}
+      el('lockErr').textContent='';
+      var lk=lockData();
+      try{
+        KEY=await deriveKey(a,b642buf(lk.salt),lk.iter||200000);
+        var obj=await decStore(KEY,{iv:lk.iv,ct:lk.ct});
+        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];
+        unlockUI();
+      }catch(e){KEY=null;el('lockErr').textContent='Неверный пароль';}
+    };
+    el('p1').addEventListener('keydown',function(e){if(e.key==='Enter')el('pOk').click();});
+    setTimeout(function(){try{el('p1').focus();}catch(e){}},50);
+  }
+}
+function unlockUI(){
+  el('lock').hidden=true;
+  renderProjects();renderGantt();renderArticles();
+}
+function bootLock(){ if(lockData())lockShow('enter'); else lockShow('set'); }
+function changePassDlg(){
+  openDlg('<h2>Сменить пароль</h2>'+
+    '<div class="fld"><label>Текущий пароль</label><input type="password" id="cOld"></div>'+
+    '<div class="fld"><label>Новый пароль (от 6 знаков)</label><input type="password" id="cNew"></div>'+
+    '<div class="fld"><label>Повтори новый</label><input type="password" id="cNew2"></div>'+
+    '<div class="dlgfoot"><button class="btn" id="cCancel">Отмена</button><button class="btn primary" id="cOk">Сменить</button></div>');
+  el('cCancel').onclick=closeDlg;
+  el('cOk').onclick=async function(){
+    var lk=lockData(),oldp=el('cOld').value,np=el('cNew').value,np2=el('cNew2').value;
+    if(np.length<6){toast('Короткий пароль');return;}
+    if(np!==np2){toast('Новые пароли не совпадают');return;}
+    try{
+      var kOld=await deriveKey(oldp,b642buf(lk.salt),lk.iter||200000);
+      await decStore(kOld,{iv:lk.iv,ct:lk.ct});
+    }catch(e){toast('Текущий пароль неверный');return;}
+    var salt=crypto.getRandomValues(new Uint8Array(16)),iter=200000;
+    KEY=await deriveKey(np,salt,iter);
+    localStorage.setItem(LOCKKEY,JSON.stringify({salt:buf2b64(salt),iter:iter,iv:lk.iv,ct:lk.ct}));
+    await save();closeDlg();toast('Пароль сменён');
+  };
+}
 
 async function saveToDisk(){
+  save();if(_saving)await _saving;
   var tok=ydToken();
   if(!tok){downloadFile(new Blob([backupJson()],{type:'application/json'}),backupName());return;}
   try{
@@ -517,7 +634,7 @@ function fallbackDl(blob,name){
 
 /* ---------- события ---------- */
 document.addEventListener('DOMContentLoaded',function(){
-  load();
+  bootLock();
   el('projList').addEventListener('click',function(e){
     var t=e.target;
     if(t.closest('[data-pdel]')){var id=t.closest('[data-pdel]').getAttribute('data-pdel');var p=projById(id);
@@ -559,14 +676,27 @@ document.addEventListener('DOMContentLoaded',function(){
     if(e.target.closest('[data-adel]')){var id2=e.target.closest('[data-adel]').getAttribute('data-adel');
       if(confirm('Удалить статью?')){store.articles=store.articles.filter(function(x){return x.id!==id2;});save();renderArticles();}return;}
   });
-  el('btnExport').onclick=function(){downloadFile(new Blob([backupJson()],{type:'application/json'}),backupName());};
+  el('btnExport').onclick=exportCopy;
+  el('btnPass').onclick=changePassDlg;
   el('btnDisk').onclick=saveToDisk;
   el('btnBackup').onclick=saveToDisk;
   el('fileImport').onchange=function(e){
     var f=e.target.files[0];if(!f)return;var r=new FileReader();
-    r.onload=function(){try{var o=JSON.parse(r.result);
-      if(!o.projects||!o.tasks)throw new Error('не тот файл');
-      store.projects=o.projects;store.tasks=o.tasks;store.articles=o.articles||[];
+    r.onload=async function(){try{var o=JSON.parse(r.result);
+      if(o.enc&&o.ct){
+        var lk2=lockData()||{},k=KEY;
+        if(o.salt!==lk2.salt){
+          var pw=prompt('Файл зашифрован другим паролем. Введи пароль от этого файла:');
+          if(!pw)throw new Error('отменено');
+          k=await deriveKey(pw,b642buf(o.salt),o.iter||200000);
+        }
+        var obj;
+        try{obj=await decStore(k,o);}catch(err2){throw new Error('файл зашифрован другим паролем');}
+        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];
+      }else{
+        if(!o.projects||!o.tasks)throw new Error('не тот файл');
+        store.projects=o.projects;store.tasks=o.tasks;store.articles=o.articles||[];
+      }
       save();renderProjects();renderGantt();renderArticles();toast('Данные загружены');
     }catch(err){toast('Не получилось: '+err.message);}};
     r.readAsText(f);e.target.value='';
