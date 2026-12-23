@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v4 -->
+<!-- версия v5 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -144,7 +144,7 @@ main[hidden]{display:none}
 <div class="top">
   <div class="topbar"><div class="toprow">
     <div class="hdr">
-      <h1>Koza Nostra<span class="ver">v4</span></h1>
+      <h1>Koza Nostra<span class="ver">v5</span></h1>
       <div class="sub">проекты · гантт · статьи — личный сайт</div>
     </div>
     <div class="topstat" id="projStats"></div>
@@ -210,7 +210,7 @@ main[hidden]{display:none}
       <div class="row">
         <button class="btn" id="btnExport">Скачать файл копии</button>
         <button class="btn primary" id="btnDisk">Сохранить на Яндекс.Диск</button>
-        <label class="btn" style="cursor:pointer">Загрузить из файла<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
+        <label class="btn" style="cursor:pointer">Добавить из файла<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
       </div>
       <div class="tagline" style="margin-top:10px">Данные зашифрованы паролем и хранятся только в этом браузере, на этом компьютере. Файл копии тоже зашифрован — без пароля его не прочитать.</div>
     </div>
@@ -226,7 +226,7 @@ main[hidden]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='4';
+var VER='5';
 var LS='projects_site_v1';
 var COLORS=['#3f7fa8','#4e9a7c','#8c5f9e','#a86a2f','#2f8f8f','#a8436a','#6b7f3a','#7a8087'];
 var STATUS=['new','work','done'];
@@ -542,6 +542,27 @@ function artForm(a){
   };
 }
 
+function mergeIncoming(obj){
+  var map={},added=0,upd=0,i;
+  (obj.projects||[]).forEach(function(p){
+    var ex=null,src=p.id||uid();
+    for(i=0;i<store.projects.length;i++)if(store.projects[i].id===src||store.projects[i].name===p.name){ex=store.projects[i];break;}
+    if(ex){map[src]=ex.id;for(var k in p){if(k!=='id')ex[k]=p[k];}upd++;}
+    else{p.id=src;map[src]=src;store.projects.push(p);added++;}
+  });
+  (obj.tasks||[]).forEach(function(t){
+    if(map[t.pid])t.pid=map[t.pid];
+    var ex=null;for(var j=0;j<store.tasks.length;j++)if(store.tasks[j].id===t.id){ex=store.tasks[j];break;}
+    if(ex){for(var k2 in t)ex[k2]=t[k2];}
+    else{if(!t.id)t.id=uid();store.tasks.push(t);}
+  });
+  (obj.articles||[]).forEach(function(a){
+    var dup=false;
+    for(var q=0;q<store.articles.length;q++)if(store.articles[q].id===a.id||(store.articles[q].title===a.title&&store.articles[q].text===a.text)){dup=true;break;}
+    if(!dup){if(!a.id)a.id=uid();store.articles.push(a);}
+  });
+  return {added:added,upd:upd};
+}
 /* ---------- копии ---------- */
 function ydToken(){try{return localStorage.getItem('ya_disk_token')||''}catch(e){return ''}}
 function backupName(){var d=new Date();return 'KozaNostra_'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'_'+pad(d.getHours())+'-'+pad(d.getMinutes())+'.json';}
@@ -701,7 +722,7 @@ document.addEventListener('DOMContentLoaded',function(){
   el('btnBackup').onclick=saveToDisk;
   el('fileImport').onchange=function(e){
     var f=e.target.files[0];if(!f)return;var r=new FileReader();
-    r.onload=async function(){try{var o=JSON.parse(r.result);
+    r.onload=async function(){try{var o=JSON.parse(r.result);var obj=o;
       if(o.enc&&o.ct){
         var lk2=lockData()||{},k=KEY;
         if(o.salt!==lk2.salt){
@@ -709,14 +730,12 @@ document.addEventListener('DOMContentLoaded',function(){
           if(!pw)throw new Error('отменено');
           k=await deriveKey(pw,b642buf(o.salt),o.iter||200000);
         }
-        var obj;
         try{obj=await decStore(k,o);}catch(err2){throw new Error('файл зашифрован другим паролем');}
-        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];
-      }else{
-        if(!o.projects||!o.tasks)throw new Error('не тот файл');
-        store.projects=o.projects;store.tasks=o.tasks;store.articles=o.articles||[];
       }
-      save();renderProjects();renderGantt();renderArticles();toast('Данные загружены');
+      if(!obj.projects&&!obj.tasks)throw new Error('не тот файл');
+      var res=mergeIncoming(obj);
+      save();renderProjects();renderGantt();renderArticles();
+      toast('Добавлено проектов: '+res.added+', обновлено: '+res.upd+', задач: '+store.tasks.length);
     }catch(err){toast('Не получилось: '+err.message);}};
     r.readAsText(f);e.target.value='';
   };
