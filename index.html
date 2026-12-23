@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<!-- версия v1 -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3f8c94">
+<title>Проекты</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --bg:#f6f3ee; --card:#ffffff; --ink:#2b2a26; --muted:#7b776d; --line:#e4ded3;
+  --acc:#3f8c94; --acc-d:#1c5b62; --warn:#b73855; --soft:#eef6f6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.45}
+a{color:var(--acc-d)}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 22px 0}
+.toprow{display:flex;align-items:center;gap:12px;max-width:1240px;margin:0 auto}
+h1{font-size:23px;margin:0;font-weight:650;letter-spacing:-.2px}
+.ver{font-size:12px;color:var(--muted)}
+.spacer{flex:1}
+.hbtns{display:flex;gap:6px;align-items:center}
+.iconbtn{width:38px;height:38px;border-radius:10px;border:1px solid transparent;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.iconbtn:hover{background:var(--acc-d)}
+.iconbtn svg{display:block;stroke:#fff}
+nav.tabs{display:flex;gap:4px;max-width:1240px;margin:12px auto 0;flex-wrap:wrap}
+nav.tabs button{border:0;background:transparent;padding:10px 16px;font:inherit;font-size:15px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;border-radius:8px 8px 0 0}
+nav.tabs button.on{color:var(--acc-d);border-bottom-color:var(--acc);font-weight:600;background:var(--soft)}
+main{max-width:1240px;margin:0 auto;padding:22px}
+main[hidden]{display:none}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+.btn:hover{border-color:var(--acc);color:var(--acc-d)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.primary:hover{background:var(--acc-d);color:#fff}
+.btn.small{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn.danger{color:var(--warn)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.empty{color:var(--muted);font-size:14px;padding:18px 0}
+/* проекты */
+.proj{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:16px;overflow:hidden}
+.proj-head{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.pname{font-weight:600;font-size:17px;cursor:pointer}
+.pmeta{color:var(--muted);font-size:13px}
+.pbar{width:150px;height:7px;border-radius:6px;background:#eae5da;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--acc)}
+.pbody{padding:6px 8px 10px}
+.trow{display:grid;grid-template-columns:112px 1fr 62px 62px 130px 46px 26px;gap:8px;align-items:center;padding:7px 8px;border-radius:10px}
+.trow:hover{background:#faf8f4}
+.trow .tn{font-size:14.5px;cursor:pointer}
+.trow .td{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.tstat{border:0;background:#efece5;color:var(--ink);border-radius:999px;padding:4px 8px;font-size:12px;cursor:pointer;white-space:nowrap;width:100%;text-align:center;overflow:hidden;text-overflow:ellipsis}
+.tstat.work{background:#e2f0f1;color:var(--acc-d)}
+.tstat.done{background:#e5efe1;color:#3c6b35}
+.tstat.late{background:#f7e3e7;color:var(--warn)}
+.tbar{height:6px;border-radius:5px;background:#eae5da;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--acc)}
+.tdel{border:0;background:transparent;color:#b8b2a6;font-size:18px;cursor:pointer;line-height:1}
+.tdel:hover{color:var(--warn)}
+.proj-foot{padding:8px 16px 12px;display:flex;gap:10px;align-items:center}
+.tagline{font-size:12.5px;color:var(--muted)}
+/* гантт */
+.gwrap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden}
+.gflex{display:flex;align-items:flex-start}
+.gleft{flex:none;width:270px;border-right:1px solid var(--line);background:var(--card)}
+.gh{height:56px;display:flex;align-items:end;padding:0 12px 8px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+.ghead{height:30px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#fbf9f5;font-weight:600;font-size:13.5px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden}
+.gline{height:34px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid #f0ece4;font-size:14px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gline:hover{background:#faf8f4}
+.gline.done{color:#9a9589;text-decoration:line-through}
+.gright{flex:1;overflow-x:auto;overflow-y:hidden}
+.gright svg{display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+/* статьи */
+.artform{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:18px}
+.artform input[type=text],.artform input[type=url],.artform textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:14.5px;background:#fdfcf9;color:var(--ink)}
+.artform textarea{min-height:120px;resize:vertical;line-height:1.5}
+.artlist{display:flex;flex-direction:column;gap:12px}
+.art{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.art h3{margin:0 0 4px;font-size:17px;font-weight:600}
+.art .ameta{font-size:12.5px;color:var(--muted);margin-bottom:8px;display:flex;gap:10px;flex-wrap:wrap}
+.art .atext{font-size:14.5px;white-space:pre-wrap;line-height:1.55;max-height:260px;overflow:hidden;position:relative}
+.art.open .atext{max-height:none}
+.art .atext.clip:after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(rgba(255,255,255,0),#fff)}
+.art.open .atext.clip:after{display:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 11px;font-size:13px;cursor:pointer;color:var(--muted)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+/* модалка */
+.ovl{position:fixed;inset:0;background:rgba(30,28,24,.45);display:flex;align-items:flex-start;justify-content:center;padding:50px 16px 30px;z-index:60;overflow-y:auto}
+.ovl[hidden]{display:none}
+.dlg{background:var(--card);border-radius:16px;width:100%;max-width:560px;padding:18px 20px 20px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.dlg h2{margin:0 0 14px;font-size:19px}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.fld input[type=text],.fld input[type=url],.fld input[type=date],.fld input[type=number],.fld textarea,.fld select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:14.5px;background:#fdfcf9;color:var(--ink)}
+.fld textarea{min-height:80px;resize:vertical}
+.two{display:flex;gap:10px}
+.two .fld{flex:1}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.sw.on{border-color:var(--ink)}
+.dlgfoot{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2b2a26;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;z-index:80;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+@media(max-width:820px){
+  .trow{grid-template-columns:100px 1fr 52px 26px}
+  .trow .endcol,.trow .tbar,.trow .td.pcol{display:none}
+  .gleft{width:170px}
+  main{padding:14px}
+  .top{padding:12px 14px 0}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="toprow">
+    <h1>Проекты</h1><span class="ver">v1</span>
+    <div class="spacer"></div>
+    <div class="hbtns">
+      <button class="iconbtn" id="btnReload" title="Обновить">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
+      </button>
+      <button class="iconbtn" id="btnBackup" title="Сохранить копию">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button data-tab="projects" class="on">Проекты</button>
+    <button data-tab="gantt">Диаграмма Ганта</button>
+    <button data-tab="articles">Статьи</button>
+    <button data-tab="data">Данные</button>
+  </nav>
+</div>
+
+<main id="tab-projects">
+  <div class="row" style="margin-bottom:16px">
+    <button class="btn primary" id="addProj">+ Проект</button>
+    <span class="tagline" id="projStats"></span>
+  </div>
+  <div id="projList"></div>
+</main>
+
+<main id="tab-gantt" hidden>
+  <div class="row" style="margin-bottom:12px">
+    <button class="btn small" id="gPrev">← Раньше</button>
+    <button class="btn small" id="gToday">Сегодня</button>
+    <button class="btn small" id="gNext">Позже →</button>
+    <span class="tagline">Нажми на строку — откроется задача</span>
+  </div>
+  <div class="gwrap">
+    <div class="gflex">
+      <div class="gleft" id="gLeft"></div>
+      <div class="gright" id="gRight"></div>
+    </div>
+    <div class="legend" id="gLegend"></div>
+  </div>
+</main>
+
+<main id="tab-articles" hidden>
+  <div class="artform">
+    <div class="fld"><label>Заголовок</label><input type="text" id="aTitle" placeholder="Название статьи"></div>
+    <div class="fld"><label>Ссылка (если есть)</label><input type="url" id="aUrl" placeholder="https://…"></div>
+    <div class="fld"><label>Текст статьи — вставь сюда (Ctrl+V)</label><textarea id="aText" placeholder="Можно вставить весь текст статьи — потом искать по нему"></textarea></div>
+    <div class="fld"><label>Теги через запятую</label><input type="text" id="aTags" placeholder="например: сдвг, карьера, чтение"></div>
+    <div class="row"><button class="btn primary" id="aSave">Сохранить статью</button><span class="tagline" id="aHint"></span></div>
+  </div>
+  <div class="row" style="margin-bottom:12px">
+    <input type="text" id="aSearch" placeholder="Поиск по статьям…" style="flex:1;min-width:200px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;background:#fff">
+  </div>
+  <div class="chips" id="aChips"></div>
+  <div class="artlist" id="aList"></div>
+</main>
+
+<main id="tab-data" hidden>
+  <div class="artform">
+    <div class="fld"><label>Копия всех данных (проекты, задачи, статьи) — файл JSON</label>
+      <div class="row">
+        <button class="btn" id="btnExport">Скачать файл копии</button>
+        <button class="btn primary" id="btnDisk">Сохранить на Яндекс.Диск</button>
+        <label class="btn" style="cursor:pointer">Загрузить из файла<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
+      </div>
+      <div class="tagline" style="margin-top:10px">Данные этого сайта хранятся только в этом браузере, на этом компьютере. На Диске — твоя копия, её можно загрузить обратно на другом компьютере.</div>
+    </div>
+    <div class="fld"><label>Опасное</label>
+      <button class="btn danger small" id="btnClear">Стереть все данные здесь</button>
+    </div>
+  </div>
+</main>
+
+<div class="ovl" id="ovl" hidden><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var VER='1';
+var LS='projects_site_v1';
+var COLORS=['#3f8c94','#b73855','#d9a441','#5a7d4f','#5b6ea8','#8a5aa8','#b5651d','#6b7280'];
+var STATUS=['new','work','done'];
+var STNAME={new:'не начата',work:'в работе',done:'сделана'};
+
+var store={v:1,projects:[],tasks:[],articles:[]};
+function load(){try{var s=localStorage.getItem(LS);if(s){var o=JSON.parse(s);if(o&&o.projects){store.projects=o.projects||[];store.tasks=o.tasks||[];store.articles=o.articles||[];}}}catch(e){}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(store));}catch(e){toast('Не удалось сохранить');}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+var _tt=null;
+function toast(t){var e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(_tt);_tt=setTimeout(function(){e.classList.remove('show');},2400);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function el(id){return document.getElementById(id);}
+
+/* ---------- даты ---------- */
+function d2n(s){if(!s)return null;var p=String(s).split('-');if(p.length!==3)return null;return Math.round(Date.UTC(+p[0],+p[1]-1,+p[2])/86400000);}
+function n2d(n){var d=new Date(n*86400000);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());}
+function pad(x){return (x<10?'0':'')+x;}
+function todayN(){var d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);}
+function todayS(){return n2d(todayN());}
+function fmtD(s){if(!s)return '—';var p=s.split('-');return p[2]+'.'+p[1];}
+var MONTHS=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+var WD=['вс','пн','вт','ср','чт','пт','сб'];
+
+function projById(id){for(var i=0;i<store.projects.length;i++)if(store.projects[i].id===id)return store.projects[i];return null;}
+function taskById(id){for(var i=0;i<store.tasks.length;i++)if(store.tasks[i].id===id)return store.tasks[i];return null;}
+function projTasks(pid){return store.tasks.filter(function(t){return t.pid===pid;});}
+function projProg(p){var ts=projTasks(p.id);if(!ts.length)return 0;var s=0;ts.forEach(function(t){s+=(t.status==='done'?100:(+t.prog||0));});return Math.round(s/ts.length);}
+function isLate(t){if(t.status==='done'||!t.end)return false;return d2n(t.end)<todayN();}
+
+/* ---------- вкладки ---------- */
+var TABS=['projects','gantt','articles','data'];
+function setTab(name){
+  TABS.forEach(function(k){el('tab-'+k).hidden=(k!==name);});
+  var bs=document.querySelectorAll('nav.tabs button');
+  for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-tab')===name);
+  if(name==='gantt')renderGantt();
+  if(name==='articles')renderArticles();
+}
+
+/* ---------- проекты ---------- */
+function renderProjects(){
+  var L=el('projList');
+  el('projStats').textContent=store.projects.length?('проектов: '+store.projects.length+' · задач: '+store.tasks.length):'';
+  if(!store.projects.length){L.innerHTML='<div class="empty">Пока нет проектов. Нажми «+ Проект» — и появятся карточки с задачами.</div>';return;}
+  var h='';
+  store.projects.forEach(function(p){
+    var ts=projTasks(p.id);
+    h+='<div class="proj" data-pid="'+p.id+'">';
+    h+='<div class="proj-head"><span class="dot" style="background:'+p.color+'"></span>';
+    h+='<div><div class="pname" data-pedit="'+p.id+'">'+esc(p.name)+'</div>';
+    var sub=[];
+    if(p.start&&p.due)sub.push(fmtD(p.start)+' — '+fmtD(p.due));
+    else if(p.start)sub.push('с '+fmtD(p.start));
+    else if(p.due)sub.push('до '+fmtD(p.due));
+    sub.push(ts.length+' '+(ts.length===1?'задача':'задач'));
+    if(p.status==='pause')sub.push('на паузе');
+    if(p.status==='done')sub.push('завершён');
+    h+='<div class="pmeta">'+esc(sub.join(' · '))+'</div></div>';
+    h+='<div class="spacer" style="flex:1"></div>';
+    var pr=projProg(p);
+    h+='<div class="pbar"><i style="width:'+pr+'%;background:'+p.color+'"></i></div><span class="pmeta">'+pr+'%</span>';
+    h+='<button class="btn small" data-pedit="'+p.id+'">Изменить</button>';
+    h+='<button class="tdel" data-pdel="'+p.id+'" title="Удалить проект">×</button></div>';
+    h+='<div class="pbody">';
+    if(!ts.length)h+='<div class="empty" style="padding:8px 12px">Задач нет — добавь первую.</div>';
+    ts.sort(function(a,b){return (a.start||'9999')<(b.start||'9999')?-1:1;}).forEach(function(t){
+      var late=isLate(t);
+      h+='<div class="trow" data-tid="'+t.id+'">';
+      h+='<button class="tstat '+t.status+(late?' late':'')+'" data-cyc="'+t.id+'" title="Нажми, чтобы сменить статус">'+(late?'просрочена':STNAME[t.status])+'</button>';
+      h+='<div class="tn" data-tedit="'+t.id+'">'+esc(t.name)+'</div>';
+      h+='<div class="td">'+fmtD(t.start)+'</div>';
+      h+='<div class="td endcol">'+fmtD(t.end)+'</div>';
+      h+='<div class="tbar"><i style="width:'+(t.status==='done'?100:(+t.prog||0))+'%;background:'+p.color+'"></i></div>';
+      h+='<div class="td pcol">'+((t.status==='done')?100:(+t.prog||0))+'%</div>';
+      h+='<button class="tdel" data-tdel="'+t.id+'" title="Удалить задачу">×</button>';
+      h+='</div>';
+    });
+    h+='<div class="proj-foot"><button class="btn small primary" data-tadd="'+p.id+'">+ Задача</button>';
+    h+='<span class="tagline">'+esc(p.note||'')+'</span></div>';
+    h+='</div></div>';
+  });
+  L.innerHTML=h;
+}
+
+/* ---------- гантт ---------- */
+var gShift=0; /* сдвиг окна в днях от сегодня */
+function ganttTasks(){
+  var arr=store.tasks.filter(function(t){return t.start&&t.end;});
+  arr.sort(function(a,b){var pa=projById(a.pid),pb=projById(b.pid);
+    var ia=store.projects.indexOf(pa),ib=store.projects.indexOf(pb);if(ia!==ib)return ia-ib;
+    return (a.start<b.start)?-1:1;});
+  return arr;
+}
+function renderGantt(){
+  var ts=ganttTasks();
+  var left=el('gLeft'),right=el('gRight'),leg=el('gLegend');
+  if(!ts.length){
+    left.innerHTML='<div class="gh">Задача</div>';
+    right.innerHTML='<div class="empty" style="padding:20px 16px">Поставь задачам даты начала и конца — здесь появится диаграмма.</div>';
+    leg.innerHTML='';return;
+  }
+  var dayW=24,rowH=34,headH=30,colHead=56;
+  var t0=todayN()+gShift-7, ndays=28;
+  ts.forEach(function(t){
+    var a=d2n(t.start),b=d2n(t.end);
+    if(a<t0)t0=a-2;
+    if(b>t0+ndays)ndays=b-t0+4;
+  });
+  var W=ndays*dayW,H=headH+ts.length*rowH;
+  var hsvg='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="font-family:inherit">';
+  /* шапка: месяцы + дни */
+  hsvg+='<rect x="0" y="0" width="'+W+'" height="'+headH+'" fill="#fbf9f5"/>';
+  var i=0;
+  while(i<ndays){
+    var n=t0+i,d=new Date(n*86400000),m=d.getUTCMonth();
+    var j=i;while(j<ndays&&new Date((t0+j)*86400000).getUTCMonth()===m)j++;
+    hsvg+='<text x="'+(i*dayW+4)+'" y="12" font-size="11" font-weight="600" fill="#7b776d">'+MONTHS[m]+' '+(new Date(n*86400000).getUTCFullYear()===new Date().getFullYear()?'':new Date(n*86400000).getUTCFullYear())+'</text>';
+    hsvg+='<line x1="'+(i*dayW)+'" y1="0" x2="'+(i*dayW)+'" y2="'+H+'" stroke="#e9e3d8"/>';
+    i=j;
+  }
+  for(var k=0;k<ndays;k++){
+    var n=t0+k,dw=new Date(n*86400000).getUTCDay();
+    var weekend=(dw===0||dw===6);
+    if(weekend)hsvg+='<rect x="'+(k*dayW)+'" y="'+headH+'" width="'+dayW+'" height="'+(H-headH)+'" fill="#f3efe7"/>';
+    hsvg+='<text x="'+(k*dayW+dayW/2)+'" y="'+(headH-9)+'" font-size="10" text-anchor="middle" fill="'+(weekend?'#b0a99c':'#8d877b')+'">'+WD[dw]+'</text>';
+    hsvg+='<text x="'+(k*dayW+dayW/2)+'" y="'+(headH-1)+'" font-size="10" text-anchor="middle" fill="'+(weekend?'#b0a99c':'#5f5b52')+'">'+d.getUTCDate()+'</text>';
+    if(n===todayN())hsvg+='<line x1="'+(k*dayW+dayW/2)+'" y1="0" x2="'+(k*dayW+dayW/2)+'" y2="'+H+'" stroke="#b73855" stroke-dasharray="3 3" stroke-width="1.2"/>';
+  }
+  /* строки */
+  var hl='<div class="gh">Задача</div>';
+  ts.forEach(function(t,idx){
+    var p=projById(t.pid)||{name:'—',color:'#6b7280'};
+    var y=headH+idx*rowH;
+    var a=d2n(t.start),b=Math.max(d2n(t.end),a);
+    var x=Math.max(0,(a-t0))*dayW,w=(b-a+1)*dayW;
+    var pr=(t.status==='done')?100:(+t.prog||0);
+    hsvg+='<g data-gtid="'+t.id+'" style="cursor:pointer">';
+    hsvg+='<rect x="0" y="'+y+'" width="'+W+'" height="'+rowH+'" fill="transparent"/>';
+    hsvg+='<rect x="'+x+'" y="'+(y+8)+'" width="'+w+'" height="18" rx="6" fill="'+p.color+'" opacity="'+(t.status==='done'?0.28:0.32)+'"/>';
+    if(pr>0)hsvg+='<rect x="'+x+'" y="'+(y+8)+'" width="'+Math.max(3,w*pr/100)+'" height="18" rx="6" fill="'+p.color+'" opacity="'+(t.status==='done'?0.55:0.95)+'"/>';
+    if(w>60)hsvg+='<text x="'+(x+6)+'" y="'+(y+21)+'" font-size="11" fill="'+(pr>25?'#fff':'#4a463e')+'">'+esc(p.name)+' · '+pr+'%</text>';
+    hsvg+='<line x1="0" y1="'+(y+rowH)+'" x2="'+W+'" y2="'+(y+rowH)+'" stroke="#f0ece4"/>';
+    hsvg+='</g>';
+    hl+='<div class="gline'+(t.status==='done'?' done':'')+'" data-gtid="'+t.id+'"><span class="dot" style="background:'+p.color+';width:9px;height:9px"></span>'+esc(t.name)+'</div>';
+  });
+  hsvg+='</svg>';
+  left.innerHTML=hl;
+  right.innerHTML=hsvg;
+  /* легенда */
+  leg.innerHTML=store.projects.filter(function(p){return !p.arch;}).map(function(p){return '<span><i class="dot" style="background:'+p.color+'"></i>'+esc(p.name)+'</span>';}).join('')+'<span>пунктир — сегодня</span>';
+  /* прокрутить к сегодня */
+  if(gShift===0){
+    var todayX=(-t0)*dayW;
+    right.scrollLeft=Math.max(0,todayX-60);
+  }
+}
+
+/* ---------- статьи ---------- */
+var aTag='';
+function renderArticles(){
+  var q=(el('aSearch').value||'').toLowerCase();
+  var tags={};
+  store.articles.forEach(function(a){(a.tags||[]).forEach(function(t){tags[t]=(tags[t]||0)+1;});});
+  var ch='<button class="chip'+(aTag===''?' on':'')+'" data-achip="">все ('+store.articles.length+')</button>';
+  Object.keys(tags).sort().forEach(function(t){
+    ch+='<button class="chip'+(aTag===t?' on':'')+'" data-achip="'+esc(t)+'">'+esc(t)+' '+tags[t]+'</button>';
+  });
+  el('aChips').innerHTML=ch;
+  var list=store.articles.filter(function(a){
+    if(aTag&&(a.tags||[]).indexOf(aTag)<0)return false;
+    if(!q)return true;
+    return ((a.title||'')+' '+(a.text||'')+' '+(a.tags||[]).join(' ')).toLowerCase().indexOf(q)>=0;
+  }).sort(function(a,b){return (b.date||'')<(a.date||'')?-1:1;});
+  if(!list.length){el('aList').innerHTML='<div class="empty">'+(store.articles.length?'Ничего не найдено.':'Сохранённых статей пока нет — вставь текст в поле выше.')+'</div>';return;}
+  el('aList').innerHTML=list.map(function(a){
+    var frm=[];
+    if(a.url)frm.push('<a href="'+esc(a.url)+'" target="_blank" rel="noopener">открыть ссылку</a>');
+    if(a.date)frm.push(fmtD(a.date));
+    return '<div class="art" data-aid="'+a.id+'">'+
+      '<h3><a href="'+(a.url?esc(a.url):'#')+'" target="_blank" rel="noopener" style="color:inherit;text-decoration:none" '+(!a.url?'onclick="return false"':'')+'>'+esc(a.title||'Без названия')+'</a></h3>'+
+      '<div class="ameta">'+frm.join(' · ')+((a.tags||[]).length?' · '+esc(a.tags.join(', ')):'')+'</div>'+
+      '<div class="atext clip">'+esc(a.text||'')+'</div>'+
+      '<div class="row" style="margin-top:10px">'+
+        '<button class="btn small" data-amore="'+a.id+'">Развернуть</button>'+
+        '<button class="btn small" data-aedit="'+a.id+'">Изменить</button>'+
+        '<button class="btn small danger" data-adel="'+a.id+'">Удалить</button>'+
+      '</div></div>';
+  }).join('');
+}
+
+/* ---------- модалка ---------- */
+function openDlg(html){el('dlg').innerHTML=html;el('ovl').hidden=false;}
+function closeDlg(){el('ovl').hidden=true;}
+
+function projForm(p){
+  p=p||{name:'',note:'',color:COLORS[store.projects.length%COLORS.length],start:todayS(),due:'',status:'work'};
+  var sw=COLORS.map(function(c){return '<span class="sw'+(p.color===c?' on':'')+'" data-sw="'+c+'" style="background:'+c+'"></span>';}).join('');
+  openDlg('<h2>'+(p.id?'Проект':'Новый проект')+'</h2>'+
+    '<div class="fld"><label>Название</label><input type="text" id="fName" value="'+esc(p.name)+'"></div>'+
+    '<div class="fld"><label>Короткое описание (по желанию)</label><input type="text" id="fNote" value="'+esc(p.note||'')+'"></div>'+
+    '<div class="fld"><label>Цвет</label><div class="swatches" id="fSw">'+sw+'</div></div>'+
+    '<div class="two"><div class="fld"><label>Начало</label><input type="date" id="fStart" value="'+esc(p.start||'')+'"></div>'+
+    '<div class="fld"><label>Срок</label><input type="date" id="fDue" value="'+esc(p.due||'')+'"></div></div>'+
+    '<div class="fld"><label>Состояние</label><select id="fStatus">'+
+      '<option value="work"'+(p.status==='work'?' selected':'')+'>в работе</option>'+
+      '<option value="pause"'+(p.status==='pause'?' selected':'')+'>на паузе</option>'+
+      '<option value="done"'+(p.status==='done'?' selected':'')+'>завершён</option></select></div>'+
+    '<div class="dlgfoot">'+(p.id?'<button class="btn danger" id="fDel">Удалить проект</button>':'')+
+    '<button class="btn" id="fCancel">Отмена</button><button class="btn primary" id="fOk">Сохранить</button></div>');
+  var col=p.color;
+  el('fSw').onclick=function(e){var s=e.target.closest('.sw');if(!s)return;col=s.getAttribute('data-sw');
+    var all=this.querySelectorAll('.sw');for(var i=0;i<all.length;i++)all[i].classList.remove('on');s.classList.add('on');};
+  el('fCancel').onclick=closeDlg;
+  el('fOk').onclick=function(){
+    var nm=el('fName').value.trim();if(!nm){toast('Нужно название');return;}
+    if(p.id){var o=projById(p.id);o.name=nm;o.note=el('fNote').value.trim();o.color=col;o.start=el('fStart').value;o.due=el('fDue').value;o.status=el('fStatus').value;}
+    else{store.projects.push({id:uid(),name:nm,note:el('fNote').value.trim(),color:col,start:el('fStart').value,due:el('fDue').value,status:el('fStatus').value});}
+    save();closeDlg();renderProjects();renderGantt();toast('Сохранено');
+  };
+  if(el('fDel'))el('fDel').onclick=function(){
+    if(!confirm('Удалить проект «'+p.name+'» вместе с задачами?'))return;
+    store.projects=store.projects.filter(function(x){return x.id!==p.id;});
+    store.tasks=store.tasks.filter(function(t){return t.pid!==p.id;});
+    save();closeDlg();renderProjects();renderGantt();toast('Удалено');
+  };
+}
+
+function taskForm(t,pid){
+  t=t||{name:'',start:todayS(),end:n2d(todayN()+3),status:'new',prog:0,note:'',pid:pid};
+  var opts=store.projects.map(function(p){return '<option value="'+p.id+'"'+(p.id===t.pid?' selected':'')+'>'+esc(p.name)+'</option>';}).join('');
+  openDlg('<h2>'+(t.id?'Задача':'Новая задача')+'</h2>'+
+    '<div class="fld"><label>Название</label><input type="text" id="tName" value="'+esc(t.name)+'"></div>'+
+    '<div class="fld"><label>Проект</label><select id="tPid">'+opts+'</select></div>'+
+    '<div class="two"><div class="fld"><label>Начало</label><input type="date" id="tStart" value="'+esc(t.start||'')+'"></div>'+
+    '<div class="fld"><label>Конец</label><input type="date" id="tEnd" value="'+esc(t.end||'')+'"></div></div>'+
+    '<div class="two"><div class="fld"><label>Статус</label><select id="tStatus">'+
+      STATUS.map(function(s){return '<option value="'+s+'"'+(t.status===s?' selected':'')+'>'+STNAME[s]+'</option>';}).join('')+'</select></div>'+
+    '<div class="fld"><label>Готовность, %</label><input type="number" id="tProg" min="0" max="100" value="'+(+t.prog||0)+'"></div></div>'+
+    '<div class="fld"><label>Заметка</label><textarea id="tNote">'+esc(t.note||'')+'</textarea></div>'+
+    '<div class="dlgfoot">'+(t.id?'<button class="btn danger" id="tDel">Удалить задачу</button>':'')+
+    '<button class="btn" id="tCancel">Отмена</button><button class="btn primary" id="tOk">Сохранить</button></div>');
+  el('tCancel').onclick=closeDlg;
+  el('tOk').onclick=function(){
+    var nm=el('tName').value.trim();if(!nm){toast('Нужно название');return;}
+    var o={name:nm,pid:el('tPid').value,start:el('tStart').value,end:el('tEnd').value,
+      status:el('tStatus').value,prog:Math.max(0,Math.min(100,+el('tProg').value||0)),note:el('tNote').value.trim()};
+    if(o.status==='done')o.prog=100;
+    if(!o.start)o.start=todayS();
+    if(!o.end||d2n(o.end)<d2n(o.start))o.end=o.start;
+    if(t.id){var x=taskById(t.id);for(var k in o)x[k]=o[k];}
+    else{o.id=uid();store.tasks.push(o);}
+    save();closeDlg();renderProjects();renderGantt();toast('Задача сохранена');
+  };
+  if(el('tDel'))el('tDel').onclick=function(){
+    if(!confirm('Удалить задачу «'+t.name+'»?'))return;
+    store.tasks=store.tasks.filter(function(x){return x.id!==t.id;});
+    save();closeDlg();renderProjects();renderGantt();toast('Удалено');
+  };
+}
+
+function artForm(a){
+  a=a||{title:'',url:'',text:'',tags:[],date:todayS()};
+  openDlg('<h2>'+(a.id?'Статья':'Новая статья')+'</h2>'+
+    '<div class="fld"><label>Заголовок</label><input type="text" id="mTitle" value="'+esc(a.title||'')+'"></div>'+
+    '<div class="fld"><label>Ссылка</label><input type="url" id="mUrl" value="'+esc(a.url||'')+'"></div>'+
+    '<div class="fld"><label>Текст</label><textarea id="mText" style="min-height:200px">'+esc(a.text||'')+'</textarea></div>'+
+    '<div class="fld"><label>Теги через запятую</label><input type="text" id="mTags" value="'+esc((a.tags||[]).join(', '))+'"></div>'+
+    '<div class="dlgfoot"><button class="btn" id="mCancel">Отмена</button><button class="btn primary" id="mOk">Сохранить</button></div>');
+  el('mCancel').onclick=closeDlg;
+  el('mOk').onclick=function(){
+    var tt=el('mTitle').value.trim();
+    var tags=el('mTags').value.split(',').map(function(s){return s.trim().toLowerCase();}).filter(Boolean);
+    var txt=el('mText').value;
+    if(!tt){tt=(txt||'').split('\n')[0].slice(0,80)||'Без названия';}
+    if(a.id){var x=store.articles.filter(function(z){return z.id===a.id;})[0];x.title=tt;x.url=el('mUrl').value.trim();x.text=txt;x.tags=tags;}
+    else{store.articles.unshift({id:uid(),title:tt,url:el('mUrl').value.trim(),text:txt,tags:tags,date:todayS()});}
+    save();closeDlg();renderArticles();toast('Статья сохранена');
+  };
+}
+
+/* ---------- копии ---------- */
+function ydToken(){try{return localStorage.getItem('ya_disk_token')||''}catch(e){return ''}}
+function backupName(){var d=new Date();return 'Проекты_'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'_'+pad(d.getHours())+'-'+pad(d.getMinutes())+'.json';}
+function backupJson(){return JSON.stringify({app:'Проекты',ver:VER,date:todayS(),projects:store.projects,tasks:store.tasks,articles:store.articles},null,1);}
+
+async function saveToDisk(){
+  var tok=ydToken();
+  if(!tok){downloadFile(new Blob([backupJson()],{type:'application/json'}),backupName());return;}
+  try{
+    toast('Сохраняю на Диск…');
+    var dir='/МойАгент_бэкап/Копии данных приложений';
+    var r=await fetch('https://cloud-api.yandex.net/v1/disk/resources?path='+encodeURIComponent(dir),{headers:{Authorization:'OAuth '+tok}});
+    if(r.status===404)await fetch('https://cloud-api.yandex.net/v1/disk/resources?path='+encodeURIComponent(dir),{method:'PUT',headers:{Authorization:'OAuth '+tok}});
+    var up=await fetch('https://cloud-api.yandex.net/v1/disk/resources/upload?path='+encodeURIComponent(dir+'/'+backupName())+'&overwrite=false',{headers:{Authorization:'OAuth '+tok}});
+    var j=await up.json();
+    if(!j.href)throw new Error(j.message||'нет ссылки');
+    var put=await fetch(j.href,{method:'PUT',body:backupJson()});
+    if(!put.ok)throw new Error('код '+put.status);
+    toast('Копия на Диске: '+backupName());
+  }catch(e){toast('Диск: '+e.message+' — сохранила файлом');downloadFile(new Blob([backupJson()],{type:'application/json'}),backupName());}
+}
+function downloadFile(blob,name){
+  try{
+    if(window.showSaveFilePicker){
+      window.showSaveFilePicker({suggestedName:name}).then(function(h){return h.createWritable();}).then(function(w){return w.write(blob).then(function(){return w.close();});})
+        .then(function(){toast('Файл сохранён');}).catch(function(e){if(e&&e.name==='AbortError')return;fallbackDl(blob,name);});
+      return;
+    }
+  }catch(e){}
+  fallbackDl(blob,name);
+}
+function fallbackDl(blob,name){
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+  toast('Файл скачан');
+}
+
+/* ---------- события ---------- */
+document.addEventListener('DOMContentLoaded',function(){
+  load();
+  el('projList').addEventListener('click',function(e){
+    var t=e.target;
+    if(t.closest('[data-pdel]')){var id=t.closest('[data-pdel]').getAttribute('data-pdel');var p=projById(id);
+      if(confirm('Удалить проект «'+p.name+'» вместе с задачами?')){store.projects=store.projects.filter(function(x){return x.id!==id;});store.tasks=store.tasks.filter(function(x){return x.pid!==id;});save();renderProjects();}
+      return;}
+    if(t.closest('[data-pedit]')){projForm(projById(t.closest('[data-pedit]').getAttribute('data-pedit')));return;}
+    if(t.closest('[data-tadd]')){taskForm(null,t.closest('[data-tadd]').getAttribute('data-tadd'));return;}
+    if(t.closest('[data-tedit]')){taskForm(taskById(t.closest('[data-tedit]').getAttribute('data-tedit')));return;}
+    if(t.closest('[data-tdel]')){var tid=t.closest('[data-tdel]').getAttribute('data-tdel');
+      if(confirm('Удалить задачу?')){store.tasks=store.tasks.filter(function(x){return x.id!==tid;});save();renderProjects();}
+      return;}
+    if(t.closest('[data-cyc]')){var id2=t.closest('[data-cyc]').getAttribute('data-cyc');var x=taskById(id2);
+      var o=STATUS.indexOf(x.status);x.status=STATUS[(o+1)%3];
+      if(x.status==='done')x.prog=100;if(x.status==='new')x.prog=0;
+      save();renderProjects();renderGantt();return;}
+  });
+  el('addProj').onclick=function(){projForm(null);};
+  el('gLeft').addEventListener('click',function(e){var g=e.target.closest('[data-gtid]');if(g)taskForm(taskById(g.getAttribute('data-gtid')));});
+  el('gRight').addEventListener('click',function(e){var g=e.target.closest('[data-gtid]');if(g)taskForm(taskById(g.getAttribute('data-gtid')));});
+  el('gPrev').onclick=function(){gShift-=14;renderGantt();};
+  el('gNext').onclick=function(){gShift+=14;renderGantt();};
+  el('gToday').onclick=function(){gShift=0;renderGantt();};
+  el('aSave').onclick=function(){
+    var tt=el('aTitle').value.trim(),tx=el('aText').value.trim(),u=el('aUrl').value.trim();
+    if(!tt&&!tx){toast('Нужен заголовок или текст');return;}
+    if(!tt)tt=tx.split('\n')[0].slice(0,80);
+    var tags=el('aTags').value.split(',').map(function(s){return s.trim().toLowerCase();}).filter(Boolean);
+    store.articles.unshift({id:uid(),title:tt,url:u,text:tx,tags:tags,date:todayS()});
+    save();el('aTitle').value='';el('aUrl').value='';el('aText').value='';el('aTags').value='';
+    renderArticles();toast('Статья сохранена');
+  };
+  el('aSearch').addEventListener('input',renderArticles);
+  el('aChips').addEventListener('click',function(e){var c=e.target.closest('[data-achip]');if(!c)return;aTag=c.getAttribute('data-achip');renderArticles();});
+  el('aList').addEventListener('click',function(e){
+    if(e.target.closest('[data-amore]')){var a=e.target.closest('[data-amore]').parentNode.parentNode;
+      a.classList.toggle('open');e.target.closest('[data-amore]').textContent=a.classList.contains('open')?'Свернуть':'Развернуть';return;}
+    if(e.target.closest('[data-aedit]')){var id=e.target.closest('[data-aedit]').getAttribute('data-aedit');
+      artForm(store.articles.filter(function(x){return x.id===id;})[0]);return;}
+    if(e.target.closest('[data-adel]')){var id2=e.target.closest('[data-adel]').getAttribute('data-adel');
+      if(confirm('Удалить статью?')){store.articles=store.articles.filter(function(x){return x.id!==id2;});save();renderArticles();}return;}
+  });
+  el('btnExport').onclick=function(){downloadFile(new Blob([backupJson()],{type:'application/json'}),backupName());};
+  el('btnDisk').onclick=saveToDisk;
+  el('btnBackup').onclick=saveToDisk;
+  el('fileImport').onchange=function(e){
+    var f=e.target.files[0];if(!f)return;var r=new FileReader();
+    r.onload=function(){try{var o=JSON.parse(r.result);
+      if(!o.projects||!o.tasks)throw new Error('не тот файл');
+      store.projects=o.projects;store.tasks=o.tasks;store.articles=o.articles||[];
+      save();renderProjects();renderGantt();renderArticles();toast('Данные загружены');
+    }catch(err){toast('Не получилось: '+err.message);}};
+    r.readAsText(f);e.target.value='';
+  };
+  el('btnClear').onclick=function(){
+    if(!confirm('Стереть все проекты, задачи и статьи в этом браузере? Сначала сделай копию!'))return;
+    store={v:1,projects:[],tasks:[],articles:[]};save();renderProjects();renderGantt();renderArticles();toast('Стёрто');
+  };
+  el('btnReload').onclick=function(){
+    try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.update&&x.update();});});}catch(e){}
+    try{caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}catch(e){}
+    setTimeout(function(){location.replace(location.pathname+'?u='+Date.now());},300);
+  };
+  el('ovl').addEventListener('click',function(e){if(e.target===this)closeDlg();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDlg();});
+  var bs=document.querySelectorAll('nav.tabs button');
+  for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){setTab(this.getAttribute('data-tab'));});
+
+  renderProjects();
+  /* пример-подсказка, только при самом первом заходе */
+  if(!store.projects.length&&!store.tasks.length&&!store.articles.length&&!localStorage.getItem(LS)){
+    renderProjects();
+  }
+  if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
+});
+</script>
+</body>
+</html>
