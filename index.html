@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v5 -->
+<!-- версия v6 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -21,7 +21,7 @@ a{color:var(--acc)}
 .toprow{display:flex;align-items:flex-start;gap:14px;max-width:1240px;margin:0 auto;padding:26px 26px 10px}
 .hdr h1{font-size:33px;margin:0;font-weight:750;letter-spacing:-.5px;color:var(--ink);line-height:1.1}
 .hdr .sub{font-size:13px;color:var(--muted);margin-top:4px}
-.ver{font-size:11px;color:var(--muted);margin-left:6px;font-weight:400;letter-spacing:0}
+.ver{font-size:15px;color:var(--muted);font-weight:600;letter-spacing:0;margin-right:6px}
 .topstat{font-size:14px;font-weight:700;color:#3c6b52;margin-left:auto;padding-top:8px;white-space:nowrap}
 .spacer{flex:1}
 .hbtns{display:flex;gap:6px;align-items:center;padding-top:4px}
@@ -144,11 +144,12 @@ main[hidden]{display:none}
 <div class="top">
   <div class="topbar"><div class="toprow">
     <div class="hdr">
-      <h1>Koza Nostra<span class="ver">v5</span></h1>
+      <h1>Koza Nostra</h1>
       <div class="sub">проекты · гантт · статьи — личный сайт</div>
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
+      <span class="ver" id="ver">v6</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -226,7 +227,7 @@ main[hidden]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='5';
+var VER='6';
 var LS='projects_site_v1';
 var COLORS=['#3f7fa8','#4e9a7c','#8c5f9e','#a86a2f','#2f8f8f','#a8436a','#6b7f3a','#7a8087'];
 var STATUS=['new','work','done'];
