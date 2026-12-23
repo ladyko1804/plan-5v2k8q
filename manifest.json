@@ -1,0 +1,22 @@
+{
+ "name": "Проекты — личный план",
+ "short_name": "Проекты",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f6f3ee",
+ "theme_color": "#3f8c94",
+ "icons": [
+  {
+   "src": "icon-192.png?v=1",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png?v=1",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ],
+ "id": "./projects1"
+}
