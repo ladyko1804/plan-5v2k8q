@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v25 -->
+<!-- версия v26 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -105,6 +105,17 @@ main[hidden]{display:none}
 .pitem[open]>summary:after{content:"\25BE"}
 .pcard{padding:6px 0 10px}
 .fhint{font-size:12px;color:var(--muted);margin-bottom:12px}
+.todobox{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.tdrow{display:flex;align-items:flex-start;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line2)}
+.tdrow:last-child{border-bottom:0}
+.tdrow:hover{background:#fafaf9}
+.tdcheck{width:18px;height:18px;border:1.5px solid #b9c0c7;border-radius:4px;flex:none;margin-top:2px;cursor:pointer;background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.tdcheck.on{background:var(--dark);border-color:var(--dark)}
+.tdcheck.on:after{content:"\2713";color:#fff;font-size:12px;line-height:1}
+.tdtext{flex:1;font-size:15px;line-height:1.35;word-break:break-word}
+.tdrow.done .tdtext{color:#a2a7ac;text-decoration:line-through}
+.tdwhen{font-size:11.5px;color:var(--muted);white-space:nowrap;padding-top:3px}
+.tdhead{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
 /* гантт */
 .gwrap{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .gflex{display:flex;align-items:flex-start}
@@ -196,11 +207,11 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
   <div class="topbar"><div class="toprow">
     <div class="hdr">
       <h1>Koza Nostra</h1>
-      <div class="sub">проекты · гантт · статьи — личный сайт</div>
+      <div class="sub">проекты · дела · гантт · статьи — личный сайт</div>
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v25</span>
+      <span class="ver" id="ver">v26</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -211,6 +222,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
   </div></div>
   <nav class="tabs">
     <button data-tab="projects" class="on">Проекты</button>
+    <button data-tab="todo">Не забыть сделать</button>
     <button data-tab="gantt">Диаграмма Ганта</button>
     <button data-tab="articles">Статьи</button>
     <button data-tab="data">Данные</button>
@@ -224,6 +236,14 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     
   </div>
   <div id="projList"></div>
+</main>
+
+<main id="tab-todo" hidden>
+  <div class="row" style="margin-bottom:14px">
+    <input type="text" id="tdInput" autocomplete="off" placeholder="Что нельзя забыть сделать…" style="flex:1;min-width:240px;border:1px solid var(--line);border-radius:5px;padding:11px 12px;font:inherit;font-size:15px;background:#fff">
+    <button class="btn primary" id="tdAdd">Добавить</button>
+  </div>
+  <div id="tdList"></div>
 </main>
 
 <main id="tab-gantt" hidden>
@@ -301,13 +321,13 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='25';
+var VER='26';
 var LS='projects_site_v1';
 var COLORS=['#3f7fa8','#4e9a7c','#8c5f9e','#a86a2f','#2f8f8f','#a8436a','#6b7f3a','#7a8087'];
 var STATUS=['new','work','done'];
 var STNAME={new:'не начата',work:'в работе',done:'сделана'};
 
-var store={v:1,projects:[],tasks:[],articles:[],ui:{}};
+var store={v:1,projects:[],tasks:[],articles:[],todos:[],ui:{}};
 var LOCKKEY='kn_vault_v1';
 var KEY=null;
 function loadLegacy(){try{var s=localStorage.getItem(LS);if(s){var o=JSON.parse(s);if(o&&o.projects){store.projects=o.projects||[];store.tasks=o.tasks||[];store.articles=o.articles||[];return true;}}}catch(e){}return false;}
@@ -362,12 +382,13 @@ function projProg(p){var ts=projTasks(p.id);if(!ts.length)return 0;var s=0;ts.fo
 function isLate(t){if(t.status==='done'||!t.end)return false;return d2n(t.end)<todayN();}
 
 /* ---------- вкладки ---------- */
-var TABS=['projects','gantt','articles','data'];
+var TABS=['projects','todo','gantt','articles','data'];
 function setTab(name){
   TABS.forEach(function(k){el('tab-'+k).hidden=(k!==name);});
   var bs=document.querySelectorAll('nav.tabs button');
   for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-tab')===name);
   if(name==='gantt')renderGantt();
+  if(name==='todo')renderTodos();
   if(name==='articles')renderArticles();
 }
 
@@ -575,6 +596,33 @@ function renderGantt(){
   }
 }
 
+/* ---------- не забыть сделать ---------- */
+function renderTodos(){
+  var L=el('tdList');if(!L)return;
+  var t=(store.todos||[]).slice();
+  var act=t.filter(function(x){return !x.done;}),dn=t.filter(function(x){return x.done;});
+  act.sort(function(a,b){return (a.created||'')<(b.created||'')?-1:1;});
+  dn.sort(function(a,b){return (b.created||'')<(a.created||'')?-1:1;});
+  function row(x){
+    return '<div class="tdrow'+(x.done?' done':'')+'" data-tdid="'+x.id+'">'+
+      '<button class="tdcheck'+(x.done?' on':'')+'" data-tdtog="'+x.id+'" title="Отметить"></button>'+
+      '<div class="tdtext">'+esc(x.text)+'</div>'+
+      '<div class="tdwhen">'+esc(fmtD(x.created||''))+'</div>'+
+      '<button class="tdel" data-tddel="'+x.id+'" title="Удалить">×</button></div>';
+  }
+  var h='';
+  if(!act.length&&!dn.length){L.innerHTML='<div class="empty">Список пуст. Напиши дело — и оно появится здесь.</div>';return;}
+  if(act.length)h+='<div class="todobox">'+act.map(row).join('')+'</div>';
+  if(dn.length)h+='<div class="tdhead">сделано</div><div class="todobox">'+dn.map(row).join('')+'</div>';
+  L.innerHTML=h;
+}
+function todoAdd(){
+  var inp=el('tdInput');var v=(inp.value||'').trim();
+  if(!v)return;
+  store.todos=store.todos||[];
+  store.todos.push({id:uid(),text:v,done:false,created:todayS()});
+  inp.value='';save();renderTodos();
+}
 /* ---------- статьи ---------- */
 var aTag='';
 function renderArticles(){
@@ -783,6 +831,7 @@ function artForm(a){
 }
 
 function mergeIncoming(obj){
+  store.todos=store.todos||[];
   var map={},added=0,upd=0,i;
   (obj.projects||[]).forEach(function(p){
     var ex=null,src=p.id||uid();
@@ -795,6 +844,10 @@ function mergeIncoming(obj){
     var ex=null;for(var j=0;j<store.tasks.length;j++)if(store.tasks[j].id===t.id){ex=store.tasks[j];break;}
     if(ex){for(var k2 in t)ex[k2]=t[k2];}
     else{if(!t.id)t.id=uid();store.tasks.push(t);}
+  });
+  (obj.todos||[]).forEach(function(td){
+    var dup=store.todos.some(function(x){return x.id===td.id||x.text===td.text;});
+    if(!dup){if(!td.id)td.id=uid();store.todos.push(td);}
   });
   (obj.articles||[]).forEach(function(a){
     var dup=false;
@@ -844,7 +897,7 @@ function lockShow(mode){
       try{
         KEY=await deriveKey(a,b642buf(lk.salt),lk.iter||200000);
         var obj=await decStore(KEY,{iv:lk.iv,ct:lk.ct});
-        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.ui=obj.ui||{};
+        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.ui=obj.ui||{};
         unlockUI();
       }catch(e){KEY=null;el('lockErr').textContent='Неверный пароль';}
     };
@@ -856,7 +909,7 @@ function unlockUI(){
   el('lock').hidden=true;
   try{el('aSearch').value='';el('aTitle').value='';el('aUrl').value='';el('aText').value='';el('aTags').value='';}catch(e){}
   aTag='';
-  renderProjects();renderGantt();renderArticles();
+  renderProjects();renderGantt();renderArticles();renderTodos();
 }
 function bootLock(){ if(lockData())lockShow('enter'); else lockShow('set'); }
 function changePassDlg(){
@@ -935,6 +988,13 @@ document.addEventListener('DOMContentLoaded',function(){
   });
   el('addProj').onclick=function(){projForm(null);};
   el('focusBtn').onclick=function(){store.ui=store.ui||{};store.ui.focusView=!store.ui.focusView;save();renderProjects();};
+  el('tdAdd').onclick=todoAdd;
+  el('tdInput').addEventListener('keydown',function(e){if(e.key==='Enter')todoAdd();});
+  el('tdList').addEventListener('click',function(e){
+    var tog=e.target.closest('[data-tdtog]'),del=e.target.closest('[data-tddel]');
+    if(tog){var id=tog.getAttribute('data-tdtog');(store.todos||[]).forEach(function(x){if(x.id===id){x.done=!x.done;x.doneAt=x.done?todayS():'';}});save();renderTodos();return;}
+    if(del){var id2=del.getAttribute('data-tddel');store.todos=(store.todos||[]).filter(function(x){return x.id!==id2;});save();renderTodos();return;}
+  });
   el('gLeft').addEventListener('click',function(e){var g=e.target.closest('[data-gtid]');if(g)taskForm(taskById(g.getAttribute('data-gtid')));});
   el('gRight').addEventListener('click',function(e){var g=e.target.closest('[data-gtid]');if(g)taskForm(taskById(g.getAttribute('data-gtid')));});
   el('gPrev').onclick=function(){gShift-=30;renderGantt();};
@@ -1032,8 +1092,8 @@ document.addEventListener('DOMContentLoaded',function(){
     if(e.key!==LOCKKEY||!KEY)return;
     var lk=lockData();if(!lk||!lk.ct)return;
     decStore(KEY,{iv:lk.iv,ct:lk.ct}).then(function(obj){
-      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.ui=obj.ui||{};
-      renderProjects();renderGantt();renderArticles();
+      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.ui=obj.ui||{};
+      renderProjects();renderGantt();renderArticles();renderTodos();
     }).catch(function(){});
   });
   if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
