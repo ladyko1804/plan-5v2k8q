@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v73 -->
+<!-- версия v74 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -204,6 +204,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 .rbovl{position:fixed;inset:0;z-index:95;background:rgba(20,26,34,.45);display:flex;justify-content:center;align-items:flex-start}
 .rbovl[hidden]{display:none}
 .rbovl.right{justify-content:flex-start;padding-left:34vw}
+.rbovl.left{justify-content:flex-start;padding-left:3vw}
 .rbovl.right .rbwin{margin-left:0}
 .rbwin{position:relative;width:50vw;min-width:340px;max-width:96vw;height:92vh;margin-top:4vh;background:#fff;border-radius:8px;box-shadow:0 18px 50px rgba(0,0,0,.3);display:flex;flex-direction:column;padding:14px 16px 16px}
 .rbtop{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex:none}
@@ -271,7 +272,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v73</span>
+      <span class="ver" id="ver">v74</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -292,7 +293,12 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 
 <main id="tab-sorting">
   <div class="swrap">
-    <img src="face.jpg?v=1" alt="мысли" id="faceImg" class="limg">
+    <div class="lwrap">
+      <img src="face.jpg?v=1" alt="мысли" id="faceImg" class="limg" style="cursor:pointer">
+      <div class="sbtns">
+        <button class="btn primary" id="nodSort">Начать сортировку</button>
+      </div>
+    </div>
     <div class="simg">
       <img src="svalka_top.jpg?v=2" alt="свалка" id="svalkaImg" style="cursor:pointer">
       <div class="sbtns">
@@ -319,12 +325,14 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 #tab-sorting .swrap{position:relative;width:100%}
 #tab-sorting .simg{position:relative;width:33vw;min-width:280px;margin:0 auto}
 #tab-sorting .simg>img{display:block;width:100%;height:auto}
-#tab-sorting .limg{position:absolute;top:0;right:calc(50% + 25vw);height:calc(33vw * 413 / 735);width:auto;display:block}
+#tab-sorting .lwrap{position:absolute;top:0;right:calc(50% + 25vw);height:calc(33vw * 413 / 735)}
+#tab-sorting .limg{display:block;height:100%;width:auto}
 #tab-sorting .calwrap{position:absolute;top:0;left:calc(50% + 25vw);width:calc(33vw * 413 / 735);min-width:calc(280px * 413 / 735)}
 #tab-sorting .calimg{display:block;width:100%;height:auto}
 #tab-sorting .markarrow{position:absolute;top:34%;left:calc(50% + 17vw);width:5.6vw;min-width:50px;height:auto;pointer-events:none}
 @media(max-width:820px){
-  #tab-sorting .limg{position:static;height:auto;width:calc(80vw * 736 / 911);margin:0 auto 10px}
+  #tab-sorting .lwrap{position:static;height:auto;margin:0 auto 10px}
+  #tab-sorting .limg{height:auto;width:calc(80vw * 736 / 911);margin:0 auto}
   #tab-sorting .calwrap{position:static;margin:10px auto 0}
   #tab-sorting .markarrow{display:none}
 }
@@ -394,6 +402,30 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
   </div>
 </main>
 
+<div class="rbovl left" id="nodOvl" hidden>
+  <div class="rbwin" id="nodWin">
+    <div class="rbtop">
+      <b style="font-size:17px">Дела без даты</b>
+      <button class="btn" id="nodWrite">Написать</button>
+      <button class="btn" id="nodPaste">Вставить</button>
+      <button class="btn" id="nodUndo">Отменить</button>
+      <button class="btn" id="nodClose" style="margin-left:auto">Закрыть</button>
+    </div>
+    <div class="rbnote" id="nodNote"></div>
+    <textarea class="rbmanual" id="nodManual" hidden placeholder="Одна запись — одна строка"></textarea>
+    <div class="rbmanbtns" id="nodManualBtns" hidden>
+      <button class="btn primary" id="nodManualOk">Добавить</button>
+    </div>
+    <div class="rbselbar" id="nodSelBar" hidden>
+      <span class="cnt" id="nodCnt">Выбрано: 0</span>
+      <button class="btn small" id="nodSelAll">Выделить все</button>
+      <button class="btn small" id="nodSelNone">Снять</button>
+      <button class="btn small danger" id="nodSelDel">Удалить</button>
+    </div>
+    <div class="rblist" id="nodList"></div>
+  </div>
+</div>
+
 <div class="rbovl right" id="calOvl" hidden>
   <div class="rbwin" id="calWin">
     <div class="rbtop">
@@ -434,6 +466,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="rbovl" id="rbOvl" hidden>
   <div class="rbwin" id="rbWin">
     <div class="rbtop">
+      <b style="font-size:17px">Входящие</b>
       <button class="btn primary" id="rbLoad">Загрузить</button>
       <button class="btn" id="rbWrite">Написать</button>
       <button class="btn" id="rbPaste" title="Вставить текст из буфера">Вставить</button>
@@ -482,7 +515,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='73';
+var VER='74';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -876,6 +909,20 @@ function rbUndoLast(){
     (a.items||[]).slice().sort(function(x,y){return x.index-y.index;}).forEach(function(it){arr2.splice(Math.min(it.index,arr2.length),0,it.text);});
     CALSEL={};CALSEL_LAST=null;
     toast('Вернул в календарь: '+(a.items||[]).length);
+  }else if(a.type==='nodadd'){
+    var na=store.sortNo||[];
+    na.splice(Math.max(0,na.length-a.count),a.count);
+    toast('Убрал добавленные: '+a.count);
+  }else if(a.type==='noddelmany'){
+    var na2=store.sortNo||[];
+    (a.items||[]).slice().sort(function(x,y){return x.index-y.index;}).forEach(function(it){na2.splice(Math.min(it.index,na2.length),0,it.text);});
+    NODSEL={};NODSEL_LAST=null;
+    toast('Вернул в «без даты»: '+(a.items||[]).length);
+  }else if(a.type==='nodback'){
+    var na3=store.sortNo||[];
+    na3.splice(Math.min(a.index,na3.length),0,a.text);
+    var qq2=rbQueue();var p2=qq2.indexOf(a.text);if(p2>=0)qq2.splice(p2,1);
+    toast('Вернул в «без даты»');
   }else if(a.type==='calback'){
     var arr3=store.sortYes||[];
     arr3.splice(Math.min(a.index,arr3.length),0,a.text);
@@ -883,7 +930,8 @@ function rbUndoLast(){
     toast('Вернул в календарь');
   }
   save();rbRender();
-  if(!el('srtOvl').hidden)srtRender();try{if(!el('calOvl').hidden)calRender();}catch(e){}
+  if(!el('srtOvl').hidden)srtRender();try{if(!el('calOvl').hidden)calRender();}catch(e){}try{if(!el('nodOvl').hidden)nodRender();}catch(e){}
+  try{if(!el('nodOvl').hidden)nodRender();}catch(e){}
   if(!el('rbOvl').hidden)rbNote('Отменено. Всего в очереди: '+q.length+'.');
 }
 function rbAddLines(lines,srcName){
@@ -1018,6 +1066,31 @@ function rbBind(){
     save();rbRender();rbNote('Удалено строк: '+removed.length+'. Всего в очереди: '+q.length+'.');
   };
 }
+/* ---------- дела без даты ---------- */
+var NODSEL={},NODSEL_LAST=null;
+function nodArr(){ if(!store.sortNo)store.sortNo=[]; return store.sortNo; }
+function nodSelIdx(){return Object.keys(NODSEL).filter(function(k){return NODSEL[k];}).map(Number).sort(function(a,b){return a-b;});}
+function nodSelBar(){
+  try{
+    var n=nodSelIdx().length,b=el('nodSelBar');if(!b)return;
+    b.hidden=!nodArr().length;
+    el('nodCnt').textContent='Выбрано: '+n;
+    el('nodSelDel').textContent=n?('Удалить ('+n+')'):'Удалить';
+  }catch(e){}
+}
+function nodRender(){
+  var L=el('nodList');if(!L)return;
+  var arr=nodArr();
+  el('nodNote').textContent=arr.length?('Записей без даты: '+arr.length):'Пока пусто — сюда попадут дела, на которые в сортировке ты ответила «Нет».';
+  if(!arr.length){L.innerHTML='<div class="rbdrop">Пока пусто</div>';nodSelBar();return;}
+  var h='';
+  arr.forEach(function(t,i){
+    h+='<div class="rbrow'+(NODSEL[i]?' sel':'')+'" data-nodi="'+i+'"><span class="rbnum">'+(i+1)+'</span><span class="rbtxt">'+esc(t)+'</span><button class="rbdel" data-nodundo="'+i+'" title="Вернуть в очередь">×</button></div>';
+  });
+  L.innerHTML=h;
+  nodSelBar();
+}
+function nodOpen(){el('nodOvl').hidden=false;nodRender();}
 /* ---------- календарь: дела с датой ---------- */
 var CALSEL={},CALSEL_LAST=null;
 function calSelIdx(){return Object.keys(CALSEL).filter(function(k){return CALSEL[k];}).map(Number).sort(function(a,b){return a-b;});}
@@ -1066,7 +1139,7 @@ function srtAnswer(isYes){
   if(isYes){store.sortYes=store.sortYes||[];store.sortYes.push(t);}
   else{store.sortNo=store.sortNo||[];store.sortNo.push(t);}
   rbPushUndo({type:'sort',yes:isYes,text:t});
-  save();srtRender();rbRender();try{if(!el('calOvl').hidden)calRender();}catch(e){}
+  save();srtRender();rbRender();try{if(!el('calOvl').hidden)calRender();}catch(e){}try{if(!el('nodOvl').hidden)nodRender();}catch(e){}
 }
 function rbShuffle(){
   var q=rbQueue(); if(q.length<2){toast('Меньше двух записей — перемешивать нечего');return;}
@@ -1082,6 +1155,65 @@ function srtBind(){
   el('calImg').onclick=function(){calOpen();};
   el('calSort').onclick=function(e){e.stopPropagation();srtStart();};
   el('calClose').onclick=function(){el('calOvl').hidden=true;};
+  el('faceImg').onclick=function(){nodOpen();};
+  el('nodSort').onclick=function(e){e.stopPropagation();srtStart();};
+  el('nodClose').onclick=function(){el('nodOvl').hidden=true;};
+  el('nodList').addEventListener('click',function(e){
+    var d=e.target.closest('[data-nodundo]');
+    if(d){
+      var i=+d.getAttribute('data-nodundo');
+      var arr=nodArr();var t=arr.splice(i,1)[0];
+      if(t!==undefined){rbQueue().unshift(t);rbPushUndo({type:'nodback',index:i,text:t});save();nodRender();rbRender();toast('Вернула в очередь');}
+      return;
+    }
+    var row=e.target.closest('.rbrow');if(!row)return;
+    var idx=+row.getAttribute('data-nodi');
+    if(e.shiftKey&&NODSEL_LAST!=null){
+      var a=Math.min(NODSEL_LAST,idx),b=Math.max(NODSEL_LAST,idx);
+      for(var k=a;k<=b;k++)NODSEL[k]=1;
+    }else{
+      if(NODSEL[idx])delete NODSEL[idx];else NODSEL[idx]=1;
+      NODSEL_LAST=idx;
+    }
+    nodRender();
+  });
+  el('nodSelAll').onclick=function(){var arr=nodArr();NODSEL={};arr.forEach(function(_,i){NODSEL[i]=1;});nodRender();};
+  el('nodSelNone').onclick=function(){NODSEL={};NODSEL_LAST=null;nodRender();};
+  el('nodSelDel').onclick=function(){
+    var ids=nodSelIdx();if(!ids.length){toast('Ничего не выбрано');return;}
+    var arr=nodArr(),removed=[];
+    ids.forEach(function(i){if(arr[i]!==undefined)removed.push({index:i,text:arr[i]});});
+    for(var k=ids.length-1;k>=0;k--)arr.splice(ids[k],1);
+    rbPushUndo({type:'noddelmany',items:removed});
+    NODSEL={};NODSEL_LAST=null;
+    save();nodRender();toast('Удалено: '+removed.length);
+  };
+  el('nodWrite').onclick=function(){
+    var m=el('nodManual'),b=el('nodManualBtns');
+    var willShow=m.hidden;m.hidden=!willShow;b.hidden=!willShow;
+    if(willShow){try{m.focus();}catch(e){}}
+  };
+  el('nodManualOk').onclick=function(){
+    var m=el('nodManual');
+    var lines=(m.value||'').split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
+    if(!lines.length){toast('Поле пустое');return;}
+    var arr=nodArr();lines.forEach(function(x){arr.push(x);});
+    rbPushUndo({type:'nodadd',count:lines.length});
+    m.value='';m.hidden=true;el('nodManualBtns').hidden=true;
+    save();nodRender();toast('Добавлено: '+lines.length);
+  };
+  el('nodPaste').onclick=async function(){
+    try{
+      if(!navigator.clipboard||!navigator.clipboard.readText){toast('Браузер не даёт прочитать буфер');return;}
+      var txt=await navigator.clipboard.readText();
+      var lines=(txt||'').split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
+      if(!lines.length){toast('В буфере пусто или там не текст');return;}
+      var arr=nodArr();lines.forEach(function(x){arr.push(x);});
+      rbPushUndo({type:'nodadd',count:lines.length});
+      save();nodRender();toast('Добавлено из буфера: '+lines.length);
+    }catch(err){toast('Не дал прочитать буфер — нажми «Написать» и Ctrl+V');}
+  };
+  el('nodUndo').onclick=function(){rbUndoLast();};
   el('calList').addEventListener('click',function(e){
     var d=e.target.closest('[data-calundo]');
     if(d){
@@ -1774,7 +1906,7 @@ document.addEventListener('DOMContentLoaded',function(){
     setTimeout(function(){location.replace(location.pathname+'?u='+Date.now());},300);
   };
   el('ovl').addEventListener('click',function(e){if(e.target===this)closeDlg();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;el('calOvl').hidden=true;}catch(err){}}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;el('calOvl').hidden=true;el('nodOvl').hidden=true;}catch(err){}}});
   var bs=document.querySelectorAll('nav.tabs button');
   for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){setTab(this.getAttribute('data-tab'));});
 
