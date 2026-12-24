@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v78 -->
+<!-- версия v79 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -274,7 +274,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v78</span>
+      <span class="ver" id="ver">v79</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -300,6 +300,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
       <div class="sbtns">
         <button class="btn primary" id="nodSort">Начать сортировку</button>
       </div>
+      <div class="cap">Дела без даты</div>
     </div>
     <div class="simg">
       <img src="svalka_top.jpg?v=2" alt="свалка" id="svalkaImg" style="cursor:pointer">
@@ -307,6 +308,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
         <button class="btn" id="shufBtn">Перемешать</button>
         <button class="btn primary" id="startSort">Начать сортировку</button>
       </div>
+      <div class="cap">Входящие</div>
     </div>
     <img src="arrow.png?v=1" alt="" class="arrowimg arrowL" aria-hidden="true">
     <img src="arrow.png?v=1" alt="" class="arrowimg arrowR" aria-hidden="true">
@@ -315,6 +317,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
       <div class="sbtns">
         <button class="btn primary" id="calSort">Начать сортировку</button>
       </div>
+      <div class="cap">Дела с датой</div>
     </div>
   </div>
 </main>
@@ -322,6 +325,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <style>
 #tab-sorting{padding-top:0}
 #tab-sorting .swrap{position:relative;width:100%}
+#tab-sorting .cap{position:absolute;left:0;right:0;top:100%;margin-top:5px;text-align:center;font-size:12px;color:var(--muted);pointer-events:none;white-space:nowrap}
 #tab-sorting .simg{position:relative;width:33vw;min-width:280px;margin:0 auto}
 #tab-sorting .simg>img{display:block;width:100%;height:auto}
 #tab-sorting .lwrap{position:absolute;top:0;right:calc(50% + 25vw);height:calc(33vw * 413 / 735)}
@@ -517,7 +521,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='78';
+var VER='79';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
