@@ -1,4 +1,4 @@
-var CACHE='projects-v67';
+var CACHE='projects-v68';
 var ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./favicon-32.png','./svalka_top.jpg','./calendar.jpg'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS).catch(function(){});}));
