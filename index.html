@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v50 -->
+<!-- версия v51 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -232,7 +232,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v50</span>
+      <span class="ver" id="ver">v51</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -338,7 +338,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='50';
+var VER='51';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -972,24 +972,72 @@ function openArticleTab(id){
   var meta=[];
   if(a.date)meta.push(fmtD(a.date));
   if((a.tags||[]).length)meta.push(a.tags.join(', '));
+  var SB='</'+'script>';
+  var script='<script>(function(){'+
+    'var id='+JSON.stringify(String(a.id))+';\n'+
+    'var sb=document.getElementById("sb"),txt=document.querySelector(".txt");\n'+
+    'var COLORS=[["#fdf3a8","жёлтый"],["#f7d3de","розовый"],["#cfe4f3","голубой"],["#cdeccb","салатовый"]];\n'+
+    'function save(){try{if(window.opener&&window.opener.__saveArticleHtml)window.opener.__saveArticleHtml(id,txt.innerHTML);}catch(e){}}\n'+
+    'function selBar(){var s=window.getSelection();\n'+
+    ' if(!s||s.isCollapsed||!s.rangeCount){sb.hidden=true;return;}\n'+
+    ' var n=s.anchorNode;var p=(n&&n.nodeType===1)?n:(n&&n.parentNode);while(p&&p!==txt&&p.nodeType===1){if(p===txt)break;p=p.parentNode;}\n'+
+    ' if(p!==txt){sb.hidden=true;return;}\n'+
+    ' var r=s.getRangeAt(0).getBoundingClientRect();if(!r||(!r.width&&!r.height)){sb.hidden=true;return;}\n'+
+    ' sb.hidden=false;var bw=sb.offsetWidth||200,bh=sb.offsetHeight||40;\n'+
+    ' var left=Math.min(Math.max(8,r.left+r.width/2-bw/2),window.innerWidth-bw-8);\n'+
+    ' var top=r.top-bh-10;if(top<8)top=r.bottom+10;\n'+
+    ' sb.style.left=left+"px";sb.style.top=top+"px";}\n'+
+    'var t=null;document.addEventListener("selectionchange",function(){clearTimeout(t);t=setTimeout(selBar,120);});\n'+
+    'window.addEventListener("scroll",function(){sb.hidden=true;},true);\n'+
+    'sb.addEventListener("mousedown",function(e){e.preventDefault();});\n'+
+    'sb.addEventListener("click",function(e){var b=e.target.closest("[data-c]");if(!b)return;\n'+
+    ' try{document.execCommand("styleWithCSS",false,true);}catch(err){}\n'+
+    ' try{document.execCommand("hiliteColor",false,b.getAttribute("data-c"));}catch(err){}\n'+
+    ' save();});\n'+
+    'txt.addEventListener("input",function(){clearTimeout(t);t=setTimeout(save,600);});\n'+
+    '})();'+SB;
   var html='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
     '<title>'+esc(a.title||'Статья')+'</title>'+
     '<style>'+
     'body{margin:0;background:#f5f5f3;color:#1f2a37;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.55}'+
     '.wrap{max-width:780px;margin:0 auto;padding:36px 22px 60px}'+
     'h1{font-size:27px;line-height:1.2;margin:0 0 10px;letter-spacing:-.3px}'+
-    '.meta{font-size:11.5px;color:#8b9099;letter-spacing:.4px;text-transform:uppercase;margin-bottom:22px}'+
-    '.txt{background:#fff;border:1px solid #e6e6e4;border-radius:6px;padding:24px 26px;white-space:pre-wrap;font-size:15px;line-height:1.6}'+
-    '.txt span{white-space:pre-wrap}'+
+    '.meta{font-size:11.5px;color:#8b9099;letter-spacing:.4px;text-transform:uppercase;margin-bottom:8px}'+
+    '.hint{font-size:12.5px;color:#8b9099;margin-bottom:16px}'+
+    '.txt{background:#fff;border:1px solid #e6e6e4;border-radius:6px;padding:24px 26px;white-space:pre-wrap;font-size:15px;line-height:1.6;outline:none}'+
+    '.txt:focus{box-shadow:inset 0 0 0 1px #e6e6e4}'+
     '.srcline{margin-top:18px;font-size:13px}'+
     'a{color:#1f4e79}'+
+    '#sb{position:fixed;z-index:50;background:#fff;border:1px solid #e6e6e4;border-radius:8px;box-shadow:0 8px 24px rgba(31,42,55,.18);padding:7px 8px;display:flex;gap:6px;align-items:center}'+
+    '#sb[hidden]{display:none}'+
+    '#sb button{width:24px;height:24px;border-radius:4px;border:1px solid rgba(0,0,0,.14);cursor:pointer;padding:0}'+
+    '#sb button.clear{width:28px;font-size:11px;color:#7d838a;background:repeating-linear-gradient(45deg,#fff 0 3px,#e6e6e4 3px 6px)}'+
     '</style></head><body><div class="wrap"><h1>'+esc(a.title||'Статья')+'</h1>'+
     '<div class="meta">'+esc(meta.join(' · '))+'</div>'+
-    '<div class="txt">'+body+'</div>'+
+    '<div class="hint">выдели текст → появится панель с цветами</div>'+
+    '<div class="txt" contenteditable="true">'+body+'</div>'+
     (a.url?'<div class="srcline">Ссылка: <a href="'+esc(a.url)+'" target="_blank" rel="noopener">'+esc(a.url)+'</a></div>':'')+
-    '</div></body></html>';
+    '</div>'+
+    '<div id="sb" hidden>'+
+    '<button data-c="#fdf3a8" style="background:#fdf3a8" title="жёлтый"></button>'+
+    '<button data-c="#f7d3de" style="background:#f7d3de" title="розовый"></button>'+
+    '<button data-c="#cfe4f3" style="background:#cfe4f3" title="голубой"></button>'+
+    '<button data-c="#cdeccb" style="background:#cdeccb" title="салатовый"></button>'+
+    '<button class="clear" data-c="transparent" title="снять">—</button>'+
+    '</div>'+
+    script+
+    '</body></html>';
   w.document.open();w.document.write(html);w.document.close();
 }
+window.__saveArticleHtml=function(id,html){
+  var a=null;
+  for(var i=0;i<store.articles.length;i++)if(store.articles[i].id===id)a=store.articles[i];
+  if(!a)return;
+  a.html=cleanHtml(html);
+  var d=document.createElement('div');d.innerHTML=a.html;
+  a.text=(d.innerText||'').replace(/\u00a0/g,' ');
+  save();renderArticles();
+};
 function artForm(a){
   a=a||{title:'',url:'',text:'',tags:[],date:todayS()};
   openDlg('<h2>'+(a.id?'Статья':'Новая статья')+'</h2>'+
