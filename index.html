@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v67 -->
+<!-- версия v68 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -222,6 +222,12 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 .rbrow .rbdel{border:0;background:transparent;color:#b3b9c0;font-size:24px;cursor:pointer;line-height:1;padding:0 4px}
 .rbrow .rbdel:hover{color:#a84343}
 .rbdrop{font-size:12.5px;color:#8b9099;text-align:center;padding:24px 10px}
+.qpanel{max-width:66vw;margin:18px auto 0}
+.qbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.qbtns .btn{font-size:13px;padding:7px 12px}
+.qcnt{font-size:13px;color:var(--muted);margin-left:4px}
+#pageList{max-height:46vh}
+@media(max-width:820px){.qpanel{max-width:96vw}}
 .rbselbar{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex:none}
 .rbselbar[hidden]{display:none}
 .rbselbar .cnt{font-size:13px;color:var(--muted)}
@@ -271,7 +277,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v67</span>
+      <span class="ver" id="ver">v68</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -305,6 +311,18 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
       <path d="M88 23 l-11 9" fill="none" stroke="#16181c" stroke-width="3.4" stroke-linecap="round"/>
     </svg>
     <img src="calendar.jpg?v=1" alt="календарь" id="calImg" class="calimg" style="cursor:pointer">
+  </div>
+  <div class="qpanel">
+    <div class="qbtns">
+      <button class="btn" id="pWrite">Написать</button>
+      <button class="btn" id="pPaste">Вставить</button>
+      <button class="btn" id="pUndo">Отменить</button>
+      <span class="qcnt" id="pCnt">Выбрано: 0</span>
+      <button class="btn" id="pSelAll">Выделить все</button>
+      <button class="btn" id="pSelNone">Снять</button>
+      <button class="btn danger" id="pSelDel">Удалить</button>
+    </div>
+    <div class="rblist" id="pageList"></div>
   </div>
 </main>
 
@@ -460,7 +478,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='67';
+var VER='68';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -788,24 +806,26 @@ function renderGantt(){
 /* ---------- разбор свалки: окно, загрузка, конвейер строк ---------- */
 function rbQueue(){ if(!store.sortQueue)store.sortQueue=[]; return store.sortQueue; }
 function rbRender(){
-  var L=el('rbList'); if(!L)return;
   var q=rbQueue();
-  if(!q.length){L.innerHTML='<div class="rbdrop">Пока пусто. Нажми «Загрузить» (фото, Excel, Word) или «Написать» — записи встанут сюда по одной в строку.</div>';return;}
-  var h='';
-  q.forEach(function(t,i){
-    h+='<div class="rbrow'+(RBSEL[i]?' sel':'')+'" data-rbi="'+i+'"><span class="rbnum">'+(i+1)+'</span><span class="rbtxt">'+esc(t)+'</span><button class="rbdel" data-rbdel="'+i+'" title="Убрать строку">×</button></div>';
-  });
-  L.innerHTML=h;
+  var html='';
+  if(!q.length){
+    html='<div class="rbdrop">Пока пусто. Нажми «Загрузить» (фото, Excel, Word), «Написать» или «Вставить» — записи встанут сюда по одной в строку.</div>';
+  }else{
+    q.forEach(function(t,i){
+      html+='<div class="rbrow'+(RBSEL[i]?' sel':'')+'" data-rbi="'+i+'"><span class="rbnum">'+(i+1)+'</span><span class="rbtxt">'+esc(t)+'</span><button class="rbdel" data-rbdel="'+i+'" title="Убрать строку">×</button></div>';
+    });
+  }
+  ['rbList','pageList'].forEach(function(id){var L=el(id);if(L)L.innerHTML=html;});
   rbSelBar();
 }
 function rbSelIdx(){return Object.keys(RBSEL).filter(function(k){return RBSEL[k];}).map(Number).sort(function(a,b){return a-b;});}
 function rbSelBar(){
   try{
-    var n=rbSelIdx().length,b=el('rbSelBar');
-    if(!b)return;
-    b.hidden=!(rbQueue().length>0);
-    el('rbSelCnt').textContent='Выбрано: '+n;
-    el('rbSelDel').textContent=n?('Удалить ('+n+')'):'Удалить';
+    var n=rbSelIdx().length;
+    var b=el('rbSelBar');
+    if(b){b.hidden=!(rbQueue().length>0);el('rbSelCnt').textContent='Выбрано: '+n;el('rbSelDel').textContent=n?('Удалить ('+n+')'):'Удалить';}
+    var c=el('pCnt');if(c)c.textContent='Выбрано: '+n;
+    var pd=el('pSelDel');if(pd)pd.textContent=n?('Удалить ('+n+')'):'Удалить';
   }catch(e){}
 }
 function rbNote(msg,warn){var n=el('rbNote');if(!n)return;n.textContent=msg||'';n.className='rbnote'+(warn?' warn':'');}
@@ -913,6 +933,29 @@ async function rbParseFile(file){
   if(ext==='doc'||ext==='rtf'){rbNote('Старый формат .'+ext+' не читается — сохрани как .docx или пришли в чат.',true);return;}
   rbNote('Такой файл не умею: '+name+'. Подойдут фото, .txt, .csv, .xlsx, .docx — или кнопка «Написать».',true);
 }
+function rbBindList(id){
+  var L=el(id);if(!L)return;
+  L.addEventListener('click',function(e){
+    var d=e.target.closest('[data-rbdel]');
+    if(d){
+      var i=+d.getAttribute('data-rbdel');var q=rbQueue();var t=q[i];
+      q.splice(i,1);
+      rbPushUndo({type:'del',index:i,text:t});
+      RBSEL={};RBSEL_LAST=null;
+      save();rbRender();return;
+    }
+    var row=e.target.closest('.rbrow');if(!row)return;
+    var idx=+row.getAttribute('data-rbi');
+    if(e.shiftKey&&RBSEL_LAST!=null){
+      var a=Math.min(RBSEL_LAST,idx),b=Math.max(RBSEL_LAST,idx);
+      for(var k=a;k<=b;k++)RBSEL[k]=1;
+    }else{
+      if(RBSEL[idx])delete RBSEL[idx];else RBSEL[idx]=1;
+      RBSEL_LAST=idx;
+    }
+    rbRender();
+  });
+}
 function rbBind(){
   try{el('rbClose').onclick=rbCloseWin;el('rbUndo').onclick=function(){rbUndoLast();};}catch(e){}
   el('rbOvl').addEventListener('click',function(e){if(e.target===this)rbCloseWin();});
@@ -944,27 +987,22 @@ function rbBind(){
     rbAddLines(lines,'вручную');
     m.value='';m.hidden=true;el('rbManualBtns').hidden=true;
   };
-  el('rbList').addEventListener('click',function(e){
-    var d=e.target.closest('[data-rbdel]');
-    if(d){
-      var i=+d.getAttribute('data-rbdel');var q=rbQueue();var t=q[i];
-      q.splice(i,1);
-      rbPushUndo({type:'del',index:i,text:t});
-      RBSEL={};RBSEL_LAST=null;
-      save();rbRender();return;
-    }
-    var row=e.target.closest('.rbrow');if(!row)return;
-    var idx=+row.getAttribute('data-rbi');
-    if(e.shiftKey&&RBSEL_LAST!=null){
-      var a=Math.min(RBSEL_LAST,idx),b=Math.max(RBSEL_LAST,idx);
-      for(var k=a;k<=b;k++)RBSEL[k]=1;
-    }else{
-      if(RBSEL[idx])delete RBSEL[idx];else RBSEL[idx]=1;
-      RBSEL_LAST=idx;
-    }
-    rbRender();
-  });
+  rbBindList('rbList'); rbBindList('pageList');
   el('rbSelAll').onclick=function(){var q=rbQueue();RBSEL={};q.forEach(function(_,i){RBSEL[i]=1;});rbRender();};
+  el('pSelAll').onclick=function(){var q=rbQueue();RBSEL={};q.forEach(function(_,i){RBSEL[i]=1;});rbRender();};
+  el('pSelNone').onclick=function(){RBSEL={};RBSEL_LAST=null;rbRender();};
+  el('pSelDel').onclick=function(){el('rbSelDel').click();};
+  el('pUndo').onclick=function(){rbUndoLast();};
+  el('pWrite').onclick=function(){rbOpen();el('rbManual').hidden=false;el('rbManualBtns').hidden=false;try{el('rbManual').focus();}catch(e){}};
+  el('pPaste').onclick=async function(){
+    try{
+      if(!navigator.clipboard||!navigator.clipboard.readText){toast('Браузер не даёт прочитать буфер');return;}
+      var txt=await navigator.clipboard.readText();
+      if(!txt||!txt.trim()){toast('В буфере пусто или там не текст');return;}
+      rbAddLines(txt.split(/\r?\n/),'из буфера');
+      toast('Добавлено из буфера');
+    }catch(err){toast('Не дал прочитать буфер — нажми «Написать» и Ctrl+V');}
+  };
   el('rbSelNone').onclick=function(){RBSEL={};RBSEL_LAST=null;rbRender();};
   el('rbSelDel').onclick=function(){
     var ids=rbSelIdx();if(!ids.length){toast('Ничего не выбрано');return;}
@@ -1519,7 +1557,7 @@ function unlockUI(){
   el('lock').hidden=true;
   try{el('aSearch').value='';el('aTitle').value='';el('aUrl').value='';el('aText').value='';el('aTags').value='';}catch(e){}
   aTag='';
-  renderProjects();renderGantt();renderArticles();renderTodos();
+  renderProjects();renderGantt();renderArticles();renderTodos();try{rbRender();}catch(e){}
 }
 function bootLock(){ if(lockData())lockShow('enter'); else lockShow('set'); }
 function changePassDlg(){
