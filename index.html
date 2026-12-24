@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v30 -->
+<!-- версия v32 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -109,10 +109,9 @@ main[hidden]{display:none}
 .tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:start}
 .tcol{background:#fff;border:1px solid #c9ccd0;border-radius:4px;padding:10px 10px 12px;min-height:260px}
 .ttitle{width:100%;border:1px solid #c9ccd0;border-radius:3px;padding:7px 9px;font:inherit;font-size:12pt;font-weight:700;color:#1f2a37;background:#fff;margin-bottom:8px}
-.taddrow{display:flex;gap:6px;margin-bottom:10px}
-.tnew{flex:1;min-width:0;border:1px solid #c9ccd0;border-radius:3px;padding:6px 8px;font:inherit;font-size:11pt;color:#1f2a37;background:#fff}
-.taddbtn{border:1px solid #c9ccd0;background:#fff;border-radius:3px;width:32px;font:inherit;font-size:14pt;line-height:1;color:#1f2a37;cursor:pointer}
-.taddbtn:hover{background:#f2f2f2}
+.tplus{width:100%;border:1px solid #c9ccd0;background:#fff;border-radius:3px;padding:5px;font:inherit;font-size:14pt;line-height:1.1;color:#1f2a37;cursor:pointer;margin-top:4px}
+.tplus:hover{background:#f2f2f2}
+.tedit{flex:1;min-width:0;border:1px solid #c9ccd0;border-radius:3px;padding:2px 6px;font:inherit;font-size:11pt;color:#1f2a37;background:#fff}
 .titem{display:flex;align-items:flex-start;gap:9px;padding:5px 0}
 .tbox{width:19px;height:19px;min-width:19px;border:1px solid #a9aeb3;border-radius:4px;background:#fff;cursor:pointer;padding:0;margin-top:3px;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:13px;line-height:1;color:#1f2a37}
 .tbox.on{background:#2f6fd0;border-color:#2f6fd0;color:#fff;font-weight:700}
@@ -218,7 +217,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v30</span>
+      <span class="ver" id="ver">v32</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -324,7 +323,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='30';
+var VER='32';
 var LS='projects_site_v1';
 var COLORS=['#3f7fa8','#4e9a7c','#8c5f9e','#a86a2f','#2f8f8f','#a8436a','#6b7f3a','#7a8087'];
 var STATUS=['new','work','done'];
@@ -408,6 +407,7 @@ var SPHERES=[
 ];
 function sphereById(id){for(var i=0;i<SPHERES.length;i++)if(SPHERES[i].id===id)return SPHERES[i];return null;}
 var OPEN_SPH={},OPEN_PROJ={};
+var _tdT=null;
 function collectOpen(){
   try{
     var a=document.querySelectorAll('#projList details.sph');
@@ -600,6 +600,9 @@ function renderGantt(){
 }
 
 /* ---------- не забыть сделать: 4 списка ---------- */
+function cleanTodoLists(){
+  (store.todoLists||[]).forEach(function(l){l.items=(l.items||[]).filter(function(it){return it.text||'';}).map(function(it){it.editing=false;return it;});});
+}
 function ensureTodoLists(){
   if(!store.todoLists||!store.todoLists.length){
     store.todoLists=[0,1,2,3].map(function(i){return {id:'tl'+i,title:'',items:[]};});
@@ -618,43 +621,80 @@ function renderTodos(){
   var L=el('todoGrid');if(!L)return;
   var lists=ensureTodoLists();
   var h='';
-  lists.forEach(function(l,li){
+  lists.forEach(function(l){
     h+='<div class="tcol" data-tlid="'+l.id+'">';
     h+='<input class="ttitle" data-tlname="'+l.id+'" value="'+esc(l.title||'')+'" placeholder="Название" autocomplete="off">';
-    h+='<div class="taddrow"><input class="tnew" data-tlnew="'+l.id+'" autocomplete="off"><button class="taddbtn" data-tladd="'+l.id+'" title="Добавить">+</button></div>';
     h+='<div class="titems">';
-    if(!l.items.length)h+='<div class="tempty">впиши дело выше и нажми +</div>';
     l.items.forEach(function(it){
       h+='<div class="titem'+(it.done?' done':'')+'" data-tid="'+it.id+'">';
       h+='<button class="tbox'+(it.done?' on':'')+'" data-ttog="'+l.id+'|'+it.id+'" title="Отметить">'+(it.done?'\u2713':'')+'</button>';
-      h+='<div class="ttext">'+esc(it.text)+'</div>';
+      if(it.editing){
+        h+='<input class="tedit" data-tledit="'+l.id+'|'+it.id+'" value="'+esc(it.text||'')+'" placeholder="" autocomplete="off">';
+      }else{
+        h+='<div class="ttext">'+esc(it.text)+'</div>';
+      }
       h+='<button class="tdel" data-tdel="'+l.id+'|'+it.id+'" title="Удалить">×</button>';
       h+='</div>';
     });
-    h+='</div></div>';
+    h+='</div>';
+    h+='<button class="tplus" data-tladd="'+l.id+'" title="Добавить дело">+</button>';
+    h+='</div>';
   });
   L.innerHTML=h;
+  var ed=L.querySelector('.tedit');
+  if(ed){ed.focus();ed.setSelectionRange((ed.value||'').length,(ed.value||'').length);}
 }
 function todoList(id){var ls=ensureTodoLists();for(var i=0;i<ls.length;i++)if(ls[i].id===id)return ls[i];return null;}
-function todoAddFrom(inp){
-  var id=inp.getAttribute('data-tlnew'), l=todoList(id); if(!l)return;
-  var v=(inp.value||'').trim(); if(!v)return;
-  l.items.push({id:uid(),text:v,done:false,created:todayS()});
-  inp.value=''; save(); renderTodos();
-  try{var again=document.querySelector('[data-tlnew="'+id+'"]');if(again)again.focus();}catch(e){}
+function todoFinishEdit(inp,keep){
+  var p=inp.getAttribute('data-tledit').split('|');
+  var l=todoList(p[0]);if(!l)return;
+  var txt=(inp.value||'').trim();
+  if(!txt){
+    l.items=l.items.filter(function(it){return it.id!==p[1];});
+  }else{
+    l.items.forEach(function(it){if(it.id===p[1]){it.text=txt;it.editing=false;}});
+  }
+  save();renderTodos();
 }
 function todoBind(){
   var G=el('todoGrid'); if(!G)return;
   G.addEventListener('click',function(e){
     var add=e.target.closest('[data-tladd]'),tg=e.target.closest('[data-ttog]'),dl=e.target.closest('[data-tdel]');
-    if(add){var inp=G.querySelector('[data-tlnew="'+add.getAttribute('data-tladd')+'"]');if(inp)todoAddFrom(inp);return;}
-    if(tg){var p=tg.getAttribute('data-ttog').split('|');var l=todoList(p[0]);if(!l)return;
-      l.items.forEach(function(it){if(it.id===p[1]){it.done=!it.done;it.doneAt=it.done?todayS():'';}});save();renderTodos();return;}
+    if(add){
+      var l=todoList(add.getAttribute('data-tladd'));if(!l)return;
+      var ed=l.items.filter(function(it){return it.editing;})[0];
+      if(ed){
+        if(!(ed.text||'').trim()){var ex=G.querySelector('.tedit');if(ex)ex.focus();return;}
+        ed.editing=false;
+      }
+      l.items.push({id:uid(),text:'',done:false,created:todayS(),editing:true});
+      save();renderTodos();return;
+    }
+    if(tg){var p=tg.getAttribute('data-ttog').split('|');var l1=todoList(p[0]);if(!l1)return;
+      l1.items.forEach(function(it){if(it.id===p[1]){it.done=!it.done;it.doneAt=it.done?todayS():'';}});save();renderTodos();return;}
     if(dl){var q=dl.getAttribute('data-tdel').split('|');var l2=todoList(q[0]);if(!l2)return;
       l2.items=l2.items.filter(function(it){return it.id!==q[1];});save();renderTodos();return;}
   });
   G.addEventListener('keydown',function(e){
-    if(e.key==='Enter'&&e.target.classList.contains('tnew')){e.preventDefault();todoAddFrom(e.target);}
+    if(e.target.classList.contains('tedit')){
+      if(e.key==='Enter'){
+        e.preventDefault();
+        var p=e.target.getAttribute('data-tledit').split('|'),l=todoList(p[0]);
+        if(!l)return;
+        var it=l.items.filter(function(x){return x.id===p[1];})[0];
+        var txt=(e.target.value||'').trim();
+        if(it){ if(!txt)l.items=l.items.filter(function(x){return x.id!==p[1];}); else {it.text=txt;it.editing=false;} }
+        save();renderTodos();
+      }
+      if(e.key==='Escape'){e.target.value='';todoFinishEdit(e.target);}
+    }
+  });
+  G.addEventListener('input',function(e){
+    if(e.target&&e.target.classList&&e.target.classList.contains('tedit')){
+      var p=e.target.getAttribute('data-tledit').split('|');var l3=todoList(p[0]);
+      if(l3)l3.items.forEach(function(it){if(it.id===p[1])it.text=e.target.value;});
+      clearTimeout(_tdT);_tdT=setTimeout(function(){save();},500);
+    }
   });
   G.addEventListener('change',function(e){
     if(e.target.classList.contains('ttitle')){
@@ -944,7 +984,7 @@ function lockShow(mode){
       try{
         KEY=await deriveKey(a,b642buf(lk.salt),lk.iter||200000);
         var obj=await decStore(KEY,{iv:lk.iv,ct:lk.ct});
-        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.ui=obj.ui||{};
+        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.ui=obj.ui||{};cleanTodoLists();
         unlockUI();
       }catch(e){KEY=null;el('lockErr').textContent='Неверный пароль';}
     };
