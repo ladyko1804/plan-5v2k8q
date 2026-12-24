@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v29 -->
+<!-- версия v30 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -120,6 +120,7 @@ main[hidden]{display:none}
 .titem.done .ttext{color:#1f2a37}
 .tdel{border:0;background:transparent;color:#b8bcc0;font-size:15px;cursor:pointer;line-height:1;padding:0 2px}
 .tdel:hover{color:#a84343}
+.tempty{font-size:10pt;color:#a2a7ac;padding:2px 0}
 @media(max-width:900px){.tgrid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.tgrid{grid-template-columns:1fr}}
 /* гантт */
@@ -217,7 +218,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v29</span>
+      <span class="ver" id="ver">v30</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -323,7 +324,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='29';
+var VER='30';
 var LS='projects_site_v1';
 var COLORS=['#3f7fa8','#4e9a7c','#8c5f9e','#a86a2f','#2f8f8f','#a8436a','#6b7f3a','#7a8087'];
 var STATUS=['new','work','done'];
@@ -622,6 +623,7 @@ function renderTodos(){
     h+='<input class="ttitle" data-tlname="'+l.id+'" value="'+esc(l.title||'')+'" placeholder="Название" autocomplete="off">';
     h+='<div class="taddrow"><input class="tnew" data-tlnew="'+l.id+'" autocomplete="off"><button class="taddbtn" data-tladd="'+l.id+'" title="Добавить">+</button></div>';
     h+='<div class="titems">';
+    if(!l.items.length)h+='<div class="tempty">впиши дело выше и нажми +</div>';
     l.items.forEach(function(it){
       h+='<div class="titem'+(it.done?' done':'')+'" data-tid="'+it.id+'">';
       h+='<button class="tbox'+(it.done?' on':'')+'" data-ttog="'+l.id+'|'+it.id+'" title="Отметить">'+(it.done?'\u2713':'')+'</button>';
