@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v9 -->
+<!-- версия v10 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -128,6 +128,15 @@ main[hidden]{display:none}
 .dlgfoot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 18px;border-radius:6px;font-size:13.5px;z-index:80;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.show{opacity:1}
+.selbar{position:fixed;z-index:90;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(31,42,55,.18);padding:8px;display:flex;flex-direction:column;gap:6px}
+.selbar[hidden]{display:none}
+.sbrow{display:flex;gap:5px;align-items:center}
+.sblbl{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-right:2px;width:44px}
+.sbsw{width:22px;height:22px;border-radius:4px;border:1px solid rgba(0,0,0,.14);cursor:pointer;padding:0}
+.sbfg{width:22px;height:22px;border-radius:4px;border:1px solid var(--line);background:#fff;cursor:pointer;font-family:inherit;font-weight:750;font-size:13px;line-height:1;padding:0}
+.sbclr{background:repeating-linear-gradient(45deg,#fff 0 3px,#e6e6e4 3px 6px);font-size:11px;font-weight:400;color:#7d838a}
+.atext{outline:none}
+.atext:focus{box-shadow:inset 0 0 0 1px #e6e6e4}
 .lock{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
 .lock[hidden]{display:none}
 .lockbox{background:#fff;border-radius:6px;padding:26px 28px 24px;width:100%;max-width:400px;border-top:6px solid var(--dark);box-shadow:0 16px 40px rgba(31,42,55,.12)}
@@ -168,7 +177,7 @@ main[hidden]{display:none}
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v9</span>
+      <span class="ver" id="ver">v10</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -241,12 +250,34 @@ main[hidden]{display:none}
   </div>
 </main>
 
+<div class="selbar" id="selBar" hidden>
+  <div class="sbrow" id="sbHl">
+    <span class="sblbl">маркер</span>
+    <button class="sbsw" data-hl="#fdf3a8" style="background:#fdf3a8" title="жёлтый"></button>
+    <button class="sbsw" data-hl="#cdeccb" style="background:#cdeccb" title="зелёный"></button>
+    <button class="sbsw" data-hl="#cfe4f3" style="background:#cfe4f3" title="голубой"></button>
+    <button class="sbsw" data-hl="#f7d3de" style="background:#f7d3de" title="розовый"></button>
+    <button class="sbsw" data-hl="#e3d6f2" style="background:#e3d6f2" title="сиреневый"></button>
+    <button class="sbsw" data-hl="#fbe0c2" style="background:#fbe0c2" title="оранжевый"></button>
+    <button class="sbsw sbclr" data-hl="transparent" title="снять выделение">—</button>
+  </div>
+  <div class="sbrow" id="sbFg">
+    <span class="sblbl">текст</span>
+    <button class="sbfg" data-fg="#c0392b" style="color:#c0392b" title="красный">A</button>
+    <button class="sbfg" data-fg="#2e6fb0" style="color:#2e6fb0" title="синий">A</button>
+    <button class="sbfg" data-fg="#2f7d4f" style="color:#2f7d4f" title="зелёный">A</button>
+    <button class="sbfg" data-fg="#a86a2f" style="color:#a86a2f" title="оранжевый">A</button>
+    <button class="sbfg" data-fg="#6a4fa3" style="color:#6a4fa3" title="сиреневый">A</button>
+    <button class="sbfg" data-fg="#8b9099" style="color:#8b9099" title="серый">A</button>
+    <button class="sbfg" data-fg="#1f2a37" style="color:#1f2a37" title="обычный цвет">A</button>
+  </div>
+</div>
 <div class="lock" id="lock" hidden><div class="lockbox"><div class="lt">Koza Nostra</div><div id="lockBody"></div><div class="lockerr" id="lockErr"></div></div></div>
 <div class="ovl" id="ovl" hidden><div class="dlg" id="dlg"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='9';
+var VER='10';
 var LS='projects_site_v1';
 var COLORS=['#3f7fa8','#4e9a7c','#8c5f9e','#a86a2f','#2f8f8f','#a8436a','#6b7f3a','#7a8087'];
 var STATUS=['new','work','done'];
@@ -495,7 +526,7 @@ function renderArticles(){
     return '<div class="art" data-aid="'+a.id+'">'+
       '<h3><a href="'+(a.url?esc(a.url):'#')+'" target="_blank" rel="noopener" style="color:inherit;text-decoration:none" '+(!a.url?'onclick="return false"':'')+'>'+esc(a.title||'Без названия')+'</a></h3>'+
       '<div class="ameta">'+frm.join(' · ')+((a.tags||[]).length?' · '+esc(a.tags.join(', ')):'')+'</div>'+
-      '<div class="atext clip">'+esc(a.text||'')+'</div>'+
+      '<div class="atext clip" contenteditable="true" data-aid2="'+a.id+'">'+(a.html?cleanHtml(a.html):esc(a.text||''))+'</div>'+
       '<div class="row" style="margin-top:10px">'+
         '<button class="btn small" data-amore="'+a.id+'">Развернуть</button>'+
         '<button class="btn small" data-aedit="'+a.id+'">Изменить</button>'+
@@ -503,6 +534,77 @@ function renderArticles(){
       '</div></div>';
   }).join('');
 }
+
+/* ---------- выделение и цвет текста в статьях (как в Google Docs) ---------- */
+function cleanHtml(h){
+  var doc=new DOMParser().parseFromString('<div>'+h+'</div>','text/html');
+  var root=doc.body.firstChild;
+  (function walk(node){
+    var kids=[].slice.call(node.childNodes);
+    kids.forEach(function(ch){
+      if(ch.nodeType===3)return;
+      if(ch.nodeType!==1){node.removeChild(ch);return;}
+      var tag=ch.tagName;
+      if(tag==='BR')return;
+      if(tag==='SPAN'){
+        var st=ch.getAttribute('style')||'',keep=[],m;
+        if((m=st.match(/background-color\s*:\s*([^;]+)/i)))keep.push('background-color:'+m[1].trim());
+        if((m=st.match(/(?:^|;)\s*color\s*:\s*([^;]+)/i)))keep.push('color:'+m[1].trim());
+        while(ch.attributes.length)ch.removeAttribute(ch.attributes[0].name);
+        if(keep.length)ch.setAttribute('style',keep.join(';'));
+        walk(ch);
+        return;
+      }
+      /* любые другие теги (div, p, b, a…) — оставить только их содержимое */
+      while(ch.firstChild)node.insertBefore(ch.firstChild,ch);
+      node.removeChild(ch);
+    });
+  })(root);
+  return root.innerHTML;
+}
+function saveArticleFromEl(elA){
+  if(!elA)return;
+  var id=elA.getAttribute('data-aid2');
+  var a=null;
+  for(var i=0;i<store.articles.length;i++)if(store.articles[i].id===id)a=store.articles[i];
+  if(!a)return;
+  a.html=cleanHtml(elA.innerHTML);
+  a.text=elA.innerText.replace(/\u00a0/g,' ');
+  save();
+}
+var _artT=null;
+function artElFromSel(){
+  var sel=window.getSelection();
+  if(!sel||!sel.anchorNode)return null;
+  var n=sel.anchorNode;
+  var p=(n.nodeType===1)?n:n.parentElement;
+  return (p&&p.closest)?p.closest('.atext'):null;
+}
+function applyFormat(kind,val){
+  var host=artElFromSel();
+  try{document.execCommand('styleWithCSS',false,true);}catch(e){}
+  try{
+    if(kind==='hl')document.execCommand('hiliteColor',false,val);
+    else document.execCommand('foreColor',false,val);
+  }catch(e){}
+  if(host)saveArticleFromEl(host);
+}
+function selBarUpdate(){
+  var bar=el('selBar');
+  var sel=window.getSelection();
+  if(!sel||sel.isCollapsed||!sel.rangeCount){bar.hidden=true;return;}
+  var host=artElFromSel();
+  if(!host){bar.hidden=true;return;}
+  var r=sel.getRangeAt(0).getBoundingClientRect();
+  if(!r||(!r.width&&!r.height)){bar.hidden=true;return;}
+  bar.hidden=false;
+  var bw=bar.offsetWidth||210,bh=bar.offsetHeight||70;
+  var left=Math.min(Math.max(8,r.left+r.width/2-bw/2),window.innerWidth-bw-8);
+  var top=r.top-bh-10;
+  if(top<8)top=r.bottom+10;
+  bar.style.left=left+'px';bar.style.top=top+'px';
+}
+var _selT=null;
 
 /* ---------- модалка ---------- */
 function openDlg(html){el('dlg').innerHTML=html;el('ovl').hidden=false;}
@@ -819,6 +921,31 @@ document.addEventListener('DOMContentLoaded',function(){
   if(!store.projects.length&&!store.tasks.length&&!store.articles.length&&!localStorage.getItem(LS)){
     renderProjects();
   }
+  var sb=el('selBar');
+  sb.addEventListener('mousedown',function(e){e.preventDefault();});
+  sb.addEventListener('click',function(e){
+    var hl=e.target.closest('[data-hl]'),fg=e.target.closest('[data-fg]');
+    if(hl)applyFormat('hl',hl.getAttribute('data-hl'));
+    else if(fg)applyFormat('fg',fg.getAttribute('data-fg'));
+  });
+  document.addEventListener('selectionchange',function(){clearTimeout(_selT);_selT=setTimeout(selBarUpdate,120);});
+  window.addEventListener('scroll',function(){try{el('selBar').hidden=true;}catch(e){}},true);
+  el('aList').addEventListener('input',function(e){
+    if(e.target&&e.target.classList&&e.target.classList.contains('atext')){
+      clearTimeout(_artT);var tgt=e.target;
+      _artT=setTimeout(function(){saveArticleFromEl(tgt);},600);
+    }
+  });
+  el('aList').addEventListener('paste',function(e){
+    if(!e.target||!e.target.classList||!e.target.classList.contains('atext'))return;
+    e.preventDefault();
+    var t='';
+    try{t=(e.clipboardData||window.clipboardData).getData('text/plain');}catch(err){}
+    try{document.execCommand('insertText',false,t);}catch(err){}
+  });
+  el('aList').addEventListener('blur',function(e){
+    if(e.target&&e.target.classList&&e.target.classList.contains('atext'))saveArticleFromEl(e.target);
+  },true);
   window.addEventListener('storage',function(e){
     if(e.key!==LOCKKEY||!KEY)return;
     var lk=lockData();if(!lk||!lk.ct)return;
