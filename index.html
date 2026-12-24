@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v77 -->
+<!-- версия v78 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -38,6 +38,7 @@ nav.tabs button.boldtab{font-weight:700;color:var(--ink)}
 nav.tabs button.boldtab:not(.on){border-bottom-color:transparent}
 main{max-width:1240px;margin:0 auto;padding:22px 26px 40px}
 main[hidden]{display:none}
+.btn:disabled{opacity:.45;cursor:default}
 .btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer}
 .btn:hover{border-color:var(--dark)}
 .btn.primary{background:var(--dark);border-color:var(--dark);color:#fff}
@@ -273,7 +274,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v77</span>
+      <span class="ver" id="ver">v78</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -516,7 +517,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='77';
+var VER='78';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -861,7 +862,7 @@ function rbSelBar(){
   try{
     var n=rbSelIdx().length;
     var b=el('rbSelBar');
-    if(b){b.hidden=!(rbQueue().length>0);el('rbSelCnt').textContent='Выбрано: '+n;el('rbSelDel').textContent=n?('Удалить ('+n+')'):'Удалить';}
+    if(b){b.hidden=!(rbQueue().length>0);el('rbSelCnt').textContent='Выбрано: '+n;el('rbSelDel').textContent=n?('Удалить ('+n+')'):'Удалить';el('rbSelDel').disabled=!(n>0);}
     var c=el('pCnt');if(c)c.textContent='Выбрано: '+n;
     var pd=el('pSelDel');if(pd)pd.textContent=n?('Удалить ('+n+')'):'Удалить';
   }catch(e){}
@@ -1076,7 +1077,7 @@ function nodSelBar(){
     var n=nodSelIdx().length,b=el('nodSelBar');if(!b)return;
     b.hidden=!nodArr().length;
     el('nodCnt').textContent='Выбрано: '+n;
-    el('nodSelDel').textContent=n?('Удалить ('+n+')'):'Удалить';
+    el('nodSelDel').textContent=n?('Удалить ('+n+')'):'Удалить';el('nodSelDel').disabled=!(n>0);
   }catch(e){}
 }
 function nodRender(){
@@ -1100,7 +1101,7 @@ function calSelBar(){
     var n=calSelIdx().length,b=el('calSelBar');if(!b)return;
     b.hidden=!(store.sortYes&&store.sortYes.length);
     el('calCnt').textContent='Выбрано: '+n;
-    el('calSelDel').textContent=n?('Удалить ('+n+')'):'Удалить';
+    el('calSelDel').textContent=n?('Удалить ('+n+')'):'Удалить';el('calSelDel').disabled=!(n>0);
   }catch(e){}
 }
 function calRender(){
