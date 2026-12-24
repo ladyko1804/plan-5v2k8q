@@ -1,5 +1,5 @@
-var CACHE='projects-v65';
-var ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./favicon-32.png','./svalka_top.jpg'];
+var CACHE='projects-v66';
+var ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./favicon-32.png','./svalka_top.jpg','./calendar.jpg'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS).catch(function(){});}));
   self.skipWaiting();
