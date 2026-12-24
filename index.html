@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v33 -->
+<!-- версия v34 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -217,7 +217,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v33</span>
+      <span class="ver" id="ver">v34</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -323,9 +323,9 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='33';
+var VER='34';
 var LS='projects_site_v1';
-var COLORS=['#3f7fa8','#4e9a7c','#8c5f9e','#a86a2f','#2f8f8f','#a8436a','#6b7f3a','#7a8087'];
+var COLORS=['#2b2b2b','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
 var STNAME={new:'не начата',work:'в работе',done:'сделана'};
 
@@ -474,7 +474,7 @@ function projectCard(p){
 }
 function sphereBlock(sp,ps){
   var h='<details class="sph" data-sph="'+sp.id+'"'+(OPEN_SPH[sp.id]?' open':'')+'>';
-  h+='<summary style="background:'+rgbaOf(sp.color,0.7)+'"><span class="sph-name">'+esc(sp.name)+'</span><span class="sph-n">'+ps.length+'</span></summary>';
+  h+='<summary style="background:'+sp.color+'"><span class="sph-name">'+esc(sp.name)+'</span><span class="sph-n">'+ps.length+'</span></summary>';
   h+='<div class="sph-body">';
   if(!ps.length)h+='<div class="empty" style="padding:8px 8px 4px">проектов нет</div>';
   ps.forEach(function(p){
@@ -837,9 +837,17 @@ function projForm(p){
       '<option value="done"'+(p.status==='done'?' selected':'')+'>завершён</option></select></div>'+
     '<div class="dlgfoot">'+(p.id?'<button class="btn danger" id="fDel">Удалить проект</button>':'')+
     '<button class="btn" id="fCancel">Отмена</button><button class="btn primary" id="fOk">Сохранить</button></div>');
-  var col=p.color;
-  el('fSw').onclick=function(e){var s=e.target.closest('.sw');if(!s)return;col=s.getAttribute('data-sw');
-    var all=this.querySelectorAll('.sw');for(var i=0;i<all.length;i++)all[i].classList.remove('on');s.classList.add('on');};
+  var col=p.color,colTouched=false;
+  function markSw(c){
+    var all=el('fSw').querySelectorAll('.sw');
+    for(var i=0;i<all.length;i++)all[i].classList.toggle('on',all[i].getAttribute('data-sw')===c);
+  }
+  el('fSw').onclick=function(e){var s=e.target.closest('.sw');if(!s)return;col=s.getAttribute('data-sw');colTouched=true;markSw(col);};
+  try{el('fSph').onchange=function(){
+    if(colTouched)return;
+    var sp2=sphereById(this.value);
+    if(sp2){col=sp2.color;markSw(col);}
+  };}catch(e){}
   el('fCancel').onclick=closeDlg;
   el('fOk').onclick=function(){
     var nm=el('fName').value.trim();if(!nm){toast('Нужно название');return;}
