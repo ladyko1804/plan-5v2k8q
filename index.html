@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v34 -->
+<!-- версия v35 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -217,7 +217,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v34</span>
+      <span class="ver" id="ver">v35</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -323,7 +323,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='34';
+var VER='35';
 var LS='projects_site_v1';
 var COLORS=['#2b2b2b','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -474,7 +474,7 @@ function projectCard(p){
 }
 function sphereBlock(sp,ps){
   var h='<details class="sph" data-sph="'+sp.id+'"'+(OPEN_SPH[sp.id]?' open':'')+'>';
-  h+='<summary style="background:'+sp.color+'"><span class="sph-name">'+esc(sp.name)+'</span><span class="sph-n">'+ps.length+'</span></summary>';
+  h+='<summary style="background:'+rgbaOf(sp.color,0.7)+'"><span class="sph-name">'+esc(sp.name)+'</span><span class="sph-n">'+ps.length+'</span></summary>';
   h+='<div class="sph-body">';
   if(!ps.length)h+='<div class="empty" style="padding:8px 8px 4px">проектов нет</div>';
   ps.forEach(function(p){
