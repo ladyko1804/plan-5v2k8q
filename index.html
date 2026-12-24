@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v27 -->
+<!-- версия v28 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -105,17 +105,23 @@ main[hidden]{display:none}
 .pitem[open]>summary:after{content:"\25BE"}
 .pcard{padding:6px 0 10px}
 .fhint{font-size:12px;color:var(--muted);margin-bottom:12px}
-.todobox{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.tdrow{display:flex;align-items:flex-start;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line2)}
-.tdrow:last-child{border-bottom:0}
-.tdrow:hover{background:#fafaf9}
-.tdcheck{width:18px;height:18px;border:1.5px solid #b9c0c7;border-radius:4px;flex:none;margin-top:2px;cursor:pointer;background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center}
-.tdcheck.on{background:var(--dark);border-color:var(--dark)}
-.tdcheck.on:after{content:"\2713";color:#fff;font-size:12px;line-height:1}
-.tdtext{flex:1;font-size:15px;line-height:1.35;word-break:break-word}
-.tdrow.done .tdtext{color:#a2a7ac;text-decoration:line-through}
-.tdwhen{font-size:11.5px;color:var(--muted);white-space:nowrap;padding-top:3px}
-.tdhead{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+/* не забыть сделать: 4 колонки */
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:start}
+.tcol{background:#fff;border:1px solid #c9ccd0;border-radius:4px;padding:10px 10px 12px;min-height:260px}
+.ttitle{width:100%;border:1px solid #c9ccd0;border-radius:3px;padding:7px 9px;font:inherit;font-size:12pt;font-weight:700;color:#1f2a37;background:#fff;margin-bottom:8px}
+.taddrow{display:flex;gap:6px;margin-bottom:10px}
+.tnew{flex:1;min-width:0;border:1px solid #c9ccd0;border-radius:3px;padding:6px 8px;font:inherit;font-size:11pt;color:#1f2a37;background:#fff}
+.taddbtn{border:1px solid #c9ccd0;background:#fff;border-radius:3px;width:32px;font:inherit;font-size:14pt;line-height:1;color:#1f2a37;cursor:pointer}
+.taddbtn:hover{background:#f2f2f2}
+.titem{display:flex;align-items:flex-start;gap:9px;padding:5px 0}
+.tbox{width:17px;height:17px;min-width:17px;border:1px solid #6b7075;border-radius:2px;background:#fff;cursor:pointer;padding:0;margin-top:3px;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:13px;line-height:1;color:#1f2a37}
+.tbox.on{border-color:#2f9e44;color:#2f9e44;font-weight:700}
+.ttext{flex:1;font-size:11pt;line-height:1.3;word-break:break-word;color:#1f2a37}
+.titem.done .ttext{color:#6f7478}
+.tdel{border:0;background:transparent;color:#b8bcc0;font-size:15px;cursor:pointer;line-height:1;padding:0 2px}
+.tdel:hover{color:#a84343}
+@media(max-width:900px){.tgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.tgrid{grid-template-columns:1fr}}
 /* гантт */
 .gwrap{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .gflex{display:flex;align-items:flex-start}
@@ -211,7 +217,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v27</span>
+      <span class="ver" id="ver">v28</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -239,11 +245,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 </main>
 
 <main id="tab-todo" hidden>
-  <div class="row" style="margin-bottom:14px">
-    <input type="text" id="tdInput" autocomplete="off"  style="flex:1;min-width:240px;border:1px solid var(--line);border-radius:5px;padding:11px 12px;font:inherit;font-size:15px;background:#fff">
-    <button class="btn primary" id="tdAdd">Добавить</button>
-  </div>
-  <div id="tdList"></div>
+  <div class="tgrid" id="todoGrid"></div>
 </main>
 
 <main id="tab-gantt" hidden>
@@ -321,13 +323,13 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='27';
+var VER='28';
 var LS='projects_site_v1';
 var COLORS=['#3f7fa8','#4e9a7c','#8c5f9e','#a86a2f','#2f8f8f','#a8436a','#6b7f3a','#7a8087'];
 var STATUS=['new','work','done'];
 var STNAME={new:'не начата',work:'в работе',done:'сделана'};
 
-var store={v:1,projects:[],tasks:[],articles:[],todos:[],ui:{}};
+var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],ui:{}};
 var LOCKKEY='kn_vault_v1';
 var KEY=null;
 function loadLegacy(){try{var s=localStorage.getItem(LS);if(s){var o=JSON.parse(s);if(o&&o.projects){store.projects=o.projects||[];store.tasks=o.tasks||[];store.articles=o.articles||[];return true;}}}catch(e){}return false;}
@@ -596,32 +598,68 @@ function renderGantt(){
   }
 }
 
-/* ---------- не забыть сделать ---------- */
-function renderTodos(){
-  var L=el('tdList');if(!L)return;
-  var t=(store.todos||[]).slice();
-  var act=t.filter(function(x){return !x.done;}),dn=t.filter(function(x){return x.done;});
-  act.sort(function(a,b){return (a.created||'')<(b.created||'')?-1:1;});
-  dn.sort(function(a,b){return (b.created||'')<(a.created||'')?-1:1;});
-  function row(x){
-    return '<div class="tdrow'+(x.done?' done':'')+'" data-tdid="'+x.id+'">'+
-      '<button class="tdcheck'+(x.done?' on':'')+'" data-tdtog="'+x.id+'" title="Отметить"></button>'+
-      '<div class="tdtext">'+esc(x.text)+'</div>'+
-      '<div class="tdwhen">'+esc(fmtD(x.created||''))+'</div>'+
-      '<button class="tdel" data-tddel="'+x.id+'" title="Удалить">×</button></div>';
+/* ---------- не забыть сделать: 4 списка ---------- */
+function ensureTodoLists(){
+  if(!store.todoLists||!store.todoLists.length){
+    store.todoLists=[0,1,2,3].map(function(i){return {id:'tl'+i,title:'',items:[]};});
   }
+  while(store.todoLists.length<4)store.todoLists.push({id:uid(),title:'',items:[]});
+  store.todoLists=store.todoLists.slice(0,4);
+  if(store.todos&&store.todos.length){
+    var l=store.todoLists[0];
+    store.todos.forEach(function(t){l.items.push({id:t.id||uid(),text:t.text||'',done:!!t.done,created:t.created||todayS()});});
+    store.todos=[];
+    if(!l.title)l.title='дела';
+  }
+  return store.todoLists;
+}
+function renderTodos(){
+  var L=el('todoGrid');if(!L)return;
+  var lists=ensureTodoLists();
   var h='';
-  if(!act.length&&!dn.length){L.innerHTML='';return;}
-  if(act.length)h+='<div class="todobox">'+act.map(row).join('')+'</div>';
-  if(dn.length)h+='<div class="tdhead">сделано</div><div class="todobox">'+dn.map(row).join('')+'</div>';
+  lists.forEach(function(l,li){
+    h+='<div class="tcol" data-tlid="'+l.id+'">';
+    h+='<input class="ttitle" data-tlname="'+l.id+'" value="'+esc(l.title||'')+'" placeholder="Название" autocomplete="off">';
+    h+='<div class="taddrow"><input class="tnew" data-tlnew="'+l.id+'" autocomplete="off"><button class="taddbtn" data-tladd="'+l.id+'" title="Добавить">+</button></div>';
+    h+='<div class="titems">';
+    l.items.forEach(function(it){
+      h+='<div class="titem'+(it.done?' done':'')+'" data-tid="'+it.id+'">';
+      h+='<button class="tbox'+(it.done?' on':'')+'" data-ttog="'+l.id+'|'+it.id+'" title="Отметить">'+(it.done?'\u2713':'')+'</button>';
+      h+='<div class="ttext">'+esc(it.text)+'</div>';
+      h+='<button class="tdel" data-tdel="'+l.id+'|'+it.id+'" title="Удалить">×</button>';
+      h+='</div>';
+    });
+    h+='</div></div>';
+  });
   L.innerHTML=h;
 }
-function todoAdd(){
-  var inp=el('tdInput');var v=(inp.value||'').trim();
-  if(!v)return;
-  store.todos=store.todos||[];
-  store.todos.push({id:uid(),text:v,done:false,created:todayS()});
-  inp.value='';save();renderTodos();
+function todoList(id){var ls=ensureTodoLists();for(var i=0;i<ls.length;i++)if(ls[i].id===id)return ls[i];return null;}
+function todoAddFrom(inp){
+  var id=inp.getAttribute('data-tlnew'), l=todoList(id); if(!l)return;
+  var v=(inp.value||'').trim(); if(!v)return;
+  l.items.push({id:uid(),text:v,done:false,created:todayS()});
+  inp.value=''; save(); renderTodos();
+  try{var again=document.querySelector('[data-tlnew="'+id+'"]');if(again)again.focus();}catch(e){}
+}
+function todoBind(){
+  var G=el('todoGrid'); if(!G)return;
+  G.addEventListener('click',function(e){
+    var add=e.target.closest('[data-tladd]'),tg=e.target.closest('[data-ttog]'),dl=e.target.closest('[data-tdel]');
+    if(add){var inp=G.querySelector('[data-tlnew="'+add.getAttribute('data-tladd')+'"]');if(inp)todoAddFrom(inp);return;}
+    if(tg){var p=tg.getAttribute('data-ttog').split('|');var l=todoList(p[0]);if(!l)return;
+      l.items.forEach(function(it){if(it.id===p[1]){it.done=!it.done;it.doneAt=it.done?todayS():'';}});save();renderTodos();return;}
+    if(dl){var q=dl.getAttribute('data-tdel').split('|');var l2=todoList(q[0]);if(!l2)return;
+      l2.items=l2.items.filter(function(it){return it.id!==q[1];});save();renderTodos();return;}
+  });
+  G.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&e.target.classList.contains('tnew')){e.preventDefault();todoAddFrom(e.target);}
+  });
+  G.addEventListener('change',function(e){
+    if(e.target.classList.contains('ttitle')){
+      var l=todoList(e.target.getAttribute('data-tlname'));
+      if(l){l.title=e.target.value.trim();save();}
+    }
+  });
 }
 /* ---------- статьи ---------- */
 var aTag='';
@@ -845,10 +883,17 @@ function mergeIncoming(obj){
     if(ex){for(var k2 in t)ex[k2]=t[k2];}
     else{if(!t.id)t.id=uid();store.tasks.push(t);}
   });
-  (obj.todos||[]).forEach(function(td){
-    var dup=store.todos.some(function(x){return x.id===td.id||x.text===td.text;});
-    if(!dup){if(!td.id)td.id=uid();store.todos.push(td);}
-  });
+  ensureTodoLists();
+  if(obj.todoLists&&obj.todoLists.length){
+    obj.todoLists.slice(0,4).forEach(function(ol,ix){
+      var ml=store.todoLists[ix];
+      if(ol.title&&!ml.title)ml.title=ol.title;
+      (ol.items||[]).forEach(function(it){
+        var dup=ml.items.some(function(x){return x.id===it.id||x.text===it.text;});
+        if(!dup){if(!it.id)it.id=uid();ml.items.push(it);}
+      });
+    });
+  }
   (obj.articles||[]).forEach(function(a){
     var dup=false;
     for(var q=0;q<store.articles.length;q++)if(store.articles[q].id===a.id||(store.articles[q].title===a.title&&store.articles[q].text===a.text)){dup=true;break;}
@@ -897,7 +942,7 @@ function lockShow(mode){
       try{
         KEY=await deriveKey(a,b642buf(lk.salt),lk.iter||200000);
         var obj=await decStore(KEY,{iv:lk.iv,ct:lk.ct});
-        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.ui=obj.ui||{};
+        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.ui=obj.ui||{};
         unlockUI();
       }catch(e){KEY=null;el('lockErr').textContent='Неверный пароль';}
     };
@@ -988,13 +1033,7 @@ document.addEventListener('DOMContentLoaded',function(){
   });
   el('addProj').onclick=function(){projForm(null);};
   el('focusBtn').onclick=function(){store.ui=store.ui||{};store.ui.focusView=!store.ui.focusView;save();renderProjects();};
-  el('tdAdd').onclick=todoAdd;
-  el('tdInput').addEventListener('keydown',function(e){if(e.key==='Enter')todoAdd();});
-  el('tdList').addEventListener('click',function(e){
-    var tog=e.target.closest('[data-tdtog]'),del=e.target.closest('[data-tddel]');
-    if(tog){var id=tog.getAttribute('data-tdtog');(store.todos||[]).forEach(function(x){if(x.id===id){x.done=!x.done;x.doneAt=x.done?todayS():'';}});save();renderTodos();return;}
-    if(del){var id2=del.getAttribute('data-tddel');store.todos=(store.todos||[]).filter(function(x){return x.id!==id2;});save();renderTodos();return;}
-  });
+  todoBind();
   el('gLeft').addEventListener('click',function(e){var g=e.target.closest('[data-gtid]');if(g)taskForm(taskById(g.getAttribute('data-gtid')));});
   el('gRight').addEventListener('click',function(e){var g=e.target.closest('[data-gtid]');if(g)taskForm(taskById(g.getAttribute('data-gtid')));});
   el('gPrev').onclick=function(){gShift-=30;renderGantt();};
@@ -1092,7 +1131,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(e.key!==LOCKKEY||!KEY)return;
     var lk=lockData();if(!lk||!lk.ct)return;
     decStore(KEY,{iv:lk.iv,ct:lk.ct}).then(function(obj){
-      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.ui=obj.ui||{};
+      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.ui=obj.ui||{};
       renderProjects();renderGantt();renderArticles();renderTodos();
     }).catch(function(){});
   });
