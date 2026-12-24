@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v71 -->
+<!-- версия v72 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -271,7 +271,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v71</span>
+      <span class="ver" id="ver">v72</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -304,7 +304,12 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
       <path d="M88 23 l-13 -8" fill="none" stroke="#16181c" stroke-width="3.4" stroke-linecap="round"/>
       <path d="M88 23 l-11 9" fill="none" stroke="#16181c" stroke-width="3.4" stroke-linecap="round"/>
     </svg>
-    <img src="calendar.jpg?v=1" alt="календарь" id="calImg" class="calimg" style="cursor:pointer">
+    <div class="calwrap">
+      <img src="calendar.jpg?v=1" alt="календарь" id="calImg" class="calimg" style="cursor:pointer">
+      <div class="sbtns">
+        <button class="btn primary" id="calSort">Начать сортировку</button>
+      </div>
+    </div>
   </div>
 </main>
 
@@ -313,10 +318,11 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 #tab-sorting .swrap{position:relative;width:100%}
 #tab-sorting .simg{position:relative;width:33vw;min-width:280px;margin:0 auto}
 #tab-sorting .simg>img{display:block;width:100%;height:auto}
-#tab-sorting .calimg{position:absolute;top:0;left:calc(50% + 25vw);width:calc(33vw * 413 / 735);min-width:calc(280px * 413 / 735);height:auto;display:block}
+#tab-sorting .calwrap{position:absolute;top:0;left:calc(50% + 25vw);width:calc(33vw * 413 / 735);min-width:calc(280px * 413 / 735)}
+#tab-sorting .calimg{display:block;width:100%;height:auto}
 #tab-sorting .markarrow{position:absolute;top:34%;left:calc(50% + 17vw);width:5.6vw;min-width:50px;height:auto;pointer-events:none}
 @media(max-width:820px){
-  #tab-sorting .calimg{position:static;margin:10px auto 0}
+  #tab-sorting .calwrap{position:static;margin:10px auto 0}
   #tab-sorting .markarrow{display:none}
 }
 #tab-sorting .sbtns{position:absolute;left:0;right:0;bottom:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
@@ -473,7 +479,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='71';
+var VER='72';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -1071,6 +1077,7 @@ function srtBind(){
   el('shufBtn').onclick=function(e){e.stopPropagation();rbShuffle();};
   el('startSort').onclick=function(e){e.stopPropagation();srtStart();};
   el('calImg').onclick=function(){calOpen();};
+  el('calSort').onclick=function(e){e.stopPropagation();srtStart();};
   el('calClose').onclick=function(){el('calOvl').hidden=true;};
   el('calList').addEventListener('click',function(e){
     var d=e.target.closest('[data-calundo]');
