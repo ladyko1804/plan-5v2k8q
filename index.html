@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v81 -->
+<!-- версия v82 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -274,7 +274,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v81</span>
+      <span class="ver" id="ver">v82</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -321,7 +321,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="firewrap">
       <img src="fire.jpg?v=1" alt="Горит" id="fireImg" style="cursor:pointer">
-      <div class="cap">Горит</div>
+      <div class="cap">Главное Сегодня</div>
     </div>
   </div>
 </main>
@@ -443,7 +443,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="rbovl right" id="fireOvl" hidden>
   <div class="rbwin" id="fireWin">
     <div class="rbtop">
-      <b style="font-size:17px">Горит</b>
+      <b style="font-size:17px">Главное Сегодня</b>
       <button class="btn" id="fireWrite">Написать</button>
       <button class="btn" id="firePaste">Вставить</button>
       <button class="btn" id="fireUndo">Отменить</button>
@@ -566,7 +566,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='81';
+var VER='82';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -1153,7 +1153,7 @@ function fireSelBar(){
 function fireRender(){
   var L=el('fireList');if(!L)return;
   var arr=fireArr();
-  el('fireNote').textContent=arr.length?('Записей в «Горит»: '+arr.length):'Пока пусто — сюда падают дела, на которые во второй сортировке ты ответила «Да» («Срочно? Давит? Горит?»).';
+  el('fireNote').textContent=arr.length?('Записей: '+arr.length):'Пока пусто — сюда падают дела, на которые во второй сортировке ты ответила «Да» («Срочно? Давит? Горит?»).';
   if(!arr.length){L.innerHTML='<div class="rbdrop">Пока пусто</div>';fireSelBar();return;}
   var h='';
   arr.forEach(function(t,i){
