@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v11 -->
+<!-- версия v12 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -86,6 +86,25 @@ main[hidden]{display:none}
 .tdel{border:0;background:transparent;color:#c4c7c9;font-size:18px;cursor:pointer;line-height:1}
 .tdel:hover{color:var(--warn)}
 .tagline{font-size:12.5px;color:var(--muted)}
+.sph{margin-bottom:10px;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.sph>summary{background:var(--acc);color:#fff;padding:12px 16px;cursor:pointer;display:flex;align-items:center;gap:10px;font-weight:750;font-size:12.5px;letter-spacing:.8px;text-transform:uppercase;list-style:none;outline:none}
+.sph>summary::-webkit-details-marker{display:none}
+.sph>summary:after{content:"\25BE";margin-left:4px;font-size:14px;opacity:.9}
+.sph[open]>summary:after{content:"\25B4"}
+.sph-name{flex:1}
+.sph-n{font-size:12px;font-weight:600;opacity:.9}
+.sph-body{padding:4px 8px 8px;background:#fff}
+.pitem{border-radius:6px}
+.pitem>summary{display:flex;align-items:center;gap:10px;padding:10px 10px;cursor:pointer;list-style:none;border-bottom:1px solid var(--line2)}
+.pitem>summary::-webkit-details-marker{display:none}
+.pitem>summary:hover{background:#fafaf9}
+.pline{width:5px;height:20px;border-radius:2px;flex:none}
+.pitem-name{font-size:15px;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pitem-pct{color:var(--muted);font-size:12px;margin-left:auto}
+.pitem>summary:after{content:"\25B8";color:#b4bac2;font-size:11px;margin-left:8px}
+.pitem[open]>summary:after{content:"\25BE"}
+.pcard{padding:6px 0 10px}
+.fhint{font-size:12px;color:var(--muted);margin-bottom:12px}
 /* гантт */
 .gwrap{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .gflex{display:flex;align-items:flex-start}
@@ -180,7 +199,7 @@ main[hidden]{display:none}
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v11</span>
+      <span class="ver" id="ver">v12</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -200,6 +219,7 @@ main[hidden]{display:none}
 <main id="tab-projects">
   <div class="row" style="margin-bottom:16px">
     <button class="btn primary" id="addProj">+ Проект</button>
+    <button class="btn" id="focusBtn">Фокус</button>
     
   </div>
   <div id="projList"></div>
@@ -280,13 +300,13 @@ main[hidden]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='11';
+var VER='12';
 var LS='projects_site_v1';
 var COLORS=['#3f7fa8','#4e9a7c','#8c5f9e','#a86a2f','#2f8f8f','#a8436a','#6b7f3a','#7a8087'];
 var STATUS=['new','work','done'];
 var STNAME={new:'не начата',work:'в работе',done:'сделана'};
 
-var store={v:1,projects:[],tasks:[],articles:[]};
+var store={v:1,projects:[],tasks:[],articles:[],ui:{}};
 var LOCKKEY='kn_vault_v1';
 var KEY=null;
 function loadLegacy(){try{var s=localStorage.getItem(LS);if(s){var o=JSON.parse(s);if(o&&o.projects){store.projects=o.projects||[];store.tasks=o.tasks||[];store.articles=o.articles||[];return true;}}}catch(e){}return false;}
@@ -351,62 +371,111 @@ function setTab(name){
 }
 
 /* ---------- проекты ---------- */
+var SPHERES=[
+ {id:'poryadok',name:'Порядок',color:'#2b2b2b'},
+ {id:'finansy',name:'Финансы',color:'#a84343'},
+ {id:'imushchestvo',name:'Имущество',color:'#8a5a3c'},
+ {id:'kariera',name:'Карьера',color:'#3f6b95'},
+ {id:'samorazvitie',name:'Саморазвитие',color:'#b06a28'},
+ {id:'zdorovie',name:'Здоровье',color:'#478759'},
+ {id:'radost',name:'Радость',color:'#a8851a'},
+ {id:'otnosheniya',name:'Отношения',color:'#7b5a9e'}
+];
+function sphereById(id){for(var i=0;i<SPHERES.length;i++)if(SPHERES[i].id===id)return SPHERES[i];return null;}
+var OPEN_SPH={},OPEN_PROJ={};
+function collectOpen(){
+  try{
+    var a=document.querySelectorAll('#projList details.sph');
+    for(var i=0;i<a.length;i++){var k=a[i].getAttribute('data-sph');if(a[i].open)OPEN_SPH[k]=1;else delete OPEN_SPH[k];}
+    var b=document.querySelectorAll('#projList details.pitem');
+    for(var q=0;q<b.length;q++){var k2=b[q].getAttribute('data-pid');if(b[q].open)OPEN_PROJ[k2]=1;else delete OPEN_PROJ[k2];}
+  }catch(e){}
+}
+function projectCard(p){
+  var ts=projTasks(p.id);
+  var sub=[];
+  if(p.start&&p.due)sub.push(fmtD(p.start)+' — '+fmtD(p.due));
+  else if(p.start)sub.push('с '+fmtD(p.start));
+  else if(p.due)sub.push('до '+fmtD(p.due));
+  if(p.status==='pause')sub.push('на паузе');
+  if(p.status==='done')sub.push('завершён');
+  var pr=projProg(p);
+  var work=ts.filter(function(t){return t.status!=='done';}).sort(function(a2,b2){return (a2.end||'9999')<(b2.end||'9999')?-1:1;});
+  var h='<div class="proj" data-pid="'+p.id+'"><div class="ptree">';
+  h+='<div class="pdark"><h3 data-pedit="'+p.id+'">'+esc(p.name)+'</h3>';
+  h+='<div class="pd-desc">'+esc(p.note||'')+'</div>';
+  if(sub.length)h+='<div class="pd-meta">'+esc(sub.join(' · '))+'</div>';
+  h+='<div class="pd-pct">'+pr+'%</div>';
+  if(work.length){
+    h+='<div class="pd-work"><b>в работе</b> — '+nFiles(work.length,'задача','задачи','задач');
+    h+='<ul class="pd-list">'+work.slice(0,5).map(function(t){return '<li>· '+esc(t.name)+'</li>';}).join('')+'</ul></div>';
+  }
+  h+='<div class="pd-btns"><button class="pd-b" data-tadd="'+p.id+'">+ Задача</button>';
+  h+='<button class="pd-b" data-pedit="'+p.id+'">Изменить</button>';
+  h+='<button class="pd-x" data-pdel="'+p.id+'" title="Удалить проект">×</button></div></div>';
+  var secs=projSections(ts);
+  h+='<div class="pbranches">';
+  if(!secs.length)h+='<div class="empty" style="padding:6px 0">Задач нет — добавь первую, а в ней укажи раздел (папку).</div>';
+  secs.forEach(function(sec,si){
+    var col=COLORS[si%COLORS.length];
+    var dn=sec.tasks.filter(function(t){return t.status==='done';}).length;
+    h+='<div class="folder" style="border-left-color:'+col+'">';
+    h+='<div class="fhead"><div><div class="fname">'+esc(sec.name)+'</div>';
+    h+='<div class="fdesc">сделано '+dn+' из '+sec.tasks.length+'</div></div>';
+    h+='<div class="fcnt">'+nFiles(sec.tasks.length,'задача','задачи','задач')+'</div></div>';
+    h+='<div class="pbody">';
+    sec.tasks.forEach(function(t){
+      var late=isLate(t);
+      h+='<div class="trow" data-tid="'+t.id+'">';
+      h+='<button class="tstat '+t.status+(late?' late':'')+'" data-cyc="'+t.id+'" title="Нажми, чтобы сменить статус">'+(late?'просрочена':STNAME[t.status])+'</button>';
+      h+='<div class="tn" data-tedit="'+t.id+'">'+esc(t.name)+'</div>';
+      h+='<div class="td">'+fmtD(t.start)+'</div>';
+      h+='<div class="td endcol">'+fmtD(t.end)+'</div>';
+      h+='<div class="tbar"><i style="width:'+(t.status==='done'?100:(+t.prog||0))+'%;background:'+col+'"></i></div>';
+      h+='<div class="td pcol">'+((t.status==='done')?100:(+t.prog||0))+'%</div>';
+      h+='<button class="tdel" data-tdel="'+t.id+'" title="Удалить задачу">×</button>';
+      h+='</div>';
+    });
+    h+='</div></div>';
+  });
+  h+='</div></div></div>';
+  return h;
+}
+function sphereBlock(sp,ps){
+  var h='<details class="sph" data-sph="'+sp.id+'"'+(OPEN_SPH[sp.id]?' open':'')+'>';
+  h+='<summary style="background:'+sp.color+'"><span class="sph-name">'+esc(sp.name)+'</span><span class="sph-n">'+ps.length+'</span></summary>';
+  h+='<div class="sph-body">';
+  if(!ps.length)h+='<div class="empty" style="padding:8px 8px 4px">проектов нет</div>';
+  ps.forEach(function(p){
+    h+='<details class="pitem" data-pid="'+p.id+'"'+(OPEN_PROJ[p.id]?' open':'')+'>';
+    h+='<summary><i class="pline" style="background:'+p.color+'"></i><span class="pitem-name">'+esc(p.name)+'</span><span class="pitem-pct">'+projProg(p)+'%</span></summary>';
+    h+='<div class="pcard">'+projectCard(p)+'</div>';
+    h+='</details>';
+  });
+  h+='</div></details>';
+  return h;
+}
 function renderProjects(){
   var L=el('projList');
   el('projStats').textContent=store.projects.length?(nFiles(store.projects.length,'проект','проекта','проектов')+' · '+nFiles(store.tasks.length,'задача','задачи','задач')):'';
-  if(!store.projects.length){L.innerHTML='<div class="empty">Пока нет проектов. Нажми «+ Проект» — и появятся карточки с разделами и задачами.</div>';return;}
+  var fv=!!(store.ui&&store.ui.focusView);
+  try{el('focusBtn').className='btn'+(fv?' primary':'');el('focusBtn').textContent=fv?'← Все сферы':'Фокус';}catch(e){}
+  if(!store.projects.length){L.innerHTML='<div class="empty">Пока нет проектов. Нажми «+ Проект» — выбери сферу, и проект появится в её списке.</div>';return;}
+  collectOpen();
   var h='';
-  store.projects.forEach(function(p){
-    var ts=projTasks(p.id);
-    var sub=[];
-    if(p.start&&p.due)sub.push(fmtD(p.start)+' — '+fmtD(p.due));
-    else if(p.start)sub.push('с '+fmtD(p.start));
-    else if(p.due)sub.push('до '+fmtD(p.due));
-    if(p.status==='pause')sub.push('на паузе');
-    if(p.status==='done')sub.push('завершён');
-    var pr=projProg(p);
-    var work=ts.filter(function(t){return t.status!=='done';}).sort(function(a2,b2){return (a2.end||'9999')<(b2.end||'9999')?-1:1;});
-    /* тёмная карточка-паспорт проекта */
-    h+='<div class="proj" data-pid="'+p.id+'"><div class="ptree">';
-    h+='<div class="pdark"><h3 data-pedit="'+p.id+'">'+esc(p.name)+'</h3>';
-    h+='<div class="pd-desc">'+esc(p.note||'')+'</div>';
-    if(sub.length)h+='<div class="pd-meta">'+esc(sub.join(' · '))+'</div>';
-    h+='<div class="pd-pct">'+pr+'%</div>';
-    if(work.length){
-      h+='<div class="pd-work"><b>в работе</b> — '+nFiles(work.length,'задача','задачи','задач');
-      h+='<ul class="pd-list">'+work.slice(0,5).map(function(t){return '<li>· '+esc(t.name)+'</li>';}).join('')+'</ul></div>';
-    }
-    h+='<div class="pd-btns"><button class="pd-b" data-tadd="'+p.id+'">+ Задача</button>';
-    h+='<button class="pd-b" data-pedit="'+p.id+'">Изменить</button>';
-    h+='<button class="pd-x" data-pdel="'+p.id+'" title="Удалить проект">×</button></div></div>';
-    /* дерево разделов (папок) */
-    var secs=projSections(ts);
-    h+='<div class="pbranches">';
-    if(!secs.length)h+='<div class="empty" style="padding:6px 0">Задач нет — добавь первую, а в ней укажи раздел (папку).</div>';
-    secs.forEach(function(sec,si){
-      var col=COLORS[si%COLORS.length];
-      var dn=sec.tasks.filter(function(t){return t.status==='done';}).length;
-      h+='<div class="folder" style="border-left-color:'+col+'">';
-      h+='<div class="fhead"><div><div class="fname">'+esc(sec.name)+'</div>';
-      h+='<div class="fdesc">сделано '+dn+' из '+sec.tasks.length+'</div></div>';
-      h+='<div class="fcnt">'+nFiles(sec.tasks.length,'задача','задачи','задач')+'</div></div>';
-      h+='<div class="pbody">';
-      sec.tasks.forEach(function(t){
-        var late=isLate(t);
-        h+='<div class="trow" data-tid="'+t.id+'">';
-        h+='<button class="tstat '+t.status+(late?' late':'')+'" data-cyc="'+t.id+'" title="Нажми, чтобы сменить статус">'+(late?'просрочена':STNAME[t.status])+'</button>';
-        h+='<div class="tn" data-tedit="'+t.id+'">'+esc(t.name)+'</div>';
-        h+='<div class="td">'+fmtD(t.start)+'</div>';
-        h+='<div class="td endcol">'+fmtD(t.end)+'</div>';
-        h+='<div class="tbar"><i style="width:'+(t.status==='done'?100:(+t.prog||0))+'%;background:'+col+'"></i></div>';
-        h+='<div class="td pcol">'+((t.status==='done')?100:(+t.prog||0))+'%</div>';
-        h+='<button class="tdel" data-tdel="'+t.id+'" title="Удалить задачу">×</button>';
-        h+='</div>';
-      });
-      h+='</div></div>';
-    });
-    h+='</div></div></div>';
+  if(fv){
+    var fp=store.projects.filter(function(p){return p.focus!==false;});
+    h+='<div class="fhint">Фокус — главные проекты, развёрнуто</div>';
+    if(!fp.length)h+='<div class="empty">Нет главных проектов. Открой проект → «Изменить» → «Показывать в Фокусе».</div>';
+    for(var i=0;i<fp.length;i++)h+=projectCard(fp[i]);
+    L.innerHTML=h;return;
+  }
+  SPHERES.forEach(function(sp){
+    var ps=store.projects.filter(function(p){return p.sphere===sp.id;});
+    h+=sphereBlock(sp,ps);
   });
+  var rest=store.projects.filter(function(p){return !p.sphere||!sphereById(p.sphere);});
+  if(rest.length)h+=sphereBlock({id:'none',name:'Без сферы',color:'#8b9099'},rest);
   L.innerHTML=h;
 }
 function projSections(ts){
@@ -619,6 +688,11 @@ function projForm(p){
   openDlg('<h2>'+(p.id?'Проект':'Новый проект')+'</h2>'+
     '<div class="fld"><label>Название</label><input type="text" id="fName" value="'+esc(p.name)+'"></div>'+
     '<div class="fld"><label>Короткое описание (по желанию)</label><input type="text" id="fNote" value="'+esc(p.note||'')+'"></div>'+
+    '<div class="two"><div class="fld"><label>Сфера</label><select id="fSph"><option value="">— без сферы —</option>'+
+      SPHERES.map(function(sp){return '<option value="'+sp.id+'"'+((p.sphere||'')===sp.id?' selected':'')+'>'+sp.name+'</option>';}).join('')+'</select></div>'+
+    '<div class="fld"><label>В Фокусе</label><select id="fFocus">'+
+      '<option value="1"'+((p.focus!==false)?' selected':'')+'>да — главный</option>'+
+      '<option value="0"'+((p.focus===false)?' selected':'')+'>нет</option></select></div></div>'+
     '<div class="fld"><label>Цвет</label><div class="swatches" id="fSw">'+sw+'</div></div>'+
     '<div class="two"><div class="fld"><label>Начало</label><input type="date" id="fStart" value="'+esc(p.start||'')+'"></div>'+
     '<div class="fld"><label>Срок</label><input type="date" id="fDue" value="'+esc(p.due||'')+'"></div></div>'+
@@ -634,8 +708,9 @@ function projForm(p){
   el('fCancel').onclick=closeDlg;
   el('fOk').onclick=function(){
     var nm=el('fName').value.trim();if(!nm){toast('Нужно название');return;}
-    if(p.id){var o=projById(p.id);o.name=nm;o.note=el('fNote').value.trim();o.color=col;o.start=el('fStart').value;o.due=el('fDue').value;o.status=el('fStatus').value;}
-    else{store.projects.push({id:uid(),name:nm,note:el('fNote').value.trim(),color:col,start:el('fStart').value,due:el('fDue').value,status:el('fStatus').value});}
+    var sph=el('fSph')?el('fSph').value:'',foc=el('fFocus')?el('fFocus').value==='1':true;
+    if(p.id){var o=projById(p.id);o.name=nm;o.note=el('fNote').value.trim();o.color=col;o.start=el('fStart').value;o.due=el('fDue').value;o.status=el('fStatus').value;o.sphere=sph;o.focus=foc;}
+    else{store.projects.push({id:uid(),name:nm,note:el('fNote').value.trim(),color:col,start:el('fStart').value,due:el('fDue').value,status:el('fStatus').value,sphere:sph,focus:foc});}
     save();closeDlg();renderProjects();renderGantt();toast('Сохранено');
   };
   if(el('fDel'))el('fDel').onclick=function(){
@@ -768,7 +843,7 @@ function lockShow(mode){
       try{
         KEY=await deriveKey(a,b642buf(lk.salt),lk.iter||200000);
         var obj=await decStore(KEY,{iv:lk.iv,ct:lk.ct});
-        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];
+        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.ui=obj.ui||{};
         unlockUI();
       }catch(e){KEY=null;el('lockErr').textContent='Неверный пароль';}
     };
@@ -856,6 +931,7 @@ document.addEventListener('DOMContentLoaded',function(){
       save();renderProjects();renderGantt();return;}
   });
   el('addProj').onclick=function(){projForm(null);};
+  el('focusBtn').onclick=function(){store.ui=store.ui||{};store.ui.focusView=!store.ui.focusView;save();renderProjects();};
   el('gLeft').addEventListener('click',function(e){var g=e.target.closest('[data-gtid]');if(g)taskForm(taskById(g.getAttribute('data-gtid')));});
   el('gRight').addEventListener('click',function(e){var g=e.target.closest('[data-gtid]');if(g)taskForm(taskById(g.getAttribute('data-gtid')));});
   el('gPrev').onclick=function(){gShift-=30;renderGantt();};
@@ -953,7 +1029,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(e.key!==LOCKKEY||!KEY)return;
     var lk=lockData();if(!lk||!lk.ct)return;
     decStore(KEY,{iv:lk.iv,ct:lk.ct}).then(function(obj){
-      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];
+      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.ui=obj.ui||{};
       renderProjects();renderGantt();renderArticles();
     }).catch(function(){});
   });
