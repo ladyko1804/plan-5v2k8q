@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v49 -->
+<!-- версия v50 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -152,6 +152,8 @@ main[hidden]{display:none}
 .artlist{display:flex;flex-direction:column;gap:12px}
 .art{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px 18px;border-left:5px solid var(--line)}
 .art h3{margin:0 0 4px;font-size:17px;font-weight:750}
+.artlink{cursor:pointer}
+.artlink:hover{color:var(--acc)}
 .art .ameta{font-size:11.5px;color:var(--muted);margin-bottom:10px;display:flex;gap:10px;flex-wrap:wrap;text-transform:uppercase;letter-spacing:.4px}
 .art .atext{font-size:14.5px;white-space:pre-wrap;line-height:1.55;max-height:150px;overflow:hidden;position:relative}
 .art.open .atext{max-height:none}
@@ -230,7 +232,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v49</span>
+      <span class="ver" id="ver">v50</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -336,7 +338,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='49';
+var VER='50';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -787,7 +789,7 @@ function renderArticles(){
     if(a.url)frm.push('<a href="'+esc(a.url)+'" target="_blank" rel="noopener">открыть ссылку</a>');
     if(a.date)frm.push(fmtD(a.date));
     return '<div class="art" data-aid="'+a.id+'">'+
-      '<h3><a href="'+(a.url?esc(a.url):'#')+'" target="_blank" rel="noopener" style="color:inherit;text-decoration:none" '+(!a.url?'onclick="return false"':'')+'>'+esc(a.title||'Без названия')+'</a></h3>'+
+      '<h3><span class="artlink" data-aopen="'+a.id+'">'+esc(a.title||'Без названия')+'</span></h3>'+
       '<div class="ameta">'+frm.join(' · ')+((a.tags||[]).length?' · '+esc(a.tags.join(', ')):'')+'</div>'+
       '<div class="atext clip" contenteditable="true" data-aid2="'+a.id+'">'+(a.html?cleanHtml(a.html):esc(a.text||''))+'</div>'+
       '<div class="row" style="margin-top:10px">'+
@@ -960,6 +962,34 @@ function taskForm(t,pid){
   };
 }
 
+function openArticleTab(id){
+  var a=null;
+  for(var i=0;i<store.articles.length;i++)if(store.articles[i].id===id)a=store.articles[i];
+  if(!a)return;
+  var w=window.open('','_blank');
+  if(!w){toast('Браузер не дал открыть вкладку');return;}
+  var body=a.html?cleanHtml(a.html):esc(a.text||'');
+  var meta=[];
+  if(a.date)meta.push(fmtD(a.date));
+  if((a.tags||[]).length)meta.push(a.tags.join(', '));
+  var html='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+    '<title>'+esc(a.title||'Статья')+'</title>'+
+    '<style>'+
+    'body{margin:0;background:#f5f5f3;color:#1f2a37;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.55}'+
+    '.wrap{max-width:780px;margin:0 auto;padding:36px 22px 60px}'+
+    'h1{font-size:27px;line-height:1.2;margin:0 0 10px;letter-spacing:-.3px}'+
+    '.meta{font-size:11.5px;color:#8b9099;letter-spacing:.4px;text-transform:uppercase;margin-bottom:22px}'+
+    '.txt{background:#fff;border:1px solid #e6e6e4;border-radius:6px;padding:24px 26px;white-space:pre-wrap;font-size:15px;line-height:1.6}'+
+    '.txt span{white-space:pre-wrap}'+
+    '.srcline{margin-top:18px;font-size:13px}'+
+    'a{color:#1f4e79}'+
+    '</style></head><body><div class="wrap"><h1>'+esc(a.title||'Статья')+'</h1>'+
+    '<div class="meta">'+esc(meta.join(' · '))+'</div>'+
+    '<div class="txt">'+body+'</div>'+
+    (a.url?'<div class="srcline">Ссылка: <a href="'+esc(a.url)+'" target="_blank" rel="noopener">'+esc(a.url)+'</a></div>':'')+
+    '</div></body></html>';
+  w.document.open();w.document.write(html);w.document.close();
+}
 function artForm(a){
   a=a||{title:'',url:'',text:'',tags:[],date:todayS()};
   openDlg('<h2>'+(a.id?'Статья':'Новая статья')+'</h2>'+
@@ -1164,6 +1194,7 @@ document.addEventListener('DOMContentLoaded',function(){
   el('aSearch').addEventListener('input',renderArticles);
   el('aChips').addEventListener('click',function(e){var c=e.target.closest('[data-achip]');if(!c)return;aTag=c.getAttribute('data-achip');renderArticles();});
   el('aList').addEventListener('click',function(e){
+    if(e.target.closest('[data-aopen]')){openArticleTab(e.target.closest('[data-aopen]').getAttribute('data-aopen'));return;}
     if(e.target.closest('[data-amore]')){var a=e.target.closest('[data-amore]').parentNode.parentNode;
       a.classList.toggle('open');e.target.closest('[data-amore]').textContent=a.classList.contains('open')?'Свернуть':'Развернуть';return;}
     if(e.target.closest('[data-aedit]')){var id=e.target.closest('[data-aedit]').getAttribute('data-aedit');
