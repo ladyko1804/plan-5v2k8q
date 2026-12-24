@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v69 -->
+<!-- версия v70 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -271,7 +271,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v69</span>
+      <span class="ver" id="ver">v70</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -297,9 +297,6 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
       <div class="sbtns">
         <button class="btn" id="shufBtn">Перемешать</button>
         <button class="btn primary" id="startSort">Начать сортировку</button>
-        <button class="btn" id="sbWrite">Написать</button>
-        <button class="btn" id="sbPaste">Вставить</button>
-        <button class="btn" id="sbUndo">Отменить</button>
       </div>
     </div>
     <svg class="markarrow" viewBox="0 0 100 50" aria-hidden="true">
@@ -463,7 +460,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='69';
+var VER='70';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -974,18 +971,6 @@ function rbBind(){
   };
   rbBindList('rbList'); rbBindList('pageList');
   el('rbSelAll').onclick=function(){var q=rbQueue();RBSEL={};q.forEach(function(_,i){RBSEL[i]=1;});rbRender();};
-  el('sbUndo').onclick=function(e){e.stopPropagation();rbUndoLast();};
-  el('sbWrite').onclick=function(e){e.stopPropagation();rbOpen();el('rbManual').hidden=false;el('rbManualBtns').hidden=false;try{el('rbManual').focus();}catch(err){}};
-  el('sbPaste').onclick=async function(e){
-    e.stopPropagation();
-    try{
-      if(!navigator.clipboard||!navigator.clipboard.readText){toast('Браузер не даёт прочитать буфер');return;}
-      var txt=await navigator.clipboard.readText();
-      if(!txt||!txt.trim()){toast('В буфере пусто или там не текст');return;}
-      rbAddLines(txt.split(/\r?\n/),'из буфера');
-      toast('Добавлено из буфера');
-    }catch(err){toast('Не дал прочитать буфер — нажми «Написать» и Ctrl+V');}
-  };
   el('rbSelNone').onclick=function(){RBSEL={};RBSEL_LAST=null;rbRender();};
   el('rbSelDel').onclick=function(){
     var ids=rbSelIdx();if(!ids.length){toast('Ничего не выбрано');return;}
