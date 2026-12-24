@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v38 -->
+<!-- версия v41 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -47,7 +47,7 @@ main[hidden]{display:none}
 /* проекты: дерево как структура папок на Диске */
 .proj{background:#fff;border:1px solid var(--line);border-radius:6px;margin-bottom:16px;overflow:hidden}
 .ptree{display:flex;align-items:stretch}
-.pdark{flex:none;align-self:flex-start;width:280px;background:#2e3a4a;color:#fff;padding:20px 20px 18px;display:flex;flex-direction:column;position:relative;border-radius:6px 0 0 6px}
+.pdark{flex:none;align-self:flex-start;width:230px;background:#2e3a4a;color:#fff;padding:20px 20px 18px;display:flex;flex-direction:column;position:relative;border-radius:6px 0 0 6px}
 .pdark:after{content:"";position:absolute;right:-22px;top:50%;width:22px;height:1px;background:#cfd3d7}
 .pdark h3{font-size:18px;letter-spacing:.4px;text-transform:uppercase;margin:0 0 6px;font-weight:750;cursor:pointer;color:#fff;line-height:1.2}
 .pdark .pd-desc{font-size:12.5px;color:#c3cdd8;line-height:1.4}
@@ -62,17 +62,17 @@ main[hidden]{display:none}
 .pdark .pd-b:hover{background:rgba(255,255,255,.24)}
 .pdark .pd-x{background:transparent;border:0;color:#93a3b4;font-size:18px;cursor:pointer;margin-left:auto;line-height:1}
 .pdark .pd-x:hover{color:#fff}
-.pbranches{flex:1;min-width:0;padding:18px 18px 18px 44px;position:relative}
-.pbranches:before{content:"";position:absolute;left:22px;top:26px;bottom:34px;width:1px;background:#cfd3d7}
+.pbranches{flex:1;min-width:0;padding:18px 18px 18px 34px;position:relative}
+.pbranches:before{content:"";position:absolute;left:16px;top:26px;bottom:34px;width:1px;background:#cfd3d7}
 .folder{position:relative;background:#fff;border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:6px;margin-bottom:12px}
-.folder:before{content:"";position:absolute;left:-22px;top:26px;width:22px;height:1px;background:#cfd3d7}
+.folder:before{content:"";position:absolute;left:-16px;top:26px;width:16px;height:1px;background:#cfd3d7}
 .folder:last-child{margin-bottom:0}
 .fhead{display:flex;gap:12px;align-items:flex-start;padding:12px 16px 8px}
 .fname{font-weight:750;font-size:16px;line-height:1.25}
 .fdesc{font-size:12px;color:var(--muted);margin-top:3px}
 .fcnt{font-size:12px;color:var(--muted);margin-left:auto;white-space:nowrap;padding-top:3px}
 .pbody{padding:0 6px 6px}
-.trow{display:grid;grid-template-columns:104px 1fr 56px 56px 104px 40px 22px;gap:9px;align-items:center;padding:9px 10px;border-bottom:1px solid var(--line2)}
+.trow{display:grid;grid-template-columns:96px 1fr 46px 46px 80px 36px 22px;gap:8px;align-items:center;padding:9px 10px;border-bottom:1px solid var(--line2)}
 .trow:last-child{border-bottom:0}
 .trow:hover{background:#fafaf9}
 .trow .tn{font-size:14.5px;cursor:pointer}
@@ -86,6 +86,9 @@ main[hidden]{display:none}
 .tdel{border:0;background:transparent;color:#c4c7c9;font-size:18px;cursor:pointer;line-height:1}
 .tdel:hover{color:var(--warn)}
 .tagline{font-size:12.5px;color:var(--muted)}
+.sphcol{position:relative;padding-left:252px}
+.sphcol:before{content:"";position:absolute;left:0;top:0;bottom:10px;width:230px;background:#fff;border:1px solid var(--line);border-radius:6px}
+.sphcol .sph{margin-left:0}
 .sph{margin:0 0 10px 22px;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:#fff}
 .sph>summary{background:var(--acc);color:#fff;padding:12px 16px;cursor:pointer;display:flex;align-items:center;gap:10px;font-weight:750;font-size:12.5px;letter-spacing:.8px;text-transform:uppercase;list-style:none;outline:none;text-shadow:0 1px 2px rgba(0,0,0,.38)}
 .sph>summary::-webkit-details-marker{display:none}
@@ -189,6 +192,9 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 .lockerr{color:var(--warn);font-size:13px;min-height:18px;margin-top:8px}
 @media(max-width:820px){
   .sph{margin-left:26px}
+  .sphcol{padding-left:0}
+  .sphcol:before{display:none}
+  .sphcol .sph{margin-left:26px}
   .ptree{flex-direction:column}
   .pdark{width:auto}
   .pdark:after{display:none}
@@ -218,7 +224,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v38</span>
+      <span class="ver" id="ver">v41</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -324,7 +330,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='38';
+var VER='41';
 var LS='projects_site_v1';
 var COLORS=['#2b2b2b','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -502,10 +508,12 @@ function renderProjects(){
     for(var i=0;i<fp.length;i++)h+=projectCard(fp[i]);
     L.innerHTML=h;return;
   }
+  var hs='';
   SPHERES.forEach(function(sp){
     var ps=store.projects.filter(function(p){return p.sphere===sp.id;});
-    h+=sphereBlock(sp,ps);
+    hs+=sphereBlock(sp,ps);
   });
+  h+='<div class="sphcol">'+hs+'</div>';
   var rest=store.projects.filter(function(p){return !p.sphere||!sphereById(p.sphere);});
   if(rest.length)h+=sphereBlock({id:'none',name:'Без сферы',color:'#8b9099'},rest);
   L.innerHTML=h;
