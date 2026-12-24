@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v82 -->
+<!-- версия v83 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -231,6 +231,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 .rbrow{cursor:default}
 .rbrow .rbtxt{cursor:text}
 .rbrow.sel{background:#e6eef6}
+.caldate{font-size:12.5px;font-family:inherit;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:#fff;flex:none;width:130px}
 .lock{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
 .lock[hidden]{display:none}
 .lockbox{background:#fff;border-radius:6px;padding:26px 28px 24px;width:100%;max-width:400px;border-top:6px solid var(--dark);box-shadow:0 16px 40px rgba(31,42,55,.12)}
@@ -274,7 +275,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v82</span>
+      <span class="ver" id="ver">v83</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -566,13 +567,13 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='82';
+var VER='83';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
 var STNAME={new:'не начата',work:'в работе',done:'сделана'};
 
-var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],sortQueue:[],sortYes:[],sortNo:[],sortHot:[],rbUndo:[],ui:{}};
+var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],sortQueue:[],sortYes:[],sortNo:[],sortHot:[],calDates:{},rbUndo:[],ui:{}};
 var LOCKKEY='kn_vault_v1';
 var KEY=null;
 function loadLegacy(){try{var s=localStorage.getItem(LS);if(s){var o=JSON.parse(s);if(o&&o.projects){store.projects=o.projects||[];store.tasks=o.tasks||[];store.articles=o.articles||[];return true;}}}catch(e){}return false;}
@@ -1205,8 +1206,10 @@ function calRender(){
   el('calNote').textContent=arr.length?('Записей с датой: '+arr.length):'Пока пусто — сюда попадут дела, у которых есть дата (ответ «Да» в сортировке).';
   if(!arr.length){L.innerHTML='<div class="rbdrop">Пока пусто</div>';calSelBar();return;}
   var h='';
+  var cd=store.calDates||{};
   arr.forEach(function(t,i){
-    h+='<div class="rbrow'+(CALSEL[i]?' sel':'')+'" data-cali="'+i+'"><span class="rbnum">'+(i+1)+'</span><span class="rbtxt">'+esc(t)+'</span><button class="rbdel" data-calundo="'+i+'" title="Вернуть в очередь">×</button></div>';
+    var dv=cd[t]||'';
+    h+='<div class="rbrow'+(CALSEL[i]?' sel':'')+'" data-cali="'+i+'"><span class="rbnum">'+(i+1)+'</span><input type="date" class="caldate" data-cald="'+i+'" value="'+esc(dv)+'"><span class="rbtxt">'+esc(t)+'</span><button class="rbdel" data-calundo="'+i+'" title="Вернуть в очередь">×</button></div>';
   });
   L.innerHTML=h;
   calSelBar();
@@ -1422,6 +1425,7 @@ function srtBind(){
       if(t!==undefined){rbQueue().unshift(t);rbPushUndo({type:'calback',index:i,text:t});save();calRender();rbRender();toast('Вернула в очередь');}
       return;
     }
+    if(e.target.closest('.caldate'))return;
     var row=e.target.closest('.rbrow');if(!row)return;
     var idx=+row.getAttribute('data-cali');
     if(e.shiftKey&&CALSEL_LAST!=null){
@@ -1432,6 +1436,16 @@ function srtBind(){
       CALSEL_LAST=idx;
     }
     calRender();
+  });
+  el('calList').addEventListener('change',function(e){
+    var t=e.target;
+    if(!t||!t.classList||!t.classList.contains('caldate'))return;
+    var i=+t.getAttribute('data-cald');
+    var arr=store.sortYes||[];var txt=arr[i];
+    if(txt===undefined)return;
+    if(!store.calDates)store.calDates={};
+    if(t.value)store.calDates[txt]=t.value;else delete store.calDates[txt];
+    save();toast(t.value?('Дата: '+t.value):'Дата убрана');
   });
   el('calSelAll').onclick=function(){var arr=store.sortYes||[];CALSEL={};arr.forEach(function(_,i){CALSEL[i]=1;});calRender();};
   el('calSelNone').onclick=function(){CALSEL={};CALSEL_LAST=null;calRender();};
@@ -1945,7 +1959,7 @@ function lockShow(mode){
       try{
         KEY=await deriveKey(a,b642buf(lk.salt),lk.iter||200000);
         var obj=await decStore(KEY,{iv:lk.iv,ct:lk.ct});
-        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.rbUndo=obj.rbUndo||[];store.ui=obj.ui||{};cleanTodoLists();
+        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.calDates=obj.calDates||{};store.rbUndo=obj.rbUndo||[];store.ui=obj.ui||{};cleanTodoLists();
         unlockUI();
       }catch(e){KEY=null;el('lockErr').textContent='Неверный пароль';}
     };
@@ -2147,7 +2161,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(e.key!==LOCKKEY||!KEY)return;
     var lk=lockData();if(!lk||!lk.ct)return;
     decStore(KEY,{iv:lk.iv,ct:lk.ct}).then(function(obj){
-      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.ui=obj.ui||{};
+      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.calDates=obj.calDates||{};store.ui=obj.ui||{};
       renderProjects();renderGantt();renderArticles();renderTodos();
     }).catch(function(){});
   });
