@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v58 -->
+<!-- версия v59 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -191,6 +191,25 @@ main[hidden]{display:none}
 .atext{outline:none}
 input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px #fff inset;-webkit-text-fill-color:#1f2a37}
 .atext:focus{box-shadow:inset 0 0 0 1px #e6e6e4}
+.rbovl{position:fixed;inset:0;z-index:95;background:rgba(20,26,34,.45);display:flex;justify-content:center;align-items:flex-start}
+.rbovl[hidden]{display:none}
+.rbwin{position:relative;width:50vw;min-width:340px;max-width:96vw;height:92vh;margin-top:4vh;background:#fff;border-radius:8px;box-shadow:0 18px 50px rgba(0,0,0,.3);display:flex;flex-direction:column;padding:14px 16px 16px}
+.rbtop{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex:none}
+.rbtop .btn{font-size:14px;padding:9px 16px}
+.rbclose{margin-left:auto;border:0;background:transparent;font-size:22px;line-height:1;color:#9aa1a9;cursor:pointer;padding:0 2px}
+.rbclose:hover{color:var(--ink)}
+.rbnote{font-size:12.5px;color:var(--muted);margin-bottom:8px;flex:none}
+.rbnote.warn{color:#a84343}
+.rbmanual[hidden]{display:none}
+.rbmanual{width:100%;min-height:110px;max-height:34vh;border:1px solid var(--line);border-radius:6px;padding:9px 11px;font:inherit;font-size:14px;line-height:1.45;resize:vertical;flex:none;margin-bottom:10px;background:#fdfcf9}
+.rblist{flex:1;min-height:0;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 0}
+.rbrow{display:flex;gap:10px;align-items:flex-start;padding:9px 14px;border-bottom:1px solid var(--line2);font-size:15px;line-height:1.35}
+.rbrow:last-child{border-bottom:0}
+.rbrow .rbnum{font-size:11.5px;color:#b3b9c0;min-width:22px;padding-top:3px}
+.rbrow .rbtxt{flex:1;word-break:break-word;white-space:pre-wrap}
+.rbrow .rbdel{border:0;background:transparent;color:#c4c7c9;font-size:17px;cursor:pointer;line-height:1}
+.rbrow .rbdel:hover{color:#a84343}
+.rbdrop{font-size:12.5px;color:#8b9099;text-align:center;padding:24px 10px}
 .lock{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
 .lock[hidden]{display:none}
 .lockbox{background:#fff;border-radius:6px;padding:26px 28px 24px;width:100%;max-width:400px;border-top:6px solid var(--dark);box-shadow:0 16px 40px rgba(31,42,55,.12)}
@@ -234,7 +253,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v58</span>
+      <span class="ver" id="ver">v59</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -254,7 +273,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 </div>
 
 <main id="tab-sorting" hidden>
-  <img src="svalka_top.jpg?v=2" alt="свалка">
+  <img src="svalka_top.jpg?v=2" alt="свалка" id="svalkaImg" style="cursor:pointer">
 </main>
 
 <style>
@@ -324,6 +343,21 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
   </div>
 </main>
 
+<div class="rbovl" id="rbOvl" hidden>
+  <div class="rbwin" id="rbWin">
+    <div class="rbtop">
+      <button class="btn primary" id="rbLoad">Загрузить</button>
+      <button class="btn" id="rbWrite">Написать</button>
+      <button class="rbclose" id="rbClose" title="Закрыть">×</button>
+    </div>
+    <input type="file" id="rbFile" accept=".txt,.csv,.xlsx,.xls,.docx,image/*" hidden>
+    <div class="rbnote" id="rbNote"></div>
+    <textarea class="rbmanual" id="rbManual" hidden placeholder="Пиши записи — одна запись на строку. Потом нажми «Положить на конвейер»."></textarea>
+    <div class="rbmanual" id="rbManualBtns" hidden style="border:0;padding:0;min-height:0;background:transparent"><button class="btn primary" id="rbManualOk">Положить на конвейер</button></div>
+    <div class="rblist" id="rbList"></div>
+  </div>
+</div>
+
 <div class="selbar" id="selBar" hidden>
   <div class="sbrow" id="sbHl">
     <button class="sbsw sbclr" data-bd="1" title="Жирный" style="font-weight:750;color:#1f2a37;background:#fff">Ж</button>
@@ -352,13 +386,13 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='58';
+var VER='59';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
 var STNAME={new:'не начата',work:'в работе',done:'сделана'};
 
-var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],ui:{}};
+var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],sortQueue:[],ui:{}};
 var LOCKKEY='kn_vault_v1';
 var KEY=null;
 function loadLegacy(){try{var s=localStorage.getItem(LS);if(s){var o=JSON.parse(s);if(o&&o.projects){store.projects=o.projects||[];store.tasks=o.tasks||[];store.articles=o.articles||[];return true;}}}catch(e){}return false;}
@@ -677,6 +711,115 @@ function renderGantt(){
   }
 }
 
+/* ---------- разбор свалки: окно, загрузка, конвейер строк ---------- */
+function rbQueue(){ if(!store.sortQueue)store.sortQueue=[]; return store.sortQueue; }
+function rbRender(){
+  var L=el('rbList'); if(!L)return;
+  var q=rbQueue();
+  if(!q.length){L.innerHTML='<div class="rbdrop">Пока пусто. Нажми «Загрузить» (фото, Excel, Word) или «Написать» — записи встанут сюда по одной в строку.</div>';return;}
+  var h='';
+  q.forEach(function(t,i){
+    h+='<div class="rbrow" data-rbi="'+i+'"><span class="rbnum">'+(i+1)+'</span><span class="rbtxt">'+esc(t)+'</span><button class="rbdel" data-rbdel="'+i+'" title="Убрать строку">×</button></div>';
+  });
+  L.innerHTML=h;
+}
+function rbNote(msg,warn){var n=el('rbNote');if(!n)return;n.textContent=msg||'';n.className='rbnote'+(warn?' warn':'');}
+function rbOpen(){
+  el('rbOvl').hidden=false;
+  el('rbManual').hidden=true; el('rbManualBtns').hidden=true;
+  rbRender();
+}
+function rbCloseWin(){ el('rbOvl').hidden=true; }
+function rbAddLines(lines,srcName){
+  lines=lines.map(function(x){return String(x==null?'':x).replace(/\s+/g,' ').trim();}).filter(function(x){return x;});
+  if(!lines.length){rbNote('В этом файле не нашлось ни одной записи.',true);return;}
+  var q=rbQueue();
+  lines.forEach(function(x){q.push(x);});
+  save();rbRender();
+  el('rbList').scrollTop=el('rbList').scrollHeight;
+  rbNote('Добавлено строк: '+lines.length+(srcName?(' — '+srcName):'')+'. Всего в очереди: '+q.length+'.');
+}
+function rbLoadScript(src){
+  return new Promise(function(res,rej){
+    var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('нет сети для библиотеки'));};document.head.appendChild(s);
+  });
+}
+async function rbParseFile(file){
+  var name=file.name||''; var low=name.toLowerCase();
+  var ext=(low.split('.').pop()||'');
+  if(file.type.indexOf('image/')===0||['jpg','jpeg','png','webp','bmp','heic'].indexOf(ext)>=0){
+    rbNote('Распознаю фото… это может занять до минуты.');
+    try{
+      if(typeof Tesseract==='undefined')await rbLoadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js');
+      var r=await Tesseract.recognize(file,'rus+eng',{logger:function(m){if(m.status==='recognizing text')rbNote('Распознаю фото… '+Math.round((m.progress||0)*100)+'%');}});
+      var txt=(r.data.text||'');
+      var conf=Math.round(r.data.confidence||0);
+      var lines=txt.split(/\r?\n/).map(function(x){return x.trim();}).filter(function(x){return x.length>1;});
+      if(!lines.length){rbNote('На фото не удалось прочитать текст.',true);return;}
+      rbAddLines(lines,name);
+      var q=rbQueue();
+      rbNote('Распознано строк: '+lines.length+' (уверенность '+conf+'%). Всего в очереди: '+q.length+'. '+(conf<70?'Распознано неуверенно — проверь строки на глаз.':'Проверь строки на глаз.'),conf<70);
+    }catch(e){rbNote('Не смог распознать фото: '+e.message+'. Пришли фото в чат — разберу и пришлю строками.',true);}
+    return;
+  }
+  if(ext==='txt'||ext==='csv'||file.type.indexOf('text/')===0){
+    var t=await file.text();
+    rbAddLines(t.split(/\r?\n/),name);return;
+  }
+  if(ext==='xlsx'||ext==='xls'){
+    rbNote('Читаю таблицу…');
+    try{
+      if(typeof XLSX==='undefined')await rbLoadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+      var buf=await file.arrayBuffer();
+      var wb=XLSX.read(buf,{type:'array'});
+      var out=[];
+      wb.SheetNames.forEach(function(sn){
+        var rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''});
+        rows.forEach(function(row){row.forEach(function(c){var v=String(c==null?'':c).trim();if(v)out.push(v);});});
+      });
+      rbAddLines(out,name);
+    }catch(e){rbNote('Не смог прочитать таблицу: '+e.message,true);}
+    return;
+  }
+  if(ext==='docx'){
+    rbNote('Читаю документ…');
+    try{
+      if(typeof mammoth==='undefined')await rbLoadScript('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js');
+      var ab=await file.arrayBuffer();
+      var res=await mammoth.extractRawText({arrayBuffer:ab});
+      rbAddLines((res.value||'').split(/\r?\n/),name);
+    }catch(e){rbNote('Не смог прочитать документ: '+e.message,true);}
+    return;
+  }
+  if(ext==='doc'||ext==='rtf'){rbNote('Старый формат .'+ext+' не читается — сохрани как .docx или пришли в чат.',true);return;}
+  rbNote('Такой файл не умею: '+name+'. Подойдут фото, .txt, .csv, .xlsx, .docx — или кнопка «Написать».',true);
+}
+function rbBind(){
+  try{el('rbClose').onclick=rbCloseWin;}catch(e){}
+  el('rbOvl').addEventListener('click',function(e){if(e.target===this)rbCloseWin();});
+  el('rbLoad').onclick=function(){el('rbFile').click();};
+  el('rbFile').onchange=function(e){
+    var f=e.target.files&&e.target.files[0];if(!f)return;
+    rbParseFile(f);e.target.value='';
+  };
+  el('rbWrite').onclick=function(){
+    var m=el('rbManual'),b=el('rbManualBtns');
+    var willShow=m.hidden;
+    m.hidden=!willShow;b.hidden=!willShow;
+    if(willShow){try{m.focus();}catch(e){}}
+  };
+  el('rbManualOk').onclick=function(){
+    var m=el('rbManual');
+    var lines=(m.value||'').split(/\r?\n/);
+    if(!lines.some(function(x){return x.trim();})){rbNote('Поле пустое — напиши хотя бы одну запись.',true);return;}
+    rbAddLines(lines,'вручную');
+    m.value='';m.hidden=true;el('rbManualBtns').hidden=true;
+  };
+  el('rbList').addEventListener('click',function(e){
+    var d=e.target.closest('[data-rbdel]');if(!d)return;
+    var i=+d.getAttribute('data-rbdel');var q=rbQueue();q.splice(i,1);save();rbRender();
+  });
+}
 /* ---------- не забыть сделать: 4 списка ---------- */
 function cleanTodoLists(){
   (store.todoLists||[]).forEach(function(l){l.items=(l.items||[]).filter(function(it){return it.text||'';}).map(function(it){it.editing=false;return it;});});
@@ -1149,7 +1292,7 @@ function lockShow(mode){
       try{
         KEY=await deriveKey(a,b642buf(lk.salt),lk.iter||200000);
         var obj=await decStore(KEY,{iv:lk.iv,ct:lk.ct});
-        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.ui=obj.ui||{};cleanTodoLists();
+        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.ui=obj.ui||{};cleanTodoLists();
         unlockUI();
       }catch(e){KEY=null;el('lockErr').textContent='Неверный пароль';}
     };
@@ -1239,6 +1382,8 @@ document.addEventListener('DOMContentLoaded',function(){
       save();renderProjects();renderGantt();return;}
   });
   el('addProj').onclick=function(){projForm(null);};
+  el('svalkaImg').onclick=function(){rbOpen();};
+  rbBind();
   el('focusBtn').onclick=function(){store.ui=store.ui||{};store.ui.focusView=!store.ui.focusView;save();renderProjects();};
   todoBind();
   el('gLeft').addEventListener('click',function(e){var g=e.target.closest('[data-gtid]');if(g)taskForm(taskById(g.getAttribute('data-gtid')));});
