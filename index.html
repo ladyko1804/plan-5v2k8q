@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v63 -->
+<!-- версия v64 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -217,9 +217,15 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 .rbrow:last-child{border-bottom:0}
 .rbrow .rbnum{font-size:11.5px;color:#b3b9c0;min-width:22px;padding-top:3px}
 .rbrow .rbtxt{flex:1;word-break:break-word;white-space:pre-wrap}
-.rbrow .rbdel{border:0;background:transparent;color:#c4c7c9;font-size:17px;cursor:pointer;line-height:1}
+.rbrow .rbdel{border:0;background:transparent;color:#b3b9c0;font-size:24px;cursor:pointer;line-height:1;padding:0 4px}
 .rbrow .rbdel:hover{color:#a84343}
 .rbdrop{font-size:12.5px;color:#8b9099;text-align:center;padding:24px 10px}
+.rbselbar{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex:none}
+.rbselbar[hidden]{display:none}
+.rbselbar .cnt{font-size:13px;color:var(--muted)}
+.rbrow{cursor:default}
+.rbrow .rbtxt{cursor:text}
+.rbrow.sel{background:#e6eef6}
 .lock{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
 .lock[hidden]{display:none}
 .lockbox{background:#fff;border-radius:6px;padding:26px 28px 24px;width:100%;max-width:400px;border-top:6px solid var(--dark);box-shadow:0 16px 40px rgba(31,42,55,.12)}
@@ -263,7 +269,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v63</span>
+      <span class="ver" id="ver">v64</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -385,6 +391,12 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <input type="file" id="rbFile" accept=".txt,.csv,.xlsx,.xls,.docx,image/*" hidden>
     <div class="rbnote" id="rbNote"></div>
+    <div class="rbselbar" id="rbSelBar" hidden>
+      <span class="cnt" id="rbSelCnt">Выбрано: 0</span>
+      <button class="btn small" id="rbSelAll">Выделить все</button>
+      <button class="btn small" id="rbSelNone">Снять</button>
+      <button class="btn small danger" id="rbSelDel">Удалить</button>
+    </div>
     <textarea class="rbmanual" id="rbManual" hidden placeholder="Пиши записи — одна запись на строку. Потом нажми «Положить на конвейер»."></textarea>
     <div class="rbmanual" id="rbManualBtns" hidden style="border:0;padding:0;min-height:0;background:transparent"><button class="btn primary" id="rbManualOk">Положить на конвейер</button></div>
     <div class="rblist" id="rbList"></div>
@@ -419,13 +431,13 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='63';
+var VER='64';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
 var STNAME={new:'не начата',work:'в работе',done:'сделана'};
 
-var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],sortQueue:[],sortYes:[],sortNo:[],ui:{}};
+var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],sortQueue:[],sortYes:[],sortNo:[],rbUndo:[],ui:{}};
 var LOCKKEY='kn_vault_v1';
 var KEY=null;
 function loadLegacy(){try{var s=localStorage.getItem(LS);if(s){var o=JSON.parse(s);if(o&&o.projects){store.projects=o.projects||[];store.tasks=o.tasks||[];store.articles=o.articles||[];return true;}}}catch(e){}return false;}
@@ -752,21 +764,38 @@ function rbRender(){
   if(!q.length){L.innerHTML='<div class="rbdrop">Пока пусто. Нажми «Загрузить» (фото, Excel, Word) или «Написать» — записи встанут сюда по одной в строку.</div>';return;}
   var h='';
   q.forEach(function(t,i){
-    h+='<div class="rbrow" data-rbi="'+i+'"><span class="rbnum">'+(i+1)+'</span><span class="rbtxt">'+esc(t)+'</span><button class="rbdel" data-rbdel="'+i+'" title="Убрать строку">×</button></div>';
+    h+='<div class="rbrow'+(RBSEL[i]?' sel':'')+'" data-rbi="'+i+'"><span class="rbnum">'+(i+1)+'</span><span class="rbtxt">'+esc(t)+'</span><button class="rbdel" data-rbdel="'+i+'" title="Убрать строку">×</button></div>';
   });
   L.innerHTML=h;
+  rbSelBar();
+}
+function rbSelIdx(){return Object.keys(RBSEL).filter(function(k){return RBSEL[k];}).map(Number).sort(function(a,b){return a-b;});}
+function rbSelBar(){
+  try{
+    var n=rbSelIdx().length,b=el('rbSelBar');
+    if(!b)return;
+    b.hidden=!(rbQueue().length>0);
+    el('rbSelCnt').textContent='Выбрано: '+n;
+    el('rbSelDel').textContent=n?('Удалить ('+n+')'):'Удалить';
+  }catch(e){}
 }
 function rbNote(msg,warn){var n=el('rbNote');if(!n)return;n.textContent=msg||'';n.className='rbnote'+(warn?' warn':'');}
 function rbOpen(){
+  RBSEL={};RBSEL_LAST=null;
   el('rbOvl').hidden=false;
   el('rbManual').hidden=true; el('rbManualBtns').hidden=true;
   rbRender();
 }
 function rbCloseWin(){ el('rbOvl').hidden=true; }
-var RBUNDO=[];
-function rbPushUndo(a){RBUNDO.push(a);if(RBUNDO.length>40)RBUNDO.shift();}
+var RBSEL={},RBSEL_LAST=null;
+function rbUndoStack(){ if(!store.rbUndo)store.rbUndo=[]; return store.rbUndo; }
+function rbPushUndo(a){
+  var st=rbUndoStack();st.push(a);if(st.length>25)st.shift();
+  try{save();}catch(e){}
+}
 function rbUndoLast(){
-  var a=RBUNDO.pop();
+  var st=rbUndoStack();
+  var a=st.pop();
   if(!a){toast('Отменять нечего');return;}
   var q=rbQueue();
   if(a.type==='add'){
@@ -775,6 +804,11 @@ function rbUndoLast(){
   }else if(a.type==='del'){
     q.splice(Math.min(a.index,q.length),0,a.text);
     toast('Вернул строку на место');
+  }else if(a.type==='delmany'){
+    var its=(a.items||[]).slice().sort(function(x,y){return x.index-y.index;});
+    its.forEach(function(it){q.splice(Math.min(it.index,q.length),0,it.text);});
+    RBSEL={};RBSEL_LAST=null;
+    toast('Вернул строк: '+its.length);
   }else if(a.type==='sort'){
     if(a.yes){if(store.sortYes&&store.sortYes.length)store.sortYes.pop();}
     else{if(store.sortNo&&store.sortNo.length)store.sortNo.pop();}
@@ -872,9 +906,36 @@ function rbBind(){
     m.value='';m.hidden=true;el('rbManualBtns').hidden=true;
   };
   el('rbList').addEventListener('click',function(e){
-    var d=e.target.closest('[data-rbdel]');if(!d)return;
-    var i=+d.getAttribute('data-rbdel');var q=rbQueue();var t=q[i];q.splice(i,1);rbPushUndo({type:'del',index:i,text:t});save();rbRender();
+    var d=e.target.closest('[data-rbdel]');
+    if(d){
+      var i=+d.getAttribute('data-rbdel');var q=rbQueue();var t=q[i];
+      q.splice(i,1);
+      rbPushUndo({type:'del',index:i,text:t});
+      RBSEL={};RBSEL_LAST=null;
+      save();rbRender();return;
+    }
+    var row=e.target.closest('.rbrow');if(!row)return;
+    var idx=+row.getAttribute('data-rbi');
+    if(e.shiftKey&&RBSEL_LAST!=null){
+      var a=Math.min(RBSEL_LAST,idx),b=Math.max(RBSEL_LAST,idx);
+      for(var k=a;k<=b;k++)RBSEL[k]=1;
+    }else{
+      if(RBSEL[idx])delete RBSEL[idx];else RBSEL[idx]=1;
+      RBSEL_LAST=idx;
+    }
+    rbRender();
   });
+  el('rbSelAll').onclick=function(){var q=rbQueue();RBSEL={};q.forEach(function(_,i){RBSEL[i]=1;});rbRender();};
+  el('rbSelNone').onclick=function(){RBSEL={};RBSEL_LAST=null;rbRender();};
+  el('rbSelDel').onclick=function(){
+    var ids=rbSelIdx();if(!ids.length){toast('Ничего не выбрано');return;}
+    var q=rbQueue(),removed=[];
+    ids.forEach(function(i){if(q[i]!==undefined)removed.push({index:i,text:q[i]});});
+    for(var k=ids.length-1;k>=0;k--)q.splice(ids[k],1);
+    rbPushUndo({type:'delmany',items:removed});
+    RBSEL={};RBSEL_LAST=null;
+    save();rbRender();rbNote('Удалено строк: '+removed.length+'. Всего в очереди: '+q.length+'.');
+  };
 }
 /* ---------- сортировка по одному: вопрос «Есть дата?» ---------- */
 function srtRender(){
@@ -1386,7 +1447,7 @@ function lockShow(mode){
       try{
         KEY=await deriveKey(a,b642buf(lk.salt),lk.iter||200000);
         var obj=await decStore(KEY,{iv:lk.iv,ct:lk.ct});
-        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.ui=obj.ui||{};cleanTodoLists();
+        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.rbUndo=obj.rbUndo||[];store.ui=obj.ui||{};cleanTodoLists();
         unlockUI();
       }catch(e){KEY=null;el('lockErr').textContent='Неверный пароль';}
     };
