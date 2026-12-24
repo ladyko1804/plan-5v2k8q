@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v90 -->
+<!-- версия v91 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -275,7 +275,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v90</span>
+      <span class="ver" id="ver">v91</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -322,6 +322,14 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
       <div class="cap">Дела с датой</div>
     </div>
     <img src="arrow_down.png?v=1" alt="" class="arrowimg arrowDL" aria-hidden="true">
+    <img src="arrow_side.png?v=1" alt="" class="arrowimg arrowYD" aria-hidden="true">
+    <div class="dowrap">
+      <img src="action.jpg?v=1" alt="Действия нужны" id="doImg" style="cursor:pointer">
+      <div class="sbtns">
+        <button class="btn primary" id="doSort">Начать сортировку</button>
+      </div>
+      <div class="cap">Действия нужны</div>
+    </div>
     <div class="yogawrap">
       <img src="yoga.png?v=1" alt="Не действие" id="yogaImg" style="cursor:pointer">
       <div class="sbtns">
@@ -341,6 +349,9 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 #tab-sorting{padding-top:0}
 #tab-sorting .swrap{position:relative;width:100%}
 #tab-sorting .yogawrap{position:absolute;top:calc(18.55vw + 7vw);left:calc(50% - 41.9vw);height:calc(33vw * 413 / 735)}
+#tab-sorting .dowrap{position:absolute;top:calc(18.55vw + 7vw);left:calc(50% - 16.84vw);height:calc(33vw * 413 / 735)}
+#tab-sorting .dowrap img{display:block;height:100%;width:auto}
+#tab-sorting .arrowYD{left:calc(50% - 20vw);top:23.1vw;width:12vw;transform:translate(-50%,-50%) rotate(221deg)}
 #tab-sorting .yogawrap img{display:block;height:100%;width:auto}
 #tab-sorting .firewrap{position:absolute;top:calc(18.55vw + 7vw);left:calc(50% + 26.67vw);height:calc(33vw * 413 / 735)}
 #tab-sorting .firewrap img{display:block;height:100%;width:auto}
@@ -359,12 +370,14 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 #tab-sorting .calwrap{position:absolute;top:0;left:calc(50% + 25vw);width:calc(33vw * 413 / 735);min-width:calc(280px * 413 / 735)}
 #tab-sorting .calimg{display:block;width:100%;height:auto}
 #tab-sorting .arrowimg{position:absolute;pointer-events:none;z-index:4;height:auto}
-#tab-sorting .arrowR{left:calc(50% + 20.75vw);top:50%;width:11vw;min-width:90px;transform:translate(-50%,-50%)}
-#tab-sorting .arrowL{left:calc(50% - 20.75vw);top:50%;width:11vw;min-width:90px;transform:translate(-50%,-50%) scaleX(-1)}
+#tab-sorting .arrowR{left:calc(50% + 20.75vw);top:50%;width:11vw;min-width:90px;transform:translate(-50%,-50%) scaleX(-1)}
+#tab-sorting .arrowL{left:calc(50% - 20.75vw);top:50%;width:11vw;min-width:90px;transform:translate(-50%,-50%)}
 #tab-sorting .arrowD{left:calc(50% + 34.27vw);top:calc(22.05vw);height:8vw;min-height:70px;width:auto;transform:translate(-50%,-50%)}
 #tab-sorting .arrowDL{left:calc(50% - 32.5vw);top:calc(22.05vw);height:8vw;min-height:70px;width:auto;transform:translate(-50%,-50%)}
 @media(max-width:820px){
   #tab-sorting .yogawrap{position:static;height:auto;width:calc(60vw * 691 / 679);margin:10px auto 0}
+  #tab-sorting .dowrap{position:static;height:auto;width:calc(60vw * 655 / 636);margin:10px auto 0}
+  #tab-sorting .dowrap img{width:100%;height:auto}
   #tab-sorting .yogawrap img{width:100%;height:auto}
   #tab-sorting .firewrap{position:static;height:auto;width:calc(60vw * 736 / 895);margin:10px auto 0}
   #tab-sorting .firewrap img{width:100%;height:auto}
@@ -460,6 +473,30 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
       <button class="btn small danger" id="nodSelDel">Удалить</button>
     </div>
     <div class="rblist" id="nodList"></div>
+  </div>
+</div>
+
+<div class="rbovl left" id="doOvl" hidden>
+  <div class="rbwin" id="doWin">
+    <div class="rbtop">
+      <b style="font-size:17px">Действия нужны</b>
+      <button class="btn" id="doWrite">Написать</button>
+      <button class="btn" id="doPaste">Вставить</button>
+      <button class="btn" id="doUndo">Отменить</button>
+      <button class="btn" id="doClose" style="margin-left:auto">Закрыть</button>
+    </div>
+    <div class="rbnote" id="doNote"></div>
+    <textarea class="rbmanual" id="doManual" hidden placeholder="Одна запись — одна строка"></textarea>
+    <div class="rbmanbtns" id="doManualBtns" hidden>
+      <button class="btn primary" id="doManualOk">Добавить</button>
+    </div>
+    <div class="rbselbar" id="doSelBar" hidden>
+      <span class="cnt" id="doCnt">Выбрано: 0</span>
+      <button class="btn small" id="doSelAll">Выделить все</button>
+      <button class="btn small" id="doSelNone">Снять</button>
+      <button class="btn small danger" id="doSelDel">Удалить</button>
+    </div>
+    <div class="rblist" id="doList"></div>
   </div>
 </div>
 
@@ -638,13 +675,13 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='90';
+var VER='91';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
 var STNAME={new:'не начата',work:'в работе',done:'сделана'};
 
-var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],sortQueue:[],sortYes:[],sortNo:[],sortHot:[],sortAct:[],stats:{added:0,deleted:0},calDates:{},rbUndo:[],ui:{}};
+var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],sortQueue:[],sortYes:[],sortNo:[],sortHot:[],sortAct:[],sortDo:[],stats:{added:0,deleted:0},calDates:{},rbUndo:[],ui:{}};
 var LOCKKEY='kn_vault_v1';
 var KEY=null;
 function loadLegacy(){try{var s=localStorage.getItem(LS);if(s){var o=JSON.parse(s);if(o&&o.projects){store.projects=o.projects||[];store.tasks=o.tasks||[];store.articles=o.articles||[];return true;}}}catch(e){}return false;}
@@ -1064,6 +1101,44 @@ function rbUndoLast(){
     var fa3=store.sortHot||[];fa3.splice(Math.min(a.index,fa3.length),0,a.text);
     var sy=store.sortYes||[];var k2=sy.lastIndexOf(a.text);if(k2>=0)sy.splice(k2,1);
     toast('Вернул в «Горит»');
+  }else if(a.type==='no2act'){
+    var a1=store.sortNo||[];var i1=a1.lastIndexOf(a.text);if(i1>=0)a1.splice(i1,1);
+    if(!store.sortAct)store.sortAct=[];
+    store.sortAct.push(a.text);
+    try{nodRender();}catch(e){}try{yogRender();}catch(e){}
+    toast('Вернул в «Дела без даты»');
+  }else if(a.type==='no2do'){
+    var a2=store.sortNo||[];var i2=a2.lastIndexOf(a.text);if(i2>=0)a2.splice(i2,1);
+    if(!store.sortDo)store.sortDo=[];
+    store.sortDo.push(a.text);
+    try{nodRender();}catch(e){}try{doRender();}catch(e){}
+    toast('Вернул в «Дела без даты»');
+  }else if(a.type==='act2do'){
+    var a3=store.sortAct||[];var i3=a3.lastIndexOf(a.text);if(i3>=0)a3.splice(i3,1);
+    if(!store.sortDo)store.sortDo=[];
+    store.sortDo.push(a.text);
+    try{yogRender();}catch(e){}try{doRender();}catch(e){}
+    toast('Вернул в «Не действие»');
+  }else if(a.type==='do2act'){
+    var a4=store.sortDo||[];var i4=a4.lastIndexOf(a.text);if(i4>=0)a4.splice(i4,1);
+    if(!store.sortAct)store.sortAct=[];
+    store.sortAct.push(a.text);
+    try{yogRender();}catch(e){}try{doRender();}catch(e){}
+    toast('Вернул в «Действия нужны»');
+  }else if(a.type==='doadd'){
+    var da2=store.sortDo||[];
+    da2.splice(Math.max(0,da2.length-a.count),a.count);
+    toast('Убрал добавленные: '+a.count);
+  }else if(a.type==='dodelmany'){
+    var da3=store.sortDo||[];
+    (a.items||[]).slice().sort(function(x,y){return x.index-y.index;}).forEach(function(it){da3.splice(Math.min(it.index,da3.length),0,it.text);});
+    DOSEL={};DOSEL_LAST=null;
+    statsObj().deleted=Math.max(0,statsObj().deleted-(a.items||[]).length);(a.items||[]).forEach(function(it){statLogUndel(it.text);});
+    toast('Вернул в «Действия нужны»: '+(a.items||[]).length);
+  }else if(a.type==='doback'){
+    var da4=store.sortDo||[];da4.splice(Math.min(a.index,da4.length),0,a.text);
+    var sn4=store.sortNo||[];var k6=sn4.lastIndexOf(a.text);if(k6>=0)sn4.splice(k6,1);
+    toast('Вернул в «Действия нужны»');
   }else if(a.type==='actback2'){
     var sn=store.sortNo||[];var k4=sn.lastIndexOf(a.text);if(k4>=0)sn.splice(k4,1);
     if(!store.sortAct)store.sortAct=[];
@@ -1243,6 +1318,32 @@ function rbBind(){
     save();rbRender();rbNote('Удалено строк: '+removed.length+'. Всего в очереди: '+q.length+'.');
   };
 }
+/* ---------- папка «Действия нужны» ---------- */
+var DOSEL={},DOSEL_LAST=null;
+function doArr(){ if(!store.sortDo)store.sortDo=[]; return store.sortDo; }
+function doSelIdx(){return Object.keys(DOSEL).filter(function(k){return DOSEL[k];}).map(Number).sort(function(a,b){return a-b;});}
+function doSelBar(){
+  try{
+    var n=doSelIdx().length,b=el('doSelBar');if(!b)return;
+    b.hidden=!doArr().length;
+    el('doCnt').textContent='Выбрано: '+n;
+    el('doSelDel').textContent=n?('Удалить ('+n+')'):'Удалить';
+    el('doSelDel').disabled=!(n>0);
+  }catch(e){}
+}
+function doRender(){
+  var L=el('doList');if(!L)return;
+  var arr=doArr();
+  el('doNote').textContent=arr.length?('Записей: '+arr.length):'Пока пусто — сюда попадают дела, на которые в сортировке «Это действие?» ты ответила «Да».';
+  if(!arr.length){L.innerHTML='<div class="rbdrop">Пока пусто</div>';doSelBar();return;}
+  var h='';
+  arr.forEach(function(t,i){
+    h+='<div class="rbrow'+(DOSEL[i]?' sel':'')+'" data-doi="'+i+'"><span class="rbnum">'+(i+1)+'</span><span class="rbtxt">'+esc(t)+'</span><button class="rbdel" data-doundo="'+i+'" title="Вернуть в «Дела без даты»">×</button></div>';
+  });
+  L.innerHTML=h;
+  doSelBar();
+}
+function doOpen(){el('doOvl').hidden=false;doRender();}
 /* ---------- папка «Не действие» ---------- */
 var YOGSEL={},YOGSEL_LAST=null;
 function yogArr(){ if(!store.sortAct)store.sortAct=[]; return store.sortAct; }
@@ -1352,9 +1453,9 @@ function statLogDel(t){ statsObj().delLog.push(t); }
 function statLogUndel(t){ var l=statsObj().delLog; var i=l.lastIndexOf(t); if(i>=0)l.splice(i,1); }
 function statData(){
   var st=statsObj();
-  var q=rbQueue(),y=store.sortYes||[],n=store.sortNo||[],h=store.sortHot||[],a=store.sortAct||[];
-  var sum=q.length+y.length+n.length+h.length+a.length;
-  return {q:q,y:y,n:n,h:h,a:a,added:st.added,deleted:st.deleted,sum:sum,ok:(st.added-st.deleted)===sum,diff:(st.added-st.deleted)-sum};
+  var q=rbQueue(),y=store.sortYes||[],n=store.sortNo||[],h=store.sortHot||[],a=store.sortAct||[],dd=store.sortDo||[];
+  var sum=q.length+y.length+n.length+h.length+a.length+dd.length;
+  return {q:q,y:y,n:n,h:h,a:a,dd:dd,added:st.added,deleted:st.deleted,sum:sum,ok:(st.added-st.deleted)===sum,diff:(st.added-st.deleted)-sum};
 }
 function statRender(){
   var d=statData();
@@ -1364,7 +1465,8 @@ function statRender(){
     ['Дела с датой', d.y.length, ''],
     ['Дела без даты', d.n.length, ''],
     ['Главное Сегодня', d.h.length, ''],
-    ['Действия', d.a.length, ''],
+    ['Действия нужны', d.dd.length, ''],
+    ['Не действие', d.a.length, ''],
     ['Удалено', d.deleted, ''],
     ['Сверка: загружено − удалено = в списках', (d.ok?'всё сходится':'расхождение '+d.diff), d.ok?'stok':'stbad']
   ];
@@ -1384,7 +1486,8 @@ async function statExcel(){
       ['Дела с датой',d.y.length],
       ['Дела без даты',d.n.length],
       ['Главное Сегодня',d.h.length],
-      ['Действия',d.a.length],
+      ['Действия нужны',d.dd.length],
+      ['Не действие',d.a.length],
       ['Удалено',d.deleted],
       ['Сверка (загружено − удалено − в списках)',d.diff],
       ['Дата выгрузки',new Date().toLocaleString('ru-RU')]];
@@ -1397,7 +1500,8 @@ async function statExcel(){
     add(d.y,'Дела с датой',true);
     add(d.n,'Дела без даты',false);
     add(d.h,'Главное Сегодня',false);
-    add(d.a,'Действия',false);
+    add(d.dd,'Действия нужны',false);
+    add(d.a,'Не действие',false);
     XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(all),'Все дела');
     var dl=[['№','Удалённое дело']];
     (statsObj().delLog||[]).forEach(function(t,i){dl.push([i+1,t]);});
@@ -1408,10 +1512,11 @@ async function statExcel(){
 }
 /* ---------- сортировка «Дела без даты»: «Это действие?» ---------- */
 var ACTQ=[],ACTP=0,ACTSRC='no';
+function actList(src){ return src==='act'?(store.sortAct||[]):(src==='do'?(store.sortDo||[]):(store.sortNo||[])); }
 function actStart(src){
-  ACTSRC=(src==='act')?'act':'no';
-  var arr=ACTSRC==='act'?(store.sortAct||[]):(store.sortNo||[]);
-  if(!arr.length){toast(ACTSRC==='act'?'В папке «Не действие» пусто':'В папке «Дела без даты» пусто');return;}
+  ACTSRC=(src==='act'||src==='do')?src:'no';
+  var arr=actList(ACTSRC);
+  if(!arr.length){toast('В этой папке пусто');return;}
   ACTQ=arr.slice();ACTP=0;
   el('actOvl').hidden=false;actRender();
 }
@@ -1420,44 +1525,41 @@ function actRender(){
   if(ACTP>=ACTQ.length){
     tx.textContent='Все дела просмотрены';
     try{el('actBtns').hidden=true;}catch(e){}
-    el('actMeta').textContent=(ACTSRC==='act'
-      ?('Ушло в «Дела без даты»: '+((store.sortNo||[]).length)+'. Осталось в «Не действие»: '+((store.sortAct||[]).length)+'.')
-      :('Ушло в «Не действие»: '+((store.sortAct||[]).length)+'. Осталось в «Дела без даты»: '+((store.sortNo||[]).length)+'.'));
+    el('actMeta').textContent='Действия нужны: '+((store.sortDo||[]).length)+' · Не действие: '+((store.sortAct||[]).length)+' · Дела без даты: '+((store.sortNo||[]).length)+'.';
     return;
   }
   try{el('actBtns').hidden=false;}catch(e){}
   tx.textContent=ACTQ[ACTP];
   el('actMeta').textContent='Осталось просмотреть: '+(ACTQ.length-ACTP)+' из '+ACTQ.length;
 }
+function actMoveTo(t, fromKey, toKey, undoType){
+  var from=actList(fromKey);var i=from.indexOf(t);if(i>=0)from.splice(i,1);
+  if(toKey==='act'){ if(!store.sortAct)store.sortAct=[]; store.sortAct.push(t); }
+  else if(toKey==='do'){ if(!store.sortDo)store.sortDo=[]; store.sortDo.push(t); }
+  else { if(!store.sortNo)store.sortNo=[]; store.sortNo.push(t); }
+  rbPushUndo({type:undoType,text:t});
+}
 function actAnswer(yes){
   if(ACTP>=ACTQ.length)return;
   var t=ACTQ[ACTP];
   if(ACTSRC==='no'){
-    if(!yes){
-      var arr=store.sortNo||[];var i=arr.indexOf(t);
-      if(i>=0)arr.splice(i,1);
-      if(!store.sortAct)store.sortAct=[];
-      store.sortAct.push(t);
-      rbPushUndo({type:'actmove',text:t});
-    }
+    if(yes)actMoveTo(t,'no','do','no2do');
+    else actMoveTo(t,'no','act','no2act');
+  }else if(ACTSRC==='act'){
+    if(yes)actMoveTo(t,'act','do','act2do');
   }else{
-    if(yes){
-      var arr2=store.sortAct||[];var j=arr2.indexOf(t);
-      if(j>=0)arr2.splice(j,1);
-      if(!store.sortNo)store.sortNo=[];
-      store.sortNo.push(t);
-      rbPushUndo({type:'actback2',text:t});
-    }
+    if(!yes)actMoveTo(t,'do','act','do2act');
   }
   ACTP++;
   save();actRender();
   try{nodRender();}catch(e){}
   try{yogRender();}catch(e){}
+  try{doRender();}catch(e){}
 }
 function actBind(){
   el('actYes').onclick=function(){actAnswer(true);};
   el('actNo').onclick=function(){actAnswer(false);};
-  el('actClose').onclick=function(){el('actOvl').hidden=true;el('statOvl').hidden=true;el('yogOvl').hidden=true;};
+  el('actClose').onclick=function(){el('actOvl').hidden=true;el('statOvl').hidden=true;el('yogOvl').hidden=true;el('doOvl').hidden=true;};
 }
 /* ---------- вторая сортировка: «Срочно? Давит? Горит?» для дел с датой ---------- */
 var HOTQ=[],HOTP=0;
@@ -1539,9 +1641,76 @@ function srtBind(){
   el('calImg').onclick=function(){calOpen();};
   el('calSort').onclick=function(e){e.stopPropagation();hotStart();};
   el('calClose').onclick=function(){el('calOvl').hidden=true;};
+  el('doImg').onclick=function(){doOpen();};
+  el('doSort').onclick=function(e){e.stopPropagation();actStart('do');};
+  el('doClose').onclick=function(){el('doOvl').hidden=true;};
+  el('doList').addEventListener('click',function(e){
+    var d=e.target.closest('[data-doundo]');
+    if(d){
+      var i=+d.getAttribute('data-doundo');
+      var arr=doArr();var t=arr.splice(i,1)[0];
+      if(t!==undefined){
+        if(!store.sortNo)store.sortNo=[];
+        store.sortNo.push(t);
+        rbPushUndo({type:'doback',index:i,text:t});
+        save();doRender();nodRender();toast('Вернула в «Дела без даты»');
+      }
+      return;
+    }
+    var row=e.target.closest('.rbrow');if(!row)return;
+    var idx=+row.getAttribute('data-doi');
+    if(e.shiftKey&&DOSEL_LAST!=null){
+      var a=Math.min(DOSEL_LAST,idx),b=Math.max(DOSEL_LAST,idx);
+      for(var k=a;k<=b;k++)DOSEL[k]=1;
+    }else{
+      if(DOSEL[idx])delete DOSEL[idx];else DOSEL[idx]=1;
+      DOSEL_LAST=idx;
+    }
+    doRender();
+  });
+  el('doSelAll').onclick=function(){var arr=doArr();DOSEL={};arr.forEach(function(_,i){DOSEL[i]=1;});doRender();};
+  el('doSelNone').onclick=function(){DOSEL={};DOSEL_LAST=null;doRender();};
+  el('doSelDel').onclick=function(){
+    var ids=doSelIdx();if(!ids.length){toast('Ничего не выбрано');return;}
+    var arr=doArr(),removed=[];
+    ids.forEach(function(i){if(arr[i]!==undefined)removed.push({index:i,text:arr[i]});});
+    for(var k=ids.length-1;k>=0;k--)arr.splice(ids[k],1);
+    rbPushUndo({type:'dodelmany',items:removed});
+    statsObj().deleted+=removed.length;removed.forEach(function(it){statLogDel(it.text);});
+    DOSEL={};DOSEL_LAST=null;
+    save();doRender();toast('Удалено: '+removed.length);
+  };
+  el('doWrite').onclick=function(){
+    var m=el('doManual'),b=el('doManualBtns');
+    var willShow=m.hidden;m.hidden=!willShow;b.hidden=!willShow;
+    if(willShow){try{m.focus();}catch(e){}}
+  };
+  el('doManualOk').onclick=function(){
+    var m=el('doManual');
+    var lines=(m.value||'').split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
+    if(!lines.length){toast('Поле пустое');return;}
+    var arr=doArr();lines.forEach(function(x){arr.push(x);});
+    rbPushUndo({type:'doadd',count:lines.length});
+    statsObj().added+=lines.length;
+    m.value='';m.hidden=true;el('doManualBtns').hidden=true;
+    save();doRender();toast('Добавлено: '+lines.length);
+  };
+  el('doPaste').onclick=async function(){
+    try{
+      if(!navigator.clipboard||!navigator.clipboard.readText){toast('Браузер не даёт прочитать буфер');return;}
+      var txt=await navigator.clipboard.readText();
+      var lines=(txt||'').split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
+      if(!lines.length){toast('В буфере пусто или там не текст');return;}
+      var arr=doArr();lines.forEach(function(x){arr.push(x);});
+      rbPushUndo({type:'doadd',count:lines.length});
+      statsObj().added+=lines.length;
+      save();doRender();toast('Добавлено из буфера: '+lines.length);
+    }catch(err){toast('Не дал прочитать буфер — нажми «Написать» и Ctrl+V');}
+  };
+  el('doUndo').onclick=function(){rbUndoLast();};
   el('yogaImg').onclick=function(){yogOpen();};
   el('yogaSort').onclick=function(e){e.stopPropagation();actStart('act');};
-  el('yogClose').onclick=function(){el('yogOvl').hidden=true;};
+  el('yogClose').onclick=function(){el('yogOvl').hidden=true;el('doOvl').hidden=true;};
   el('yogList').addEventListener('click',function(e){
     var d=e.target.closest('[data-yogundo]');
     if(d){
@@ -2294,7 +2463,7 @@ function lockShow(mode){
       try{
         KEY=await deriveKey(a,b642buf(lk.salt),lk.iter||200000);
         var obj=await decStore(KEY,{iv:lk.iv,ct:lk.ct});
-        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.stats=obj.stats||{added:0,deleted:0};store.calDates=obj.calDates||{};store.rbUndo=obj.rbUndo||[];store.ui=obj.ui||{};cleanTodoLists();
+        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.sortDo=obj.sortDo||[];store.stats=obj.stats||{added:0,deleted:0};store.calDates=obj.calDates||{};store.rbUndo=obj.rbUndo||[];store.ui=obj.ui||{};cleanTodoLists();
         unlockUI();
       }catch(e){KEY=null;el('lockErr').textContent='Неверный пароль';}
     };
@@ -2390,7 +2559,7 @@ document.addEventListener('DOMContentLoaded',function(){
   hotBind();
   actBind();
   el('statBtn').onclick=function(){statOpen();};
-  el('statClose').onclick=function(){el('statOvl').hidden=true;el('yogOvl').hidden=true;};
+  el('statClose').onclick=function(){el('statOvl').hidden=true;el('yogOvl').hidden=true;el('doOvl').hidden=true;};
   el('statXls').onclick=function(){statExcel();};
   el('focusBtn').onclick=function(){store.ui=store.ui||{};store.ui.focusView=!store.ui.focusView;save();renderProjects();};
   todoBind();
@@ -2460,7 +2629,7 @@ document.addEventListener('DOMContentLoaded',function(){
     setTimeout(function(){location.replace(location.pathname+'?u='+Date.now());},300);
   };
   el('ovl').addEventListener('click',function(e){if(e.target===this)closeDlg();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;el('hotOvl').hidden=true;el('actOvl').hidden=true;el('statOvl').hidden=true;el('yogOvl').hidden=true;el('fireOvl').hidden=true;el('calOvl').hidden=true;el('nodOvl').hidden=true;}catch(err){}}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;el('hotOvl').hidden=true;el('actOvl').hidden=true;el('statOvl').hidden=true;el('yogOvl').hidden=true;el('doOvl').hidden=true;el('fireOvl').hidden=true;el('calOvl').hidden=true;el('nodOvl').hidden=true;}catch(err){}}});
   var bs=document.querySelectorAll('nav.tabs button');
   for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){setTab(this.getAttribute('data-tab'));});
 
@@ -2500,7 +2669,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(e.key!==LOCKKEY||!KEY)return;
     var lk=lockData();if(!lk||!lk.ct)return;
     decStore(KEY,{iv:lk.iv,ct:lk.ct}).then(function(obj){
-      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.stats=obj.stats||{added:0,deleted:0};store.calDates=obj.calDates||{};store.ui=obj.ui||{};
+      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.sortDo=obj.sortDo||[];store.stats=obj.stats||{added:0,deleted:0};store.calDates=obj.calDates||{};store.ui=obj.ui||{};
       renderProjects();renderGantt();renderArticles();renderTodos();
     }).catch(function(){});
   });
