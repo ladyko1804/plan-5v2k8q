@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v48 -->
+<!-- версия v49 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -153,7 +153,7 @@ main[hidden]{display:none}
 .art{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px 18px;border-left:5px solid var(--line)}
 .art h3{margin:0 0 4px;font-size:17px;font-weight:750}
 .art .ameta{font-size:11.5px;color:var(--muted);margin-bottom:10px;display:flex;gap:10px;flex-wrap:wrap;text-transform:uppercase;letter-spacing:.4px}
-.art .atext{font-size:14.5px;white-space:pre-wrap;line-height:1.55;max-height:260px;overflow:hidden;position:relative}
+.art .atext{font-size:14.5px;white-space:pre-wrap;line-height:1.55;max-height:150px;overflow:hidden;position:relative}
 .art.open .atext{max-height:none}
 .art .atext.clip:after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(rgba(255,255,255,0),#fff)}
 .art.open .atext.clip:after{display:none}
@@ -230,7 +230,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v48</span>
+      <span class="ver" id="ver">v49</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -336,7 +336,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='48';
+var VER='49';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
