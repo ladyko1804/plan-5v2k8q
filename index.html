@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v51 -->
+<!-- версия v52 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -232,7 +232,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v51</span>
+      <span class="ver" id="ver">v52</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -313,6 +313,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 
 <div class="selbar" id="selBar" hidden>
   <div class="sbrow" id="sbHl">
+    <button class="sbsw sbclr" data-bd="1" title="Жирный" style="font-weight:750;color:#1f2a37;background:#fff">Ж</button>
     <span class="sblbl">маркер</span>
     <button class="sbsw" data-hl="#fdf3a8" style="background:#fdf3a8" title="жёлтый"></button>
     <button class="sbsw" data-hl="#cdeccb" style="background:#cdeccb" title="зелёный"></button>
@@ -338,7 +339,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='51';
+var VER='52';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -811,10 +812,19 @@ function cleanHtml(h){
       if(ch.nodeType!==1){node.removeChild(ch);return;}
       var tag=ch.tagName;
       if(tag==='BR')return;
+      if(tag==='B'||tag==='STRONG'){
+        var sp=doc.createElement('span');
+        sp.setAttribute('style','font-weight:700');
+        while(ch.firstChild)sp.appendChild(ch.firstChild);
+        node.replaceChild(sp,ch);
+        walk(sp);
+        return;
+      }
       if(tag==='SPAN'){
         var st=ch.getAttribute('style')||'',keep=[],m;
         if((m=st.match(/background-color\s*:\s*([^;]+)/i)))keep.push('background-color:'+m[1].trim());
         if((m=st.match(/(?:^|;)\s*color\s*:\s*([^;]+)/i)))keep.push('color:'+m[1].trim());
+        if((m=st.match(/font-weight\s*:\s*([^;]+)/i)))keep.push('font-weight:'+m[1].trim());
         while(ch.attributes.length)ch.removeAttribute(ch.attributes[0].name);
         if(keep.length)ch.setAttribute('style',keep.join(';'));
         walk(ch);
@@ -850,6 +860,7 @@ function applyFormat(kind,val){
   try{document.execCommand('styleWithCSS',false,true);}catch(e){}
   try{
     if(kind==='hl')document.execCommand('hiliteColor',false,val);
+    else if(kind==='bd')document.execCommand('bold',false,false);
     else document.execCommand('foreColor',false,val);
   }catch(e){}
   if(host)saveArticleFromEl(host);
@@ -990,9 +1001,9 @@ function openArticleTab(id){
     'var t=null;document.addEventListener("selectionchange",function(){clearTimeout(t);t=setTimeout(selBar,120);});\n'+
     'window.addEventListener("scroll",function(){sb.hidden=true;},true);\n'+
     'sb.addEventListener("mousedown",function(e){e.preventDefault();});\n'+
-    'sb.addEventListener("click",function(e){var b=e.target.closest("[data-c]");if(!b)return;\n'+
+    'sb.addEventListener("click",function(e){var b=e.target.closest("[data-c]"),bd=e.target.closest("[data-b]");if(!b&&!bd)return;\n'+
     ' try{document.execCommand("styleWithCSS",false,true);}catch(err){}\n'+
-    ' try{document.execCommand("hiliteColor",false,b.getAttribute("data-c"));}catch(err){}\n'+
+    ' try{ if(bd)document.execCommand("bold",false,false); else document.execCommand("hiliteColor",false,b.getAttribute("data-c")); }catch(err){}\n'+
     ' save();});\n'+
     'txt.addEventListener("input",function(){clearTimeout(t);t=setTimeout(save,600);});\n'+
     '})();'+SB;
@@ -1019,6 +1030,7 @@ function openArticleTab(id){
     (a.url?'<div class="srcline">Ссылка: <a href="'+esc(a.url)+'" target="_blank" rel="noopener">'+esc(a.url)+'</a></div>':'')+
     '</div>'+
     '<div id="sb" hidden>'+
+    '<button class="clear" data-b="1" title="Жирный" style="font-weight:750;color:#1f2a37;background:#fff">Ж</button>'+
     '<button data-c="#fdf3a8" style="background:#fdf3a8" title="жёлтый"></button>'+
     '<button data-c="#f7d3de" style="background:#f7d3de" title="розовый"></button>'+
     '<button data-c="#cfe4f3" style="background:#cfe4f3" title="голубой"></button>'+
@@ -1297,7 +1309,9 @@ document.addEventListener('DOMContentLoaded',function(){
   sb.addEventListener('mousedown',function(e){e.preventDefault();});
   sb.addEventListener('click',function(e){
     var hl=e.target.closest('[data-hl]'),fg=e.target.closest('[data-fg]');
-    if(hl)applyFormat('hl',hl.getAttribute('data-hl'));
+    var bd=e.target.closest('[data-bd]');
+    if(bd)applyFormat('bd','');
+    else if(hl)applyFormat('hl',hl.getAttribute('data-hl'));
     else if(fg)applyFormat('fg',fg.getAttribute('data-fg'));
   });
   document.addEventListener('selectionchange',function(){clearTimeout(_selT);_selT=setTimeout(selBarUpdate,120);});
