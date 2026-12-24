@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v84 -->
+<!-- версия v85 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -275,7 +275,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v84</span>
+      <span class="ver" id="ver">v85</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -489,6 +489,19 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
   </div>
 </div>
 
+<div class="srtovl" id="actOvl" hidden>
+  <div class="srtwin">
+    <div class="srtq">Это действие?</div>
+    <div class="srttext" id="actText"></div>
+    <div class="srtbtns" id="actBtns">
+      <button class="btn" id="actNo">Нет</button>
+      <button class="btn primary" id="actYes">Да</button>
+    </div>
+    <div class="srtmeta" id="actMeta"></div>
+    <div class="srtfoot"><button class="btn" id="actClose">Закрыть</button></div>
+  </div>
+</div>
+
 <div class="srtovl" id="hotOvl" hidden>
   <div class="srtwin">
     <div class="srtq">Срочно? Давит? Горит?</div>
@@ -567,13 +580,13 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='84';
+var VER='85';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
 var STNAME={new:'не начата',work:'в работе',done:'сделана'};
 
-var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],sortQueue:[],sortYes:[],sortNo:[],sortHot:[],calDates:{},rbUndo:[],ui:{}};
+var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],sortQueue:[],sortYes:[],sortNo:[],sortHot:[],sortAct:[],calDates:{},rbUndo:[],ui:{}};
 var LOCKKEY='kn_vault_v1';
 var KEY=null;
 function loadLegacy(){try{var s=localStorage.getItem(LS);if(s){var o=JSON.parse(s);if(o&&o.projects){store.projects=o.projects||[];store.tasks=o.tasks||[];store.articles=o.articles||[];return true;}}}catch(e){}return false;}
@@ -988,6 +1001,12 @@ function rbUndoLast(){
     var fa3=store.sortHot||[];fa3.splice(Math.min(a.index,fa3.length),0,a.text);
     var sy=store.sortYes||[];var k2=sy.lastIndexOf(a.text);if(k2>=0)sy.splice(k2,1);
     toast('Вернул в «Горит»');
+  }else if(a.type==='actmove'){
+    var sa=store.sortAct||[];var k3=sa.lastIndexOf(a.text);if(k3>=0)sa.splice(k3,1);
+    if(!store.sortNo)store.sortNo=[];
+    store.sortNo.push(a.text);
+    try{nodRender();}catch(e){}
+    toast('Вернул в «Дела без даты»');
   }else if(a.type==='hotmove'){
     var sh=store.sortHot||[];var k=sh.lastIndexOf(a.text);if(k>=0)sh.splice(k,1);
     if(!store.sortYes)store.sortYes=[];
@@ -1215,6 +1234,44 @@ function calRender(){
   calSelBar();
 }
 function calOpen(){el('calOvl').hidden=false;calRender();}
+/* ---------- сортировка «Дела без даты»: «Это действие?» ---------- */
+var ACTQ=[],ACTP=0;
+function actStart(){
+  var arr=store.sortNo||[];
+  if(!arr.length){toast('В папке «Дела без даты» пусто');return;}
+  ACTQ=arr.slice();ACTP=0;
+  el('actOvl').hidden=false;actRender();
+}
+function actRender(){
+  var tx=el('actText');
+  if(ACTP>=ACTQ.length){
+    tx.textContent='Все дела просмотрены';
+    try{el('actBtns').hidden=true;}catch(e){}
+    el('actMeta').textContent='Ушло в «Действия»: '+((store.sortAct||[]).length)+'. Осталось в «Дела без даты»: '+((store.sortNo||[]).length)+'.';
+    return;
+  }
+  try{el('actBtns').hidden=false;}catch(e){}
+  tx.textContent=ACTQ[ACTP];
+  el('actMeta').textContent='Осталось просмотреть: '+(ACTQ.length-ACTP)+' из '+ACTQ.length;
+}
+function actAnswer(yes){
+  if(ACTP>=ACTQ.length)return;
+  var t=ACTQ[ACTP];
+  if(yes){
+    var arr=store.sortNo||[];var i=arr.indexOf(t);
+    if(i>=0)arr.splice(i,1);
+    if(!store.sortAct)store.sortAct=[];
+    store.sortAct.push(t);
+    rbPushUndo({type:'actmove',text:t});
+  }
+  ACTP++;
+  save();actRender();try{nodRender();}catch(e){}
+}
+function actBind(){
+  el('actYes').onclick=function(){actAnswer(true);};
+  el('actNo').onclick=function(){actAnswer(false);};
+  el('actClose').onclick=function(){el('actOvl').hidden=true;};
+}
 /* ---------- вторая сортировка: «Срочно? Давит? Горит?» для дел с датой ---------- */
 var HOTQ=[],HOTP=0;
 function hotStart(){
@@ -1359,7 +1416,7 @@ function srtBind(){
   };
   el('fireUndo').onclick=function(){rbUndoLast();};
   el('faceImg').onclick=function(){nodOpen();};
-  el('nodSort').onclick=function(e){e.stopPropagation();srtStart();};
+  el('nodSort').onclick=function(e){e.stopPropagation();actStart();};
   el('nodClose').onclick=function(){el('nodOvl').hidden=true;};
   el('nodList').addEventListener('click',function(e){
     var d=e.target.closest('[data-nodundo]');
@@ -1959,7 +2016,7 @@ function lockShow(mode){
       try{
         KEY=await deriveKey(a,b642buf(lk.salt),lk.iter||200000);
         var obj=await decStore(KEY,{iv:lk.iv,ct:lk.ct});
-        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.calDates=obj.calDates||{};store.rbUndo=obj.rbUndo||[];store.ui=obj.ui||{};cleanTodoLists();
+        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.calDates=obj.calDates||{};store.rbUndo=obj.rbUndo||[];store.ui=obj.ui||{};cleanTodoLists();
         unlockUI();
       }catch(e){KEY=null;el('lockErr').textContent='Неверный пароль';}
     };
@@ -2053,6 +2110,7 @@ document.addEventListener('DOMContentLoaded',function(){
   rbBind();
   srtBind();
   hotBind();
+  actBind();
   el('focusBtn').onclick=function(){store.ui=store.ui||{};store.ui.focusView=!store.ui.focusView;save();renderProjects();};
   todoBind();
   el('gLeft').addEventListener('click',function(e){var g=e.target.closest('[data-gtid]');if(g)taskForm(taskById(g.getAttribute('data-gtid')));});
@@ -2121,7 +2179,7 @@ document.addEventListener('DOMContentLoaded',function(){
     setTimeout(function(){location.replace(location.pathname+'?u='+Date.now());},300);
   };
   el('ovl').addEventListener('click',function(e){if(e.target===this)closeDlg();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;el('hotOvl').hidden=true;el('fireOvl').hidden=true;el('calOvl').hidden=true;el('nodOvl').hidden=true;}catch(err){}}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;el('hotOvl').hidden=true;el('actOvl').hidden=true;el('fireOvl').hidden=true;el('calOvl').hidden=true;el('nodOvl').hidden=true;}catch(err){}}});
   var bs=document.querySelectorAll('nav.tabs button');
   for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){setTab(this.getAttribute('data-tab'));});
 
@@ -2161,7 +2219,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(e.key!==LOCKKEY||!KEY)return;
     var lk=lockData();if(!lk||!lk.ct)return;
     decStore(KEY,{iv:lk.iv,ct:lk.ct}).then(function(obj){
-      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.calDates=obj.calDates||{};store.ui=obj.ui||{};
+      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.calDates=obj.calDates||{};store.ui=obj.ui||{};
       renderProjects();renderGantt();renderArticles();renderTodos();
     }).catch(function(){});
   });
