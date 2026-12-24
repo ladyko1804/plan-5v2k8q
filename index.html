@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v87 -->
+<!-- версия v88 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -275,7 +275,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v87</span>
+      <span class="ver" id="ver">v88</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -326,6 +326,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
       <div class="cap">Главное Сегодня</div>
     </div>
   </div>
+  <div class="statbar"><button class="btn" id="statBtn">Статистика</button></div>
 </main>
 
 <style>
@@ -333,6 +334,13 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 #tab-sorting .swrap{position:relative;width:100%}
 #tab-sorting .firewrap{position:absolute;top:calc(18.55vw + 7vw);left:calc(50% + 26.67vw);height:calc(33vw * 413 / 735)}
 #tab-sorting .firewrap img{display:block;height:100%;width:auto}
+.statbar{display:flex;justify-content:center;margin-top:calc(45vw + 20px)}
+.strow{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid #eee;font-size:15px}
+.strow:last-child{border-bottom:0}
+.strow b{font-weight:700}
+.stok{color:#3f7a4f}
+.stbad{color:#a84343}
+@media(max-width:820px){.statbar{margin-top:26px}}
 #tab-sorting .cap{position:absolute;left:0;right:0;top:100%;margin-top:5px;text-align:center;font-size:12px;color:var(--muted);pointer-events:none;white-space:nowrap}
 #tab-sorting .simg{position:relative;width:33vw;min-width:280px;margin:0 auto}
 #tab-sorting .simg>img{display:block;width:100%;height:auto}
@@ -492,6 +500,17 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
   </div>
 </div>
 
+<div class="srtovl" id="statOvl" hidden>
+  <div class="srtwin" style="text-align:left">
+    <div class="srtq" style="font-size:22px;text-align:center">Статистика разбора</div>
+    <div id="statBody"></div>
+    <div class="srtfoot" style="gap:10px;margin-top:18px">
+      <button class="btn primary" id="statXls">Скачать Excel</button>
+      <button class="btn" id="statClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
 <div class="srtovl" id="actOvl" hidden>
   <div class="srtwin">
     <div class="srtq">Это действие?</div>
@@ -583,13 +602,13 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='87';
+var VER='88';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
 var STNAME={new:'не начата',work:'в работе',done:'сделана'};
 
-var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],sortQueue:[],sortYes:[],sortNo:[],sortHot:[],sortAct:[],calDates:{},rbUndo:[],ui:{}};
+var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],sortQueue:[],sortYes:[],sortNo:[],sortHot:[],sortAct:[],stats:{added:0,deleted:0},calDates:{},rbUndo:[],ui:{}};
 var LOCKKEY='kn_vault_v1';
 var KEY=null;
 function loadLegacy(){try{var s=localStorage.getItem(LS);if(s){var o=JSON.parse(s);if(o&&o.projects){store.projects=o.projects||[];store.tasks=o.tasks||[];store.articles=o.articles||[];return true;}}}catch(e){}return false;}
@@ -957,10 +976,12 @@ function rbUndoLast(){
     toast('Убрал последние строки: '+a.count);
   }else if(a.type==='del'){
     q.splice(Math.min(a.index,q.length),0,a.text);
+    statsObj().deleted=Math.max(0,statsObj().deleted-1);statLogUndel(a.text);
     toast('Вернул строку на место');
   }else if(a.type==='delmany'){
     var its=(a.items||[]).slice().sort(function(x,y){return x.index-y.index;});
     its.forEach(function(it){q.splice(Math.min(it.index,q.length),0,it.text);});
+    statsObj().deleted=Math.max(0,statsObj().deleted-its.length);its.forEach(function(it){statLogUndel(it.text);});
     RBSEL={};RBSEL_LAST=null;
     toast('Вернул строк: '+its.length);
   }else if(a.type==='sort'){
@@ -976,6 +997,7 @@ function rbUndoLast(){
     var arr2=store.sortYes||[];
     (a.items||[]).slice().sort(function(x,y){return x.index-y.index;}).forEach(function(it){arr2.splice(Math.min(it.index,arr2.length),0,it.text);});
     CALSEL={};CALSEL_LAST=null;
+    statsObj().deleted=Math.max(0,statsObj().deleted-(a.items||[]).length);(a.items||[]).forEach(function(it){statLogUndel(it.text);});
     toast('Вернул в календарь: '+(a.items||[]).length);
   }else if(a.type==='nodadd'){
     var na=store.sortNo||[];
@@ -985,6 +1007,7 @@ function rbUndoLast(){
     var na2=store.sortNo||[];
     (a.items||[]).slice().sort(function(x,y){return x.index-y.index;}).forEach(function(it){na2.splice(Math.min(it.index,na2.length),0,it.text);});
     NODSEL={};NODSEL_LAST=null;
+    statsObj().deleted=Math.max(0,statsObj().deleted-(a.items||[]).length);(a.items||[]).forEach(function(it){statLogUndel(it.text);});
     toast('Вернул в «без даты»: '+(a.items||[]).length);
   }else if(a.type==='nodback'){
     var na3=store.sortNo||[];
@@ -999,6 +1022,7 @@ function rbUndoLast(){
     var fa2=store.sortHot||[];
     (a.items||[]).slice().sort(function(x,y){return x.index-y.index;}).forEach(function(it){fa2.splice(Math.min(it.index,fa2.length),0,it.text);});
     FIRESEL={};FIRESEL_LAST=null;
+    statsObj().deleted=Math.max(0,statsObj().deleted-(a.items||[]).length);(a.items||[]).forEach(function(it){statLogUndel(it.text);});
     toast('Вернул в «Горит»: '+(a.items||[]).length);
   }else if(a.type==='fireback'){
     var fa3=store.sortHot||[];fa3.splice(Math.min(a.index,fa3.length),0,a.text);
@@ -1034,6 +1058,7 @@ function rbAddLines(lines,srcName){
   var q=rbQueue();
   lines.forEach(function(x){q.push(x);});
   rbPushUndo({type:'add',count:lines.length});
+  statsObj().added+=lines.length;
   save();rbRender();
   el('rbList').scrollTop=el('rbList').scrollHeight;
   rbNote('Добавлено строк: '+lines.length+(srcName?(' — '+srcName):'')+'. Всего в очереди: '+q.length+'.');
@@ -1101,6 +1126,7 @@ function rbBindList(id){
       var i=+d.getAttribute('data-rbdel');var q=rbQueue();var t=q[i];
       q.splice(i,1);
       rbPushUndo({type:'del',index:i,text:t});
+      statsObj().deleted+=1;statLogDel(t);
       RBSEL={};RBSEL_LAST=null;
       save();rbRender();return;
     }
@@ -1156,6 +1182,7 @@ function rbBind(){
     ids.forEach(function(i){if(q[i]!==undefined)removed.push({index:i,text:q[i]});});
     for(var k=ids.length-1;k>=0;k--)q.splice(ids[k],1);
     rbPushUndo({type:'delmany',items:removed});
+    statsObj().deleted+=removed.length;removed.forEach(function(it){statLogDel(it.text);});
     RBSEL={};RBSEL_LAST=null;
     save();rbRender();rbNote('Удалено строк: '+removed.length+'. Всего в очереди: '+q.length+'.');
   };
@@ -1237,6 +1264,66 @@ function calRender(){
   calSelBar();
 }
 function calOpen(){el('calOvl').hidden=false;calRender();}
+/* ---------- статистика разбора ---------- */
+function statsObj(){ if(!store.stats)store.stats={added:0,deleted:0,delLog:[]}; if(!store.stats.delLog)store.stats.delLog=[]; return store.stats; }
+function statLogDel(t){ statsObj().delLog.push(t); }
+function statLogUndel(t){ var l=statsObj().delLog; var i=l.lastIndexOf(t); if(i>=0)l.splice(i,1); }
+function statData(){
+  var st=statsObj();
+  var q=rbQueue(),y=store.sortYes||[],n=store.sortNo||[],h=store.sortHot||[],a=store.sortAct||[];
+  var sum=q.length+y.length+n.length+h.length+a.length;
+  return {q:q,y:y,n:n,h:h,a:a,added:st.added,deleted:st.deleted,sum:sum,ok:(st.added-st.deleted)===sum,diff:(st.added-st.deleted)-sum};
+}
+function statRender(){
+  var d=statData();
+  var rows=[
+    ['Загружено всего', d.added, ''],
+    ['Во «Входящих» (ещё не разобрано)', d.q.length, ''],
+    ['Дела с датой', d.y.length, ''],
+    ['Дела без даты', d.n.length, ''],
+    ['Главное Сегодня', d.h.length, ''],
+    ['Действия', d.a.length, ''],
+    ['Удалено', d.deleted, ''],
+    ['Сверка: загружено − удалено = в списках', (d.ok?'всё сходится':'расхождение '+d.diff), d.ok?'stok':'stbad']
+  ];
+  el('statBody').innerHTML=rows.map(function(r){
+    return '<div class="strow"><span>'+esc(r[0])+'</span><b class="'+(r[2]||'')+'">'+esc(String(r[1]))+'</b></div>';
+  }).join('');
+}
+function statOpen(){ statRender(); el('statOvl').hidden=false; }
+async function statExcel(){
+  try{
+    if(typeof XLSX==='undefined')await rbLoadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+    var d=statData();var cd=store.calDates||{};
+    var wb=XLSX.utils.book_new();
+    var sv=[['Показатель','Значение'],
+      ['Загружено всего',d.added],
+      ['Во «Входящих»',d.q.length],
+      ['Дела с датой',d.y.length],
+      ['Дела без даты',d.n.length],
+      ['Главное Сегодня',d.h.length],
+      ['Действия',d.a.length],
+      ['Удалено',d.deleted],
+      ['Сверка (загружено − удалено − в списках)',d.diff],
+      ['Дата выгрузки',new Date().toLocaleString('ru-RU')]];
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sv),'Сводка');
+    var all=[['№','Дело','Где сейчас','Дата']];var k=1;
+    function add(arr,st,withDate){
+      arr.forEach(function(t){ all.push([k++, t, st, withDate?(cd[t]||''):'']); });
+    }
+    add(d.q,'Входящие',false);
+    add(d.y,'Дела с датой',true);
+    add(d.n,'Дела без даты',false);
+    add(d.h,'Главное Сегодня',false);
+    add(d.a,'Действия',false);
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(all),'Все дела');
+    var dl=[['№','Удалённое дело']];
+    (statsObj().delLog||[]).forEach(function(t,i){dl.push([i+1,t]);});
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(dl),'Удалённые');
+    XLSX.writeFile(wb,'Разбор_свалки_'+new Date().toISOString().slice(0,10)+'.xlsx');
+    toast('Excel сохранён');
+  }catch(e){ toast('Не смог собрать Excel: '+e.message); }
+}
 /* ---------- сортировка «Дела без даты»: «Это действие?» ---------- */
 var ACTQ=[],ACTP=0;
 function actStart(){
@@ -1273,7 +1360,7 @@ function actAnswer(yes){
 function actBind(){
   el('actYes').onclick=function(){actAnswer(true);};
   el('actNo').onclick=function(){actAnswer(false);};
-  el('actClose').onclick=function(){el('actOvl').hidden=true;};
+  el('actClose').onclick=function(){el('actOvl').hidden=true;el('statOvl').hidden=true;};
 }
 /* ---------- вторая сортировка: «Срочно? Давит? Горит?» для дел с датой ---------- */
 var HOTQ=[],HOTP=0;
@@ -1389,6 +1476,7 @@ function srtBind(){
     ids.forEach(function(i){if(arr[i]!==undefined)removed.push({index:i,text:arr[i]});});
     for(var k=ids.length-1;k>=0;k--)arr.splice(ids[k],1);
     rbPushUndo({type:'firedelmany',items:removed});
+    statsObj().deleted+=removed.length;removed.forEach(function(it){statLogDel(it.text);});
     FIRESEL={};FIRESEL_LAST=null;
     save();fireRender();toast('Удалено: '+removed.length);
   };
@@ -1403,6 +1491,7 @@ function srtBind(){
     if(!lines.length){toast('Поле пустое');return;}
     var arr=fireArr();lines.forEach(function(x){arr.push(x);});
     rbPushUndo({type:'fireadd',count:lines.length});
+    statsObj().added+=lines.length;
     m.value='';m.hidden=true;el('fireManualBtns').hidden=true;
     save();fireRender();toast('Добавлено: '+lines.length);
   };
@@ -1414,6 +1503,8 @@ function srtBind(){
       if(!lines.length){toast('В буфере пусто или там не текст');return;}
       var arr=fireArr();lines.forEach(function(x){arr.push(x);});
       rbPushUndo({type:'fireadd',count:lines.length});
+      statsObj().added+=lines.length;
+    statsObj().added+=lines.length;
       save();fireRender();toast('Добавлено из буфера: '+lines.length);
     }catch(err){toast('Не дал прочитать буфер — нажми «Написать» и Ctrl+V');}
   };
@@ -1448,6 +1539,7 @@ function srtBind(){
     ids.forEach(function(i){if(arr[i]!==undefined)removed.push({index:i,text:arr[i]});});
     for(var k=ids.length-1;k>=0;k--)arr.splice(ids[k],1);
     rbPushUndo({type:'noddelmany',items:removed});
+    statsObj().deleted+=removed.length;removed.forEach(function(it){statLogDel(it.text);});
     NODSEL={};NODSEL_LAST=null;
     save();nodRender();toast('Удалено: '+removed.length);
   };
@@ -1462,6 +1554,7 @@ function srtBind(){
     if(!lines.length){toast('Поле пустое');return;}
     var arr=nodArr();lines.forEach(function(x){arr.push(x);});
     rbPushUndo({type:'nodadd',count:lines.length});
+    statsObj().added+=lines.length;
     m.value='';m.hidden=true;el('nodManualBtns').hidden=true;
     save();nodRender();toast('Добавлено: '+lines.length);
   };
@@ -1473,6 +1566,8 @@ function srtBind(){
       if(!lines.length){toast('В буфере пусто или там не текст');return;}
       var arr=nodArr();lines.forEach(function(x){arr.push(x);});
       rbPushUndo({type:'nodadd',count:lines.length});
+      statsObj().added+=lines.length;
+    statsObj().added+=lines.length;
       save();nodRender();toast('Добавлено из буфера: '+lines.length);
     }catch(err){toast('Не дал прочитать буфер — нажми «Написать» и Ctrl+V');}
   };
@@ -1527,6 +1622,7 @@ function srtBind(){
     ids.forEach(function(i){if(arr[i]!==undefined)removed.push({index:i,text:arr[i]});});
     for(var k=ids.length-1;k>=0;k--)arr.splice(ids[k],1);
     rbPushUndo({type:'caldelmany',items:removed});
+    statsObj().deleted+=removed.length;removed.forEach(function(it){statLogDel(it.text);});
     CALSEL={};CALSEL_LAST=null;
     save();calRender();toast('Удалено: '+removed.length);
   };
@@ -1542,6 +1638,7 @@ function srtBind(){
     if(!store.sortYes)store.sortYes=[];
     lines.forEach(function(x){store.sortYes.push(x);});
     rbPushUndo({type:'caladd',count:lines.length});
+    statsObj().added+=lines.length;
     m.value='';m.hidden=true;el('calManualBtns').hidden=true;
     save();calRender();toast('Добавлено: '+lines.length);
   };
@@ -1554,6 +1651,8 @@ function srtBind(){
       if(!store.sortYes)store.sortYes=[];
       lines.forEach(function(x){store.sortYes.push(x);});
       rbPushUndo({type:'caladd',count:lines.length});
+      statsObj().added+=lines.length;
+    statsObj().added+=lines.length;
       save();calRender();toast('Добавлено из буфера: '+lines.length);
     }catch(err){toast('Не дал прочитать буфер — нажми «Написать» и Ctrl+V');}
   };
@@ -2031,7 +2130,7 @@ function lockShow(mode){
       try{
         KEY=await deriveKey(a,b642buf(lk.salt),lk.iter||200000);
         var obj=await decStore(KEY,{iv:lk.iv,ct:lk.ct});
-        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.calDates=obj.calDates||{};store.rbUndo=obj.rbUndo||[];store.ui=obj.ui||{};cleanTodoLists();
+        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.stats=obj.stats||{added:0,deleted:0};store.calDates=obj.calDates||{};store.rbUndo=obj.rbUndo||[];store.ui=obj.ui||{};cleanTodoLists();
         unlockUI();
       }catch(e){KEY=null;el('lockErr').textContent='Неверный пароль';}
     };
@@ -2126,6 +2225,9 @@ document.addEventListener('DOMContentLoaded',function(){
   srtBind();
   hotBind();
   actBind();
+  el('statBtn').onclick=function(){statOpen();};
+  el('statClose').onclick=function(){el('statOvl').hidden=true;};
+  el('statXls').onclick=function(){statExcel();};
   el('focusBtn').onclick=function(){store.ui=store.ui||{};store.ui.focusView=!store.ui.focusView;save();renderProjects();};
   todoBind();
   el('gLeft').addEventListener('click',function(e){var g=e.target.closest('[data-gtid]');if(g)taskForm(taskById(g.getAttribute('data-gtid')));});
@@ -2194,7 +2296,7 @@ document.addEventListener('DOMContentLoaded',function(){
     setTimeout(function(){location.replace(location.pathname+'?u='+Date.now());},300);
   };
   el('ovl').addEventListener('click',function(e){if(e.target===this)closeDlg();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;el('hotOvl').hidden=true;el('actOvl').hidden=true;el('fireOvl').hidden=true;el('calOvl').hidden=true;el('nodOvl').hidden=true;}catch(err){}}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;el('hotOvl').hidden=true;el('actOvl').hidden=true;el('statOvl').hidden=true;el('fireOvl').hidden=true;el('calOvl').hidden=true;el('nodOvl').hidden=true;}catch(err){}}});
   var bs=document.querySelectorAll('nav.tabs button');
   for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){setTab(this.getAttribute('data-tab'));});
 
@@ -2234,7 +2336,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(e.key!==LOCKKEY||!KEY)return;
     var lk=lockData();if(!lk||!lk.ct)return;
     decStore(KEY,{iv:lk.iv,ct:lk.ct}).then(function(obj){
-      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.calDates=obj.calDates||{};store.ui=obj.ui||{};
+      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.stats=obj.stats||{added:0,deleted:0};store.calDates=obj.calDates||{};store.ui=obj.ui||{};
       renderProjects();renderGantt();renderArticles();renderTodos();
     }).catch(function(){});
   });
