@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v70 -->
+<!-- версия v71 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -271,7 +271,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v70</span>
+      <span class="ver" id="ver">v71</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -389,9 +389,22 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
   <div class="rbwin" id="calWin">
     <div class="rbtop">
       <b style="font-size:17px">Дела с датой</b>
+      <button class="btn" id="calWrite">Написать</button>
+      <button class="btn" id="calPaste">Вставить</button>
+      <button class="btn" id="calUndo">Отменить</button>
       <button class="btn" id="calClose" style="margin-left:auto">Закрыть</button>
     </div>
     <div class="rbnote" id="calNote"></div>
+    <textarea class="rbmanual" id="calManual" hidden placeholder="Одна запись — одна строка"></textarea>
+    <div class="rbmanbtns" id="calManualBtns" hidden>
+      <button class="btn primary" id="calManualOk">Добавить</button>
+    </div>
+    <div class="rbselbar" id="calSelBar" hidden>
+      <span class="cnt" id="calCnt">Выбрано: 0</span>
+      <button class="btn small" id="calSelAll">Выделить все</button>
+      <button class="btn small" id="calSelNone">Снять</button>
+      <button class="btn small danger" id="calSelDel">Удалить</button>
+    </div>
     <div class="rblist" id="calList"></div>
   </div>
 </div>
@@ -460,7 +473,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='70';
+var VER='71';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -845,6 +858,20 @@ function rbUndoLast(){
     else{if(store.sortNo&&store.sortNo.length)store.sortNo.pop();}
     q.unshift(a.text);
     toast('Вернул запись в очередь');
+  }else if(a.type==='caladd'){
+    var arr=store.sortYes||[];
+    arr.splice(Math.max(0,arr.length-a.count),a.count);
+    toast('Убрал добавленные: '+a.count);
+  }else if(a.type==='caldelmany'){
+    var arr2=store.sortYes||[];
+    (a.items||[]).slice().sort(function(x,y){return x.index-y.index;}).forEach(function(it){arr2.splice(Math.min(it.index,arr2.length),0,it.text);});
+    CALSEL={};CALSEL_LAST=null;
+    toast('Вернул в календарь: '+(a.items||[]).length);
+  }else if(a.type==='calback'){
+    var arr3=store.sortYes||[];
+    arr3.splice(Math.min(a.index,arr3.length),0,a.text);
+    var qq=rbQueue();var p=qq.indexOf(a.text);if(p>=0)qq.splice(p,1);
+    toast('Вернул в календарь');
   }
   save();rbRender();
   if(!el('srtOvl').hidden)srtRender();try{if(!el('calOvl').hidden)calRender();}catch(e){}
@@ -983,16 +1010,27 @@ function rbBind(){
   };
 }
 /* ---------- календарь: дела с датой ---------- */
+var CALSEL={},CALSEL_LAST=null;
+function calSelIdx(){return Object.keys(CALSEL).filter(function(k){return CALSEL[k];}).map(Number).sort(function(a,b){return a-b;});}
+function calSelBar(){
+  try{
+    var n=calSelIdx().length,b=el('calSelBar');if(!b)return;
+    b.hidden=!(store.sortYes&&store.sortYes.length);
+    el('calCnt').textContent='Выбрано: '+n;
+    el('calSelDel').textContent=n?('Удалить ('+n+')'):'Удалить';
+  }catch(e){}
+}
 function calRender(){
   var L=el('calList');if(!L)return;
   var arr=store.sortYes||[];
   el('calNote').textContent=arr.length?('Записей с датой: '+arr.length):'Пока пусто — сюда попадут дела, у которых есть дата (ответ «Да» в сортировке).';
-  if(!arr.length){L.innerHTML='<div class="rbdrop">Пока пусто</div>';return;}
+  if(!arr.length){L.innerHTML='<div class="rbdrop">Пока пусто</div>';calSelBar();return;}
   var h='';
   arr.forEach(function(t,i){
-    h+='<div class="rbrow"><span class="rbnum">'+(i+1)+'</span><span class="rbtxt">'+esc(t)+'</span><button class="rbdel" data-calundo="'+i+'" title="Вернуть в очередь">×</button></div>';
+    h+='<div class="rbrow'+(CALSEL[i]?' sel':'')+'" data-cali="'+i+'"><span class="rbnum">'+(i+1)+'</span><span class="rbtxt">'+esc(t)+'</span><button class="rbdel" data-calundo="'+i+'" title="Вернуть в очередь">×</button></div>';
   });
   L.innerHTML=h;
+  calSelBar();
 }
 function calOpen(){el('calOvl').hidden=false;calRender();}
 /* ---------- сортировка по одному: вопрос «Есть дата?» ---------- */
@@ -1035,11 +1073,63 @@ function srtBind(){
   el('calImg').onclick=function(){calOpen();};
   el('calClose').onclick=function(){el('calOvl').hidden=true;};
   el('calList').addEventListener('click',function(e){
-    var d=e.target.closest('[data-calundo]');if(!d)return;
-    var i=+d.getAttribute('data-calundo');
-    var arr=store.sortYes||[];var t=arr.splice(i,1)[0];
-    if(t!==undefined){rbQueue().unshift(t);rbPushUndo({type:'sort',yes:true,text:t});save();calRender();rbRender();toast('Вернула в очередь');}
+    var d=e.target.closest('[data-calundo]');
+    if(d){
+      var i=+d.getAttribute('data-calundo');
+      var arr=store.sortYes||[];var t=arr.splice(i,1)[0];
+      if(t!==undefined){rbQueue().unshift(t);rbPushUndo({type:'calback',index:i,text:t});save();calRender();rbRender();toast('Вернула в очередь');}
+      return;
+    }
+    var row=e.target.closest('.rbrow');if(!row)return;
+    var idx=+row.getAttribute('data-cali');
+    if(e.shiftKey&&CALSEL_LAST!=null){
+      var a=Math.min(CALSEL_LAST,idx),b=Math.max(CALSEL_LAST,idx);
+      for(var k=a;k<=b;k++)CALSEL[k]=1;
+    }else{
+      if(CALSEL[idx])delete CALSEL[idx];else CALSEL[idx]=1;
+      CALSEL_LAST=idx;
+    }
+    calRender();
   });
+  el('calSelAll').onclick=function(){var arr=store.sortYes||[];CALSEL={};arr.forEach(function(_,i){CALSEL[i]=1;});calRender();};
+  el('calSelNone').onclick=function(){CALSEL={};CALSEL_LAST=null;calRender();};
+  el('calSelDel').onclick=function(){
+    var ids=calSelIdx();if(!ids.length){toast('Ничего не выбрано');return;}
+    var arr=store.sortYes||[],removed=[];
+    ids.forEach(function(i){if(arr[i]!==undefined)removed.push({index:i,text:arr[i]});});
+    for(var k=ids.length-1;k>=0;k--)arr.splice(ids[k],1);
+    rbPushUndo({type:'caldelmany',items:removed});
+    CALSEL={};CALSEL_LAST=null;
+    save();calRender();toast('Удалено: '+removed.length);
+  };
+  el('calWrite').onclick=function(){
+    var m=el('calManual'),b=el('calManualBtns');
+    var willShow=m.hidden;m.hidden=!willShow;b.hidden=!willShow;
+    if(willShow){try{m.focus();}catch(e){}}
+  };
+  el('calManualOk').onclick=function(){
+    var m=el('calManual');
+    var lines=(m.value||'').split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
+    if(!lines.length){toast('Поле пустое');return;}
+    if(!store.sortYes)store.sortYes=[];
+    lines.forEach(function(x){store.sortYes.push(x);});
+    rbPushUndo({type:'caladd',count:lines.length});
+    m.value='';m.hidden=true;el('calManualBtns').hidden=true;
+    save();calRender();toast('Добавлено: '+lines.length);
+  };
+  el('calPaste').onclick=async function(){
+    try{
+      if(!navigator.clipboard||!navigator.clipboard.readText){toast('Браузер не даёт прочитать буфер');return;}
+      var txt=await navigator.clipboard.readText();
+      var lines=(txt||'').split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
+      if(!lines.length){toast('В буфере пусто или там не текст');return;}
+      if(!store.sortYes)store.sortYes=[];
+      lines.forEach(function(x){store.sortYes.push(x);});
+      rbPushUndo({type:'caladd',count:lines.length});
+      save();calRender();toast('Добавлено из буфера: '+lines.length);
+    }catch(err){toast('Не дал прочитать буфер — нажми «Написать» и Ctrl+V');}
+  };
+  el('calUndo').onclick=function(){rbUndoLast();};
 }
 /* ---------- не забыть сделать: 4 списка ---------- */
 function cleanTodoLists(){
