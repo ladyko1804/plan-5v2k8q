@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v28 -->
+<!-- версия v29 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -114,10 +114,10 @@ main[hidden]{display:none}
 .taddbtn{border:1px solid #c9ccd0;background:#fff;border-radius:3px;width:32px;font:inherit;font-size:14pt;line-height:1;color:#1f2a37;cursor:pointer}
 .taddbtn:hover{background:#f2f2f2}
 .titem{display:flex;align-items:flex-start;gap:9px;padding:5px 0}
-.tbox{width:17px;height:17px;min-width:17px;border:1px solid #6b7075;border-radius:2px;background:#fff;cursor:pointer;padding:0;margin-top:3px;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:13px;line-height:1;color:#1f2a37}
-.tbox.on{border-color:#2f9e44;color:#2f9e44;font-weight:700}
+.tbox{width:19px;height:19px;min-width:19px;border:1px solid #a9aeb3;border-radius:4px;background:#fff;cursor:pointer;padding:0;margin-top:3px;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:13px;line-height:1;color:#1f2a37}
+.tbox.on{background:#2f6fd0;border-color:#2f6fd0;color:#fff;font-weight:700}
 .ttext{flex:1;font-size:11pt;line-height:1.3;word-break:break-word;color:#1f2a37}
-.titem.done .ttext{color:#6f7478}
+.titem.done .ttext{color:#1f2a37}
 .tdel{border:0;background:transparent;color:#b8bcc0;font-size:15px;cursor:pointer;line-height:1;padding:0 2px}
 .tdel:hover{color:#a84343}
 @media(max-width:900px){.tgrid{grid-template-columns:repeat(2,1fr)}}
@@ -217,7 +217,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v28</span>
+      <span class="ver" id="ver">v29</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -323,7 +323,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='28';
+var VER='29';
 var LS='projects_site_v1';
 var COLORS=['#3f7fa8','#4e9a7c','#8c5f9e','#a86a2f','#2f8f8f','#a8436a','#6b7f3a','#7a8087'];
 var STATUS=['new','work','done'];
