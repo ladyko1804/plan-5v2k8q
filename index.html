@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v15 -->
+<!-- версия v17 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -158,6 +158,7 @@ main[hidden]{display:none}
 .sbfg{width:22px;height:22px;border-radius:4px;border:1px solid var(--line);background:#fff;cursor:pointer;font-family:inherit;font-weight:750;font-size:13px;line-height:1;padding:0}
 .sbclr{background:repeating-linear-gradient(45deg,#fff 0 3px,#e6e6e4 3px 6px);font-size:11px;font-weight:400;color:#7d838a}
 .atext{outline:none}
+input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px #fff inset;-webkit-text-fill-color:#1f2a37}
 .atext:focus{box-shadow:inset 0 0 0 1px #e6e6e4}
 .lock{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
 .lock[hidden]{display:none}
@@ -199,7 +200,7 @@ main[hidden]{display:none}
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v15</span>
+      <span class="ver" id="ver">v17</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -243,14 +244,14 @@ main[hidden]{display:none}
 
 <main id="tab-articles" hidden>
   <div class="artform">
-    <div class="fld"><label>Заголовок</label><input type="text" id="aTitle" placeholder="Название статьи"></div>
-    <div class="fld"><label>Ссылка (если есть)</label><input type="url" id="aUrl" placeholder="https://…"></div>
+    <div class="fld"><label>Заголовок</label><input type="text" id="aTitle" autocomplete="off" placeholder="Название статьи"></div>
+    <div class="fld"><label>Ссылка (если есть)</label><input type="url" id="aUrl" autocomplete="off" placeholder="https://…"></div>
     <div class="fld"><label>Текст статьи — вставь сюда (Ctrl+V)</label><textarea id="aText" placeholder="Можно вставить весь текст статьи — потом искать по нему"></textarea></div>
-    <div class="fld"><label>Теги через запятую</label><input type="text" id="aTags" placeholder="например: сдвг, карьера, чтение"></div>
+    <div class="fld"><label>Теги через запятую</label><input type="text" id="aTags" autocomplete="off" placeholder="например: сдвг, карьера, чтение"></div>
     <div class="row"><button class="btn primary" id="aSave">Сохранить статью</button><span class="tagline" id="aHint"></span></div>
   </div>
   <div class="row" style="margin-bottom:12px">
-    <input type="text" id="aSearch" placeholder="Поиск по статьям…" style="flex:1;min-width:200px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;background:#fff">
+    <input type="text" id="aSearch" name="find_articles" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Поиск по статьям…" style="flex:1;min-width:200px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;background:#fff">
   </div>
   <div class="chips" id="aChips"></div>
   <div class="artlist" id="aList"></div>
@@ -300,7 +301,7 @@ main[hidden]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='15';
+var VER='17';
 var LS='projects_site_v1';
 var COLORS=['#3f7fa8','#4e9a7c','#8c5f9e','#a86a2f','#2f8f8f','#a8436a','#6b7f3a','#7a8087'];
 var STATUS=['new','work','done'];
@@ -853,6 +854,8 @@ function lockShow(mode){
 }
 function unlockUI(){
   el('lock').hidden=true;
+  try{el('aSearch').value='';el('aTitle').value='';el('aUrl').value='';el('aText').value='';el('aTags').value='';}catch(e){}
+  aTag='';
   renderProjects();renderGantt();renderArticles();
 }
 function bootLock(){ if(lockData())lockShow('enter'); else lockShow('set'); }
