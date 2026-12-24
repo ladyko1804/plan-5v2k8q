@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v79 -->
+<!-- версия v80 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -274,7 +274,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v79</span>
+      <span class="ver" id="ver">v80</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -456,6 +456,19 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
   </div>
 </div>
 
+<div class="srtovl" id="hotOvl" hidden>
+  <div class="srtwin">
+    <div class="srtq">Срочно? Давит? Горит?</div>
+    <div class="srttext" id="hotText"></div>
+    <div class="srtbtns" id="hotBtns">
+      <button class="btn" id="hotNo">Нет</button>
+      <button class="btn primary" id="hotYes">Да</button>
+    </div>
+    <div class="srtmeta" id="hotMeta"></div>
+    <div class="srtfoot"><button class="btn" id="hotClose">Закрыть</button></div>
+  </div>
+</div>
+
 <div class="srtovl" id="srtOvl" hidden>
   <div class="srtwin">
     <div class="srtq">Есть дата?</div>
@@ -521,13 +534,13 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='79';
+var VER='80';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
 var STNAME={new:'не начата',work:'в работе',done:'сделана'};
 
-var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],sortQueue:[],sortYes:[],sortNo:[],rbUndo:[],ui:{}};
+var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],sortQueue:[],sortYes:[],sortNo:[],sortHot:[],rbUndo:[],ui:{}};
 var LOCKKEY='kn_vault_v1';
 var KEY=null;
 function loadLegacy(){try{var s=localStorage.getItem(LS);if(s){var o=JSON.parse(s);if(o&&o.projects){store.projects=o.projects||[];store.tasks=o.tasks||[];store.articles=o.articles||[];return true;}}}catch(e){}return false;}
@@ -929,6 +942,13 @@ function rbUndoLast(){
     na3.splice(Math.min(a.index,na3.length),0,a.text);
     var qq2=rbQueue();var p2=qq2.indexOf(a.text);if(p2>=0)qq2.splice(p2,1);
     toast('Вернул в «без даты»');
+  }else if(a.type==='hotmove'){
+    var sh=store.sortHot||[];var k=sh.lastIndexOf(a.text);if(k>=0)sh.splice(k,1);
+    if(!store.sortYes)store.sortYes=[];
+    store.sortYes.push(a.text);
+    try{calRender();}catch(e){}
+    try{if(!el('calOvl').hidden)calRender();}catch(e){}
+    toast('Вернул в «Дела с датой»');
   }else if(a.type==='calback'){
     var arr3=store.sortYes||[];
     arr3.splice(Math.min(a.index,arr3.length),0,a.text);
@@ -1121,6 +1141,44 @@ function calRender(){
   calSelBar();
 }
 function calOpen(){el('calOvl').hidden=false;calRender();}
+/* ---------- вторая сортировка: «Срочно? Давит? Горит?» для дел с датой ---------- */
+var HOTQ=[],HOTP=0;
+function hotStart(){
+  var arr=store.sortYes||[];
+  if(!arr.length){toast('В папке «Дела с датой» пусто');return;}
+  HOTQ=arr.slice();HOTP=0;
+  el('hotOvl').hidden=false;hotRender();
+}
+function hotRender(){
+  var tx=el('hotText');
+  if(HOTP>=HOTQ.length){
+    tx.textContent='Все дела просмотрены';
+    try{el('hotBtns').hidden=true;}catch(e){}
+    el('hotMeta').textContent='Ушло в «Горит»: '+((store.sortHot||[]).length)+'. Осталось в «Дела с датой»: '+((store.sortYes||[]).length)+'.';
+    return;
+  }
+  try{el('hotBtns').hidden=false;}catch(e){}
+  tx.textContent=HOTQ[HOTP];
+  el('hotMeta').textContent='Осталось просмотреть: '+(HOTQ.length-HOTP)+' из '+HOTQ.length;
+}
+function hotAnswer(yes){
+  if(HOTP>=HOTQ.length)return;
+  var t=HOTQ[HOTP];
+  if(yes){
+    var arr=store.sortYes||[];var i=arr.indexOf(t);
+    if(i>=0)arr.splice(i,1);
+    if(!store.sortHot)store.sortHot=[];
+    store.sortHot.push(t);
+    rbPushUndo({type:'hotmove',text:t});
+  }
+  HOTP++;
+  save();hotRender();try{calRender();}catch(e){}
+}
+function hotBind(){
+  el('hotYes').onclick=function(){hotAnswer(true);};
+  el('hotNo').onclick=function(){hotAnswer(false);};
+  el('hotClose').onclick=function(){el('hotOvl').hidden=true;};
+}
 /* ---------- сортировка по одному: вопрос «Есть дата?» ---------- */
 function srtRender(){
   var q=rbQueue();
@@ -1161,7 +1219,7 @@ function srtBind(){
   el('shufBtn').onclick=function(e){e.stopPropagation();rbShuffle();};
   el('startSort').onclick=function(e){e.stopPropagation();srtStart();};
   el('calImg').onclick=function(){calOpen();};
-  el('calSort').onclick=function(e){e.stopPropagation();srtStart();};
+  el('calSort').onclick=function(e){e.stopPropagation();hotStart();};
   el('calClose').onclick=function(){el('calOvl').hidden=true;};
   el('faceImg').onclick=function(){nodOpen();};
   el('nodSort').onclick=function(e){e.stopPropagation();srtStart();};
@@ -1753,7 +1811,7 @@ function lockShow(mode){
       try{
         KEY=await deriveKey(a,b642buf(lk.salt),lk.iter||200000);
         var obj=await decStore(KEY,{iv:lk.iv,ct:lk.ct});
-        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.rbUndo=obj.rbUndo||[];store.ui=obj.ui||{};cleanTodoLists();
+        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.rbUndo=obj.rbUndo||[];store.ui=obj.ui||{};cleanTodoLists();
         unlockUI();
       }catch(e){KEY=null;el('lockErr').textContent='Неверный пароль';}
     };
@@ -1846,6 +1904,7 @@ document.addEventListener('DOMContentLoaded',function(){
   el('svalkaImg').onclick=function(){rbOpen();};
   rbBind();
   srtBind();
+  hotBind();
   el('focusBtn').onclick=function(){store.ui=store.ui||{};store.ui.focusView=!store.ui.focusView;save();renderProjects();};
   todoBind();
   el('gLeft').addEventListener('click',function(e){var g=e.target.closest('[data-gtid]');if(g)taskForm(taskById(g.getAttribute('data-gtid')));});
@@ -1914,7 +1973,7 @@ document.addEventListener('DOMContentLoaded',function(){
     setTimeout(function(){location.replace(location.pathname+'?u='+Date.now());},300);
   };
   el('ovl').addEventListener('click',function(e){if(e.target===this)closeDlg();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;el('calOvl').hidden=true;el('nodOvl').hidden=true;}catch(err){}}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;el('hotOvl').hidden=true;el('calOvl').hidden=true;el('nodOvl').hidden=true;}catch(err){}}});
   var bs=document.querySelectorAll('nav.tabs button');
   for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){setTab(this.getAttribute('data-tab'));});
 
@@ -1954,7 +2013,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(e.key!==LOCKKEY||!KEY)return;
     var lk=lockData();if(!lk||!lk.ct)return;
     decStore(KEY,{iv:lk.iv,ct:lk.ct}).then(function(obj){
-      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.ui=obj.ui||{};
+      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.ui=obj.ui||{};
       renderProjects();renderGantt();renderArticles();renderTodos();
     }).catch(function(){});
   });
