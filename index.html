@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v55 -->
+<!-- версия v56 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -34,6 +34,8 @@ a{color:var(--acc)}
 nav.tabs{display:flex;gap:2px;max-width:1240px;margin:0 auto;padding:0 26px;flex-wrap:wrap}
 nav.tabs button{border:0;background:transparent;padding:12px 16px 10px;font:inherit;font-size:12px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
 nav.tabs button.on{color:var(--ink);border-bottom-color:var(--dark);font-weight:700}
+nav.tabs button.boldtab{font-weight:700;color:var(--ink)}
+nav.tabs button.boldtab:not(.on){border-bottom-color:transparent}
 main{max-width:1240px;margin:0 auto;padding:22px 26px 40px}
 main[hidden]{display:none}
 .btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer}
@@ -232,7 +234,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v55</span>
+      <span class="ver" id="ver">v56</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -243,12 +245,17 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
   </div></div>
   <nav class="tabs">
     <button data-tab="todo">Не забыть сделать</button>
+    <button data-tab="sorting" class="boldtab">Разбор свалки</button>
     <button data-tab="projects" class="on">Проекты</button>
     <button data-tab="gantt">Диаграмма Ганта</button>
     <button data-tab="articles">Статьи</button>
     <button data-tab="data">Данные</button>
   </nav>
 </div>
+
+<main id="tab-sorting" hidden>
+  <div class="empty">Разбор свалки — тут будет схема разбора.</div>
+</main>
 
 <main id="tab-projects">
   <div class="row" style="margin-bottom:16px">
@@ -340,7 +347,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='55';
+var VER='56';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -401,7 +408,7 @@ function projProg(p){var ts=projTasks(p.id);if(!ts.length)return 0;var s=0;ts.fo
 function isLate(t){if(t.status==='done'||!t.end)return false;return d2n(t.end)<todayN();}
 
 /* ---------- вкладки ---------- */
-var TABS=['projects','todo','gantt','articles','data'];
+var TABS=['todo','sorting','projects','gantt','articles','data'];
 function setTab(name){
   TABS.forEach(function(k){el('tab-'+k).hidden=(k!==name);});
   var bs=document.querySelectorAll('nav.tabs button');
