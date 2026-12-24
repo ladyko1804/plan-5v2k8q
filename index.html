@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v88 -->
+<!-- версия v89 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -275,7 +275,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v88</span>
+      <span class="ver" id="ver">v89</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -321,6 +321,14 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
       </div>
       <div class="cap">Дела с датой</div>
     </div>
+    <img src="arrow.png?v=1" alt="" class="arrowimg arrowDL" aria-hidden="true">
+    <div class="yogawrap">
+      <img src="yoga.png?v=1" alt="Не действие" id="yogaImg" style="cursor:pointer">
+      <div class="sbtns">
+        <button class="btn primary" id="yogaSort">Начать сортировку</button>
+      </div>
+      <div class="cap">Не действие</div>
+    </div>
     <div class="firewrap">
       <img src="fire.jpg?v=1" alt="Горит" id="fireImg" style="cursor:pointer">
       <div class="cap">Главное Сегодня</div>
@@ -332,6 +340,8 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <style>
 #tab-sorting{padding-top:0}
 #tab-sorting .swrap{position:relative;width:100%}
+#tab-sorting .yogawrap{position:absolute;top:calc(18.55vw + 7vw);left:calc(50% - 41.9vw);height:calc(33vw * 413 / 735)}
+#tab-sorting .yogawrap img{display:block;height:100%;width:auto}
 #tab-sorting .firewrap{position:absolute;top:calc(18.55vw + 7vw);left:calc(50% + 26.67vw);height:calc(33vw * 413 / 735)}
 #tab-sorting .firewrap img{display:block;height:100%;width:auto}
 .statbar{display:flex;justify-content:center;margin-top:calc(45vw + 20px)}
@@ -352,8 +362,11 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 #tab-sorting .arrowR{left:calc(50% + 14.25vw)}
 #tab-sorting .arrowL{left:calc(50% - 27.25vw);transform:translateY(-50%) scaleX(-1)}
 #tab-sorting .arrowD{top:26.9vw;left:calc(50% + 34.27vw);width:11vw;transform:translate(-50%,-50%) rotate(90deg)}
+#tab-sorting .arrowDL{top:26.9vw;left:calc(50% - 32.5vw);width:11vw;transform:translate(-50%,-50%) rotate(90deg)}
 #tab-sorting .arrowR{transform:translateY(-50%)}
 @media(max-width:820px){
+  #tab-sorting .yogawrap{position:static;height:auto;width:calc(60vw * 691 / 679);margin:10px auto 0}
+  #tab-sorting .yogawrap img{width:100%;height:auto}
   #tab-sorting .firewrap{position:static;height:auto;width:calc(60vw * 736 / 895);margin:10px auto 0}
   #tab-sorting .firewrap img{width:100%;height:auto}
   #tab-sorting .lwrap{position:static;height:auto;margin:0 auto 10px}
@@ -448,6 +461,30 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
       <button class="btn small danger" id="nodSelDel">Удалить</button>
     </div>
     <div class="rblist" id="nodList"></div>
+  </div>
+</div>
+
+<div class="rbovl left" id="yogOvl" hidden>
+  <div class="rbwin" id="yogWin">
+    <div class="rbtop">
+      <b style="font-size:17px">Не действие</b>
+      <button class="btn" id="yogWrite">Написать</button>
+      <button class="btn" id="yogPaste">Вставить</button>
+      <button class="btn" id="yogUndo">Отменить</button>
+      <button class="btn" id="yogClose" style="margin-left:auto">Закрыть</button>
+    </div>
+    <div class="rbnote" id="yogNote"></div>
+    <textarea class="rbmanual" id="yogManual" hidden placeholder="Одна запись — одна строка"></textarea>
+    <div class="rbmanbtns" id="yogManualBtns" hidden>
+      <button class="btn primary" id="yogManualOk">Добавить</button>
+    </div>
+    <div class="rbselbar" id="yogSelBar" hidden>
+      <span class="cnt" id="yogCnt">Выбрано: 0</span>
+      <button class="btn small" id="yogSelAll">Выделить все</button>
+      <button class="btn small" id="yogSelNone">Снять</button>
+      <button class="btn small danger" id="yogSelDel">Удалить</button>
+    </div>
+    <div class="rblist" id="yogList"></div>
   </div>
 </div>
 
@@ -602,7 +639,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='88';
+var VER='89';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -1028,6 +1065,26 @@ function rbUndoLast(){
     var fa3=store.sortHot||[];fa3.splice(Math.min(a.index,fa3.length),0,a.text);
     var sy=store.sortYes||[];var k2=sy.lastIndexOf(a.text);if(k2>=0)sy.splice(k2,1);
     toast('Вернул в «Горит»');
+  }else if(a.type==='actback2'){
+    var sn=store.sortNo||[];var k4=sn.lastIndexOf(a.text);if(k4>=0)sn.splice(k4,1);
+    if(!store.sortAct)store.sortAct=[];
+    store.sortAct.push(a.text);
+    try{yogRender();}catch(e){}
+    toast('Вернул в «Не действие»');
+  }else if(a.type==='yogadd'){
+    var ya=store.sortAct||[];
+    ya.splice(Math.max(0,ya.length-a.count),a.count);
+    toast('Убрал добавленные: '+a.count);
+  }else if(a.type==='yogdelmany'){
+    var ya2=store.sortAct||[];
+    (a.items||[]).slice().sort(function(x,y){return x.index-y.index;}).forEach(function(it){ya2.splice(Math.min(it.index,ya2.length),0,it.text);});
+    YOGSEL={};YOGSEL_LAST=null;
+    statsObj().deleted=Math.max(0,statsObj().deleted-(a.items||[]).length);(a.items||[]).forEach(function(it){statLogUndel(it.text);});
+    toast('Вернул в «Не действие»: '+(a.items||[]).length);
+  }else if(a.type==='yogback'){
+    var ya3=store.sortAct||[];ya3.splice(Math.min(a.index,ya3.length),0,a.text);
+    var sn3=store.sortNo||[];var k5=sn3.lastIndexOf(a.text);if(k5>=0)sn3.splice(k5,1);
+    toast('Вернул в «Не действие»');
   }else if(a.type==='actmove'){
     var sa=store.sortAct||[];var k3=sa.lastIndexOf(a.text);if(k3>=0)sa.splice(k3,1);
     if(!store.sortNo)store.sortNo=[];
@@ -1187,6 +1244,32 @@ function rbBind(){
     save();rbRender();rbNote('Удалено строк: '+removed.length+'. Всего в очереди: '+q.length+'.');
   };
 }
+/* ---------- папка «Не действие» ---------- */
+var YOGSEL={},YOGSEL_LAST=null;
+function yogArr(){ if(!store.sortAct)store.sortAct=[]; return store.sortAct; }
+function yogSelIdx(){return Object.keys(YOGSEL).filter(function(k){return YOGSEL[k];}).map(Number).sort(function(a,b){return a-b;});}
+function yogSelBar(){
+  try{
+    var n=yogSelIdx().length,b=el('yogSelBar');if(!b)return;
+    b.hidden=!yogArr().length;
+    el('yogCnt').textContent='Выбрано: '+n;
+    el('yogSelDel').textContent=n?('Удалить ('+n+')'):'Удалить';
+    el('yogSelDel').disabled=!(n>0);
+  }catch(e){}
+}
+function yogRender(){
+  var L=el('yogList');if(!L)return;
+  var arr=yogArr();
+  el('yogNote').textContent=arr.length?('Записей: '+arr.length):'Пока пусто — сюда попадают дела, на которые в сортировке «Это действие?» ты ответила «Нет».';
+  if(!arr.length){L.innerHTML='<div class="rbdrop">Пока пусто</div>';yogSelBar();return;}
+  var h='';
+  arr.forEach(function(t,i){
+    h+='<div class="rbrow'+(YOGSEL[i]?' sel':'')+'" data-yogi="'+i+'"><span class="rbnum">'+(i+1)+'</span><span class="rbtxt">'+esc(t)+'</span><button class="rbdel" data-yogundo="'+i+'" title="Вернуть в «Дела без даты»">×</button></div>';
+  });
+  L.innerHTML=h;
+  yogSelBar();
+}
+function yogOpen(){el('yogOvl').hidden=false;yogRender();}
 /* ---------- папка «Горит» ---------- */
 var FIRESEL={},FIRESEL_LAST=null;
 function fireArr(){ if(!store.sortHot)store.sortHot=[]; return store.sortHot; }
@@ -1325,10 +1408,11 @@ async function statExcel(){
   }catch(e){ toast('Не смог собрать Excel: '+e.message); }
 }
 /* ---------- сортировка «Дела без даты»: «Это действие?» ---------- */
-var ACTQ=[],ACTP=0;
-function actStart(){
-  var arr=store.sortNo||[];
-  if(!arr.length){toast('В папке «Дела без даты» пусто');return;}
+var ACTQ=[],ACTP=0,ACTSRC='no';
+function actStart(src){
+  ACTSRC=(src==='act')?'act':'no';
+  var arr=ACTSRC==='act'?(store.sortAct||[]):(store.sortNo||[]);
+  if(!arr.length){toast(ACTSRC==='act'?'В папке «Не действие» пусто':'В папке «Дела без даты» пусто');return;}
   ACTQ=arr.slice();ACTP=0;
   el('actOvl').hidden=false;actRender();
 }
@@ -1337,7 +1421,9 @@ function actRender(){
   if(ACTP>=ACTQ.length){
     tx.textContent='Все дела просмотрены';
     try{el('actBtns').hidden=true;}catch(e){}
-    el('actMeta').textContent='Ушло в «Действия»: '+((store.sortAct||[]).length)+'. Осталось в «Дела без даты»: '+((store.sortNo||[]).length)+'.';
+    el('actMeta').textContent=(ACTSRC==='act'
+      ?('Ушло в «Дела без даты»: '+((store.sortNo||[]).length)+'. Осталось в «Не действие»: '+((store.sortAct||[]).length)+'.')
+      :('Ушло в «Не действие»: '+((store.sortAct||[]).length)+'. Осталось в «Дела без даты»: '+((store.sortNo||[]).length)+'.'));
     return;
   }
   try{el('actBtns').hidden=false;}catch(e){}
@@ -1347,20 +1433,32 @@ function actRender(){
 function actAnswer(yes){
   if(ACTP>=ACTQ.length)return;
   var t=ACTQ[ACTP];
-  if(yes){
-    var arr=store.sortNo||[];var i=arr.indexOf(t);
-    if(i>=0)arr.splice(i,1);
-    if(!store.sortAct)store.sortAct=[];
-    store.sortAct.push(t);
-    rbPushUndo({type:'actmove',text:t});
+  if(ACTSRC==='no'){
+    if(!yes){
+      var arr=store.sortNo||[];var i=arr.indexOf(t);
+      if(i>=0)arr.splice(i,1);
+      if(!store.sortAct)store.sortAct=[];
+      store.sortAct.push(t);
+      rbPushUndo({type:'actmove',text:t});
+    }
+  }else{
+    if(yes){
+      var arr2=store.sortAct||[];var j=arr2.indexOf(t);
+      if(j>=0)arr2.splice(j,1);
+      if(!store.sortNo)store.sortNo=[];
+      store.sortNo.push(t);
+      rbPushUndo({type:'actback2',text:t});
+    }
   }
   ACTP++;
-  save();actRender();try{nodRender();}catch(e){}
+  save();actRender();
+  try{nodRender();}catch(e){}
+  try{yogRender();}catch(e){}
 }
 function actBind(){
   el('actYes').onclick=function(){actAnswer(true);};
   el('actNo').onclick=function(){actAnswer(false);};
-  el('actClose').onclick=function(){el('actOvl').hidden=true;el('statOvl').hidden=true;};
+  el('actClose').onclick=function(){el('actOvl').hidden=true;el('statOvl').hidden=true;el('yogOvl').hidden=true;};
 }
 /* ---------- вторая сортировка: «Срочно? Давит? Горит?» для дел с датой ---------- */
 var HOTQ=[],HOTP=0;
@@ -1442,6 +1540,73 @@ function srtBind(){
   el('calImg').onclick=function(){calOpen();};
   el('calSort').onclick=function(e){e.stopPropagation();hotStart();};
   el('calClose').onclick=function(){el('calOvl').hidden=true;};
+  el('yogaImg').onclick=function(){yogOpen();};
+  el('yogaSort').onclick=function(e){e.stopPropagation();actStart('act');};
+  el('yogClose').onclick=function(){el('yogOvl').hidden=true;};
+  el('yogList').addEventListener('click',function(e){
+    var d=e.target.closest('[data-yogundo]');
+    if(d){
+      var i=+d.getAttribute('data-yogundo');
+      var arr=yogArr();var t=arr.splice(i,1)[0];
+      if(t!==undefined){
+        if(!store.sortNo)store.sortNo=[];
+        store.sortNo.push(t);
+        rbPushUndo({type:'yogback',index:i,text:t});
+        save();yogRender();nodRender();toast('Вернула в «Дела без даты»');
+      }
+      return;
+    }
+    var row=e.target.closest('.rbrow');if(!row)return;
+    var idx=+row.getAttribute('data-yogi');
+    if(e.shiftKey&&YOGSEL_LAST!=null){
+      var a=Math.min(YOGSEL_LAST,idx),b=Math.max(YOGSEL_LAST,idx);
+      for(var k=a;k<=b;k++)YOGSEL[k]=1;
+    }else{
+      if(YOGSEL[idx])delete YOGSEL[idx];else YOGSEL[idx]=1;
+      YOGSEL_LAST=idx;
+    }
+    yogRender();
+  });
+  el('yogSelAll').onclick=function(){var arr=yogArr();YOGSEL={};arr.forEach(function(_,i){YOGSEL[i]=1;});yogRender();};
+  el('yogSelNone').onclick=function(){YOGSEL={};YOGSEL_LAST=null;yogRender();};
+  el('yogSelDel').onclick=function(){
+    var ids=yogSelIdx();if(!ids.length){toast('Ничего не выбрано');return;}
+    var arr=yogArr(),removed=[];
+    ids.forEach(function(i){if(arr[i]!==undefined)removed.push({index:i,text:arr[i]});});
+    for(var k=ids.length-1;k>=0;k--)arr.splice(ids[k],1);
+    rbPushUndo({type:'yogdelmany',items:removed});
+    statsObj().deleted+=removed.length;removed.forEach(function(it){statLogDel(it.text);});
+    YOGSEL={};YOGSEL_LAST=null;
+    save();yogRender();toast('Удалено: '+removed.length);
+  };
+  el('yogWrite').onclick=function(){
+    var m=el('yogManual'),b=el('yogManualBtns');
+    var willShow=m.hidden;m.hidden=!willShow;b.hidden=!willShow;
+    if(willShow){try{m.focus();}catch(e){}}
+  };
+  el('yogManualOk').onclick=function(){
+    var m=el('yogManual');
+    var lines=(m.value||'').split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
+    if(!lines.length){toast('Поле пустое');return;}
+    var arr=yogArr();lines.forEach(function(x){arr.push(x);});
+    rbPushUndo({type:'yogadd',count:lines.length});
+    statsObj().added+=lines.length;
+    m.value='';m.hidden=true;el('yogManualBtns').hidden=true;
+    save();yogRender();toast('Добавлено: '+lines.length);
+  };
+  el('yogPaste').onclick=async function(){
+    try{
+      if(!navigator.clipboard||!navigator.clipboard.readText){toast('Браузер не даёт прочитать буфер');return;}
+      var txt=await navigator.clipboard.readText();
+      var lines=(txt||'').split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
+      if(!lines.length){toast('В буфере пусто или там не текст');return;}
+      var arr=yogArr();lines.forEach(function(x){arr.push(x);});
+      rbPushUndo({type:'yogadd',count:lines.length});
+      statsObj().added+=lines.length;
+      save();yogRender();toast('Добавлено из буфера: '+lines.length);
+    }catch(err){toast('Не дал прочитать буфер — нажми «Написать» и Ctrl+V');}
+  };
+  el('yogUndo').onclick=function(){rbUndoLast();};
   el('fireImg').onclick=function(){fireOpen();};
   el('fireClose').onclick=function(){el('fireOvl').hidden=true;};
   el('fireList').addEventListener('click',function(e){
@@ -2226,7 +2391,7 @@ document.addEventListener('DOMContentLoaded',function(){
   hotBind();
   actBind();
   el('statBtn').onclick=function(){statOpen();};
-  el('statClose').onclick=function(){el('statOvl').hidden=true;};
+  el('statClose').onclick=function(){el('statOvl').hidden=true;el('yogOvl').hidden=true;};
   el('statXls').onclick=function(){statExcel();};
   el('focusBtn').onclick=function(){store.ui=store.ui||{};store.ui.focusView=!store.ui.focusView;save();renderProjects();};
   todoBind();
@@ -2296,7 +2461,7 @@ document.addEventListener('DOMContentLoaded',function(){
     setTimeout(function(){location.replace(location.pathname+'?u='+Date.now());},300);
   };
   el('ovl').addEventListener('click',function(e){if(e.target===this)closeDlg();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;el('hotOvl').hidden=true;el('actOvl').hidden=true;el('statOvl').hidden=true;el('fireOvl').hidden=true;el('calOvl').hidden=true;el('nodOvl').hidden=true;}catch(err){}}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;el('hotOvl').hidden=true;el('actOvl').hidden=true;el('statOvl').hidden=true;el('yogOvl').hidden=true;el('fireOvl').hidden=true;el('calOvl').hidden=true;el('nodOvl').hidden=true;}catch(err){}}});
   var bs=document.querySelectorAll('nav.tabs button');
   for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){setTab(this.getAttribute('data-tab'));});
 
