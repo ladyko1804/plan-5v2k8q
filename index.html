@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v85 -->
+<!-- версия v86 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -275,7 +275,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v85</span>
+      <span class="ver" id="ver">v86</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -481,6 +481,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="rbselbar" id="calSelBar" hidden>
       <span class="cnt" id="calCnt">Выбрано: 0</span>
+      <button class="btn small" id="calSortDate">Сортировать по дате</button>
       <button class="btn small" id="calSelAll">Выделить все</button>
       <button class="btn small" id="calSelNone">Снять</button>
       <button class="btn small danger" id="calSelDel">Удалить</button>
@@ -580,7 +581,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='85';
+var VER='86';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -1504,6 +1505,18 @@ function srtBind(){
     if(t.value)store.calDates[txt]=t.value;else delete store.calDates[txt];
     save();toast(t.value?('Дата: '+t.value):'Дата убрана');
   });
+  el('calSortDate').onclick=function(){
+    var arr=store.sortYes||[];var cd=store.calDates||{};
+    arr.sort(function(a,b){
+      var da=cd[a]||'',db=cd[b]||'';
+      if(da&&db)return da<db?-1:(da>db?1:0);
+      if(da&&!db)return -1;
+      if(!da&&db)return 1;
+      return 0;
+    });
+    CALSEL={};CALSEL_LAST=null;
+    save();calRender();toast('Отсортировано по дате: ближайшие сверху');
+  };
   el('calSelAll').onclick=function(){var arr=store.sortYes||[];CALSEL={};arr.forEach(function(_,i){CALSEL[i]=1;});calRender();};
   el('calSelNone').onclick=function(){CALSEL={};CALSEL_LAST=null;calRender();};
   el('calSelDel').onclick=function(){
