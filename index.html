@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v65 -->
+<!-- версия v66 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -203,6 +203,8 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 .rbtop .btn, .srtfoot .btn{font-size:14px}
 .rbovl{position:fixed;inset:0;z-index:95;background:rgba(20,26,34,.45);display:flex;justify-content:center;align-items:flex-start}
 .rbovl[hidden]{display:none}
+.rbovl.right{justify-content:flex-start;padding-left:34vw}
+.rbovl.right .rbwin{margin-left:0}
 .rbwin{position:relative;width:50vw;min-width:340px;max-width:96vw;height:92vh;margin-top:4vh;background:#fff;border-radius:8px;box-shadow:0 18px 50px rgba(0,0,0,.3);display:flex;flex-direction:column;padding:14px 16px 16px}
 .rbtop{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex:none}
 .rbtop .btn{font-size:14px;padding:9px 16px}
@@ -269,7 +271,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v65</span>
+      <span class="ver" id="ver">v66</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -290,18 +292,24 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 
 <main id="tab-sorting">
   <div class="swrap">
-    <img src="svalka_top.jpg?v=2" alt="свалка" id="svalkaImg" style="cursor:pointer">
-    <div class="sbtns">
-      <button class="btn" id="shufBtn">Перемешать</button>
-      <button class="btn primary" id="startSort">Начать сортировку</button>
+    <div class="simg">
+      <img src="svalka_top.jpg?v=2" alt="свалка" id="svalkaImg" style="cursor:pointer">
+      <div class="sbtns">
+        <button class="btn" id="shufBtn">Перемешать</button>
+        <button class="btn primary" id="startSort">Начать сортировку</button>
+      </div>
     </div>
+    <img src="calendar.jpg?v=1" alt="календарь" id="calImg" class="calimg" style="cursor:pointer">
   </div>
 </main>
 
 <style>
 #tab-sorting{padding-top:0}
-#tab-sorting .swrap{position:relative;width:33vw;min-width:280px;max-width:100%;margin:0 auto}
-#tab-sorting .swrap img{display:block;width:100%;height:auto}
+#tab-sorting .swrap{display:flex;gap:18px;align-items:flex-start;justify-content:center}
+#tab-sorting .simg{position:relative;flex:none;width:33vw;min-width:280px}
+#tab-sorting .simg>img{display:block;width:100%;height:auto}
+#tab-sorting .calimg{flex:none;display:block;height:auto;width:calc(33vw * 413 / 735);min-width:calc(280px * 413 / 735)}
+@media(max-width:820px){#tab-sorting .swrap{flex-direction:column;align-items:center;gap:10px}#tab-sorting .calimg{width:calc(80vw * 413 / 735)}}
 #tab-sorting .sbtns{position:absolute;left:0;right:0;bottom:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 #tab-sorting .sbtns .btn{box-shadow:0 2px 8px rgba(0,0,0,.18)}
 </style>
@@ -368,6 +376,17 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
   </div>
 </main>
 
+<div class="rbovl right" id="calOvl" hidden>
+  <div class="rbwin" id="calWin">
+    <div class="rbtop">
+      <b style="font-size:17px">Дела с датой</b>
+      <button class="btn" id="calClose" style="margin-left:auto">Закрыть</button>
+    </div>
+    <div class="rbnote" id="calNote"></div>
+    <div class="rblist" id="calList"></div>
+  </div>
+</div>
+
 <div class="srtovl" id="srtOvl" hidden>
   <div class="srtwin">
     <div class="srtq">Есть дата?</div>
@@ -432,7 +451,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='65';
+var VER='66';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -817,7 +836,7 @@ function rbUndoLast(){
     toast('Вернул запись в очередь');
   }
   save();rbRender();
-  if(!el('srtOvl').hidden)srtRender();
+  if(!el('srtOvl').hidden)srtRender();try{if(!el('calOvl').hidden)calRender();}catch(e){}
   if(!el('rbOvl').hidden)rbNote('Отменено. Всего в очереди: '+q.length+'.');
 }
 function rbAddLines(lines,srcName){
@@ -948,6 +967,19 @@ function rbBind(){
     save();rbRender();rbNote('Удалено строк: '+removed.length+'. Всего в очереди: '+q.length+'.');
   };
 }
+/* ---------- календарь: дела с датой ---------- */
+function calRender(){
+  var L=el('calList');if(!L)return;
+  var arr=store.sortYes||[];
+  el('calNote').textContent=arr.length?('Записей с датой: '+arr.length):'Пока пусто — сюда попадут дела, у которых есть дата (ответ «Да» в сортировке).';
+  if(!arr.length){L.innerHTML='<div class="rbdrop">Пока пусто</div>';return;}
+  var h='';
+  arr.forEach(function(t,i){
+    h+='<div class="rbrow"><span class="rbnum">'+(i+1)+'</span><span class="rbtxt">'+esc(t)+'</span><button class="rbdel" data-calundo="'+i+'" title="Вернуть в очередь">×</button></div>';
+  });
+  L.innerHTML=h;
+}
+function calOpen(){el('calOvl').hidden=false;calRender();}
 /* ---------- сортировка по одному: вопрос «Есть дата?» ---------- */
 function srtRender(){
   var q=rbQueue();
@@ -972,7 +1004,7 @@ function srtAnswer(isYes){
   if(isYes){store.sortYes=store.sortYes||[];store.sortYes.push(t);}
   else{store.sortNo=store.sortNo||[];store.sortNo.push(t);}
   rbPushUndo({type:'sort',yes:isYes,text:t});
-  save();srtRender();rbRender();
+  save();srtRender();rbRender();try{if(!el('calOvl').hidden)calRender();}catch(e){}
 }
 function rbShuffle(){
   var q=rbQueue(); if(q.length<2){toast('Меньше двух записей — перемешивать нечего');return;}
@@ -985,6 +1017,14 @@ function srtBind(){
   el('srtClose').onclick=function(){el('srtOvl').hidden=true;};
   el('shufBtn').onclick=function(e){e.stopPropagation();rbShuffle();};
   el('startSort').onclick=function(e){e.stopPropagation();srtStart();};
+  el('calImg').onclick=function(){calOpen();};
+  el('calClose').onclick=function(){el('calOvl').hidden=true;};
+  el('calList').addEventListener('click',function(e){
+    var d=e.target.closest('[data-calundo]');if(!d)return;
+    var i=+d.getAttribute('data-calundo');
+    var arr=store.sortYes||[];var t=arr.splice(i,1)[0];
+    if(t!==undefined){rbQueue().unshift(t);rbPushUndo({type:'sort',yes:true,text:t});save();calRender();rbRender();toast('Вернула в очередь');}
+  });
 }
 /* ---------- не забыть сделать: 4 списка ---------- */
 function cleanTodoLists(){
@@ -1619,7 +1659,7 @@ document.addEventListener('DOMContentLoaded',function(){
     setTimeout(function(){location.replace(location.pathname+'?u='+Date.now());},300);
   };
   el('ovl').addEventListener('click',function(e){if(e.target===this)closeDlg();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;}catch(err){}}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;el('calOvl').hidden=true;}catch(err){}}});
   var bs=document.querySelectorAll('nav.tabs button');
   for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){setTab(this.getAttribute('data-tab'));});
 
