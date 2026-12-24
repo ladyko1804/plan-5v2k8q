@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v26 -->
+<!-- версия v27 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -207,11 +207,11 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
   <div class="topbar"><div class="toprow">
     <div class="hdr">
       <h1>Koza Nostra</h1>
-      <div class="sub">проекты · дела · гантт · статьи — личный сайт</div>
+      <div class="sub">проекты · гантт · статьи — личный сайт</div>
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v26</span>
+      <span class="ver" id="ver">v27</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -240,7 +240,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 
 <main id="tab-todo" hidden>
   <div class="row" style="margin-bottom:14px">
-    <input type="text" id="tdInput" autocomplete="off" placeholder="Что нельзя забыть сделать…" style="flex:1;min-width:240px;border:1px solid var(--line);border-radius:5px;padding:11px 12px;font:inherit;font-size:15px;background:#fff">
+    <input type="text" id="tdInput" autocomplete="off"  style="flex:1;min-width:240px;border:1px solid var(--line);border-radius:5px;padding:11px 12px;font:inherit;font-size:15px;background:#fff">
     <button class="btn primary" id="tdAdd">Добавить</button>
   </div>
   <div id="tdList"></div>
@@ -321,7 +321,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='26';
+var VER='27';
 var LS='projects_site_v1';
 var COLORS=['#3f7fa8','#4e9a7c','#8c5f9e','#a86a2f','#2f8f8f','#a8436a','#6b7f3a','#7a8087'];
 var STATUS=['new','work','done'];
@@ -611,7 +611,7 @@ function renderTodos(){
       '<button class="tdel" data-tddel="'+x.id+'" title="Удалить">×</button></div>';
   }
   var h='';
-  if(!act.length&&!dn.length){L.innerHTML='<div class="empty">Список пуст. Напиши дело — и оно появится здесь.</div>';return;}
+  if(!act.length&&!dn.length){L.innerHTML='';return;}
   if(act.length)h+='<div class="todobox">'+act.map(row).join('')+'</div>';
   if(dn.length)h+='<div class="tdhead">сделано</div><div class="todobox">'+dn.map(row).join('')+'</div>';
   L.innerHTML=h;
