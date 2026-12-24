@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v60 -->
+<!-- версия v61 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -191,6 +191,16 @@ main[hidden]{display:none}
 .atext{outline:none}
 input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px #fff inset;-webkit-text-fill-color:#1f2a37}
 .atext:focus{box-shadow:inset 0 0 0 1px #e6e6e4}
+.srtovl{position:fixed;inset:0;z-index:96;background:rgba(20,26,34,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.srtovl[hidden]{display:none}
+.srtwin{background:#fff;border-radius:10px;width:min(620px,94vw);padding:26px 24px 20px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center}
+.srtq{font-size:30px;font-weight:750;letter-spacing:-.3px;margin-bottom:18px;color:var(--ink)}
+.srttext{font-size:21px;line-height:1.4;background:#f7f7f5;border:1px solid var(--line);border-radius:8px;padding:18px 20px;min-height:64px;margin-bottom:18px;word-break:break-word;white-space:pre-wrap}
+.srtbtns{display:flex;gap:12px;justify-content:center;margin-bottom:12px}
+.srtbtns .btn{font-size:18px;padding:12px 34px;border-radius:8px;min-width:130px}
+.srtmeta{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.srtfoot{display:flex;justify-content:center}
+.rbtop .btn, .srtfoot .btn{font-size:14px}
 .rbovl{position:fixed;inset:0;z-index:95;background:rgba(20,26,34,.45);display:flex;justify-content:center;align-items:flex-start}
 .rbovl[hidden]{display:none}
 .rbwin{position:relative;width:50vw;min-width:340px;max-width:96vw;height:92vh;margin-top:4vh;background:#fff;border-radius:8px;box-shadow:0 18px 50px rgba(0,0,0,.3);display:flex;flex-direction:column;padding:14px 16px 16px}
@@ -253,7 +263,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v60</span>
+      <span class="ver" id="ver">v61</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -273,12 +283,21 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 </div>
 
 <main id="tab-sorting" hidden>
-  <img src="svalka_top.jpg?v=2" alt="свалка" id="svalkaImg" style="cursor:pointer">
+  <div class="swrap">
+    <img src="svalka_top.jpg?v=2" alt="свалка" id="svalkaImg" style="cursor:pointer">
+    <div class="sbtns">
+      <button class="btn" id="shufBtn">Перемешать</button>
+      <button class="btn primary" id="startSort">Начать сортировку</button>
+    </div>
+  </div>
 </main>
 
 <style>
 #tab-sorting{padding-top:0}
-#tab-sorting img{display:block;margin:0 auto;width:33vw;min-width:280px;max-width:100%;height:auto}
+#tab-sorting .swrap{position:relative;width:33vw;min-width:280px;max-width:100%;margin:0 auto}
+#tab-sorting .swrap img{display:block;width:100%;height:auto}
+#tab-sorting .sbtns{position:absolute;left:0;right:0;bottom:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#tab-sorting .sbtns .btn{box-shadow:0 2px 8px rgba(0,0,0,.18)}
 </style>
 
 <main id="tab-projects">
@@ -343,6 +362,19 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
   </div>
 </main>
 
+<div class="srtovl" id="srtOvl" hidden>
+  <div class="srtwin">
+    <div class="srtq">Есть дата?</div>
+    <div class="srttext" id="srtText"></div>
+    <div class="srtbtns">
+      <button class="btn primary" id="srtYes">Да</button>
+      <button class="btn" id="srtNo">Нет</button>
+    </div>
+    <div class="srtmeta" id="srtMeta"></div>
+    <div class="srtfoot"><button class="btn" id="srtClose">Закрыть</button></div>
+  </div>
+</div>
+
 <div class="rbovl" id="rbOvl" hidden>
   <div class="rbwin" id="rbWin">
     <div class="rbtop">
@@ -386,13 +418,13 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='60';
+var VER='61';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
 var STNAME={new:'не начата',work:'в работе',done:'сделана'};
 
-var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],sortQueue:[],ui:{}};
+var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],sortQueue:[],sortYes:[],sortNo:[],ui:{}};
 var LOCKKEY='kn_vault_v1';
 var KEY=null;
 function loadLegacy(){try{var s=localStorage.getItem(LS);if(s){var o=JSON.parse(s);if(o&&o.projects){store.projects=o.projects||[];store.tasks=o.tasks||[];store.articles=o.articles||[];return true;}}}catch(e){}return false;}
@@ -819,6 +851,43 @@ function rbBind(){
     var d=e.target.closest('[data-rbdel]');if(!d)return;
     var i=+d.getAttribute('data-rbdel');var q=rbQueue();q.splice(i,1);save();rbRender();
   });
+}
+/* ---------- сортировка по одному: вопрос «Есть дата?» ---------- */
+function srtRender(){
+  var q=rbQueue();
+  var tx=el('srtText');
+  if(!q.length){
+    tx.textContent='Записи закончились';
+    el('srtYes').disabled=true;el('srtNo').disabled=true;
+    el('srtMeta').textContent='Осталось: 0. Нажми «Закрыть» — и можно загрузить новые записи.';
+    return;
+  }
+  el('srtYes').disabled=false;el('srtNo').disabled=false;
+  tx.textContent=q[0];
+  el('srtMeta').textContent='Осталось записей: '+q.length;
+}
+function srtStart(){
+  if(!rbQueue().length){toast('Очередь пуста — нажми на картинку и загрузи записи');return;}
+  el('srtOvl').hidden=false;srtRender();
+}
+function srtAnswer(isYes){
+  var q=rbQueue(); if(!q.length)return;
+  var t=q.shift();
+  if(isYes){store.sortYes=store.sortYes||[];store.sortYes.push(t);}
+  else{store.sortNo=store.sortNo||[];store.sortNo.push(t);}
+  save();srtRender();rbRender();
+}
+function rbShuffle(){
+  var q=rbQueue(); if(q.length<2){toast('Меньше двух записей — перемешивать нечего');return;}
+  for(var i=q.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=q[i];q[i]=q[j];q[j]=t;}
+  save();rbRender();toast('Перемешал: '+q.length+' записей');
+}
+function srtBind(){
+  el('srtYes').onclick=function(){srtAnswer(true);};
+  el('srtNo').onclick=function(){srtAnswer(false);};
+  el('srtClose').onclick=function(){el('srtOvl').hidden=true;};
+  el('shufBtn').onclick=function(e){e.stopPropagation();rbShuffle();};
+  el('startSort').onclick=function(e){e.stopPropagation();srtStart();};
 }
 /* ---------- не забыть сделать: 4 списка ---------- */
 function cleanTodoLists(){
@@ -1292,7 +1361,7 @@ function lockShow(mode){
       try{
         KEY=await deriveKey(a,b642buf(lk.salt),lk.iter||200000);
         var obj=await decStore(KEY,{iv:lk.iv,ct:lk.ct});
-        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.ui=obj.ui||{};cleanTodoLists();
+        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.ui=obj.ui||{};cleanTodoLists();
         unlockUI();
       }catch(e){KEY=null;el('lockErr').textContent='Неверный пароль';}
     };
@@ -1384,6 +1453,7 @@ document.addEventListener('DOMContentLoaded',function(){
   el('addProj').onclick=function(){projForm(null);};
   el('svalkaImg').onclick=function(){rbOpen();};
   rbBind();
+  srtBind();
   el('focusBtn').onclick=function(){store.ui=store.ui||{};store.ui.focusView=!store.ui.focusView;save();renderProjects();};
   todoBind();
   el('gLeft').addEventListener('click',function(e){var g=e.target.closest('[data-gtid]');if(g)taskForm(taskById(g.getAttribute('data-gtid')));});
@@ -1452,7 +1522,7 @@ document.addEventListener('DOMContentLoaded',function(){
     setTimeout(function(){location.replace(location.pathname+'?u='+Date.now());},300);
   };
   el('ovl').addEventListener('click',function(e){if(e.target===this)closeDlg();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDlg();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;}catch(err){}}});
   var bs=document.querySelectorAll('nav.tabs button');
   for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){setTab(this.getAttribute('data-tab'));});
 
