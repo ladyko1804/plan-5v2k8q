@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v62 -->
+<!-- версия v63 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -263,7 +263,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v62</span>
+      <span class="ver" id="ver">v63</span>
       <button class="iconbtn" id="btnReload" title="Обновить">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -380,6 +380,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     <div class="rbtop">
       <button class="btn primary" id="rbLoad">Загрузить</button>
       <button class="btn" id="rbWrite">Написать</button>
+      <button class="btn" id="rbUndo" title="Отменить последнее действие">Отменить</button>
       <button class="btn" id="rbClose" style="margin-left:auto">Закрыть</button>
     </div>
     <input type="file" id="rbFile" accept=".txt,.csv,.xlsx,.xls,.docx,image/*" hidden>
@@ -418,7 +419,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='62';
+var VER='63';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -762,11 +763,34 @@ function rbOpen(){
   rbRender();
 }
 function rbCloseWin(){ el('rbOvl').hidden=true; }
+var RBUNDO=[];
+function rbPushUndo(a){RBUNDO.push(a);if(RBUNDO.length>40)RBUNDO.shift();}
+function rbUndoLast(){
+  var a=RBUNDO.pop();
+  if(!a){toast('Отменять нечего');return;}
+  var q=rbQueue();
+  if(a.type==='add'){
+    q.splice(Math.max(0,q.length-a.count),a.count);
+    toast('Убрал последние строки: '+a.count);
+  }else if(a.type==='del'){
+    q.splice(Math.min(a.index,q.length),0,a.text);
+    toast('Вернул строку на место');
+  }else if(a.type==='sort'){
+    if(a.yes){if(store.sortYes&&store.sortYes.length)store.sortYes.pop();}
+    else{if(store.sortNo&&store.sortNo.length)store.sortNo.pop();}
+    q.unshift(a.text);
+    toast('Вернул запись в очередь');
+  }
+  save();rbRender();
+  if(!el('srtOvl').hidden)srtRender();
+  if(!el('rbOvl').hidden)rbNote('Отменено. Всего в очереди: '+q.length+'.');
+}
 function rbAddLines(lines,srcName){
   lines=lines.map(function(x){return String(x==null?'':x).replace(/\s+/g,' ').trim();}).filter(function(x){return x;});
   if(!lines.length){rbNote('В этом файле не нашлось ни одной записи.',true);return;}
   var q=rbQueue();
   lines.forEach(function(x){q.push(x);});
+  rbPushUndo({type:'add',count:lines.length});
   save();rbRender();
   el('rbList').scrollTop=el('rbList').scrollHeight;
   rbNote('Добавлено строк: '+lines.length+(srcName?(' — '+srcName):'')+'. Всего в очереди: '+q.length+'.');
@@ -827,7 +851,7 @@ async function rbParseFile(file){
   rbNote('Такой файл не умею: '+name+'. Подойдут фото, .txt, .csv, .xlsx, .docx — или кнопка «Написать».',true);
 }
 function rbBind(){
-  try{el('rbClose').onclick=rbCloseWin;}catch(e){}
+  try{el('rbClose').onclick=rbCloseWin;el('rbUndo').onclick=function(){rbUndoLast();};}catch(e){}
   el('rbOvl').addEventListener('click',function(e){if(e.target===this)rbCloseWin();});
   el('rbLoad').onclick=function(){el('rbFile').click();};
   el('rbFile').onchange=function(e){
@@ -849,7 +873,7 @@ function rbBind(){
   };
   el('rbList').addEventListener('click',function(e){
     var d=e.target.closest('[data-rbdel]');if(!d)return;
-    var i=+d.getAttribute('data-rbdel');var q=rbQueue();q.splice(i,1);save();rbRender();
+    var i=+d.getAttribute('data-rbdel');var q=rbQueue();var t=q[i];q.splice(i,1);rbPushUndo({type:'del',index:i,text:t});save();rbRender();
   });
 }
 /* ---------- сортировка по одному: вопрос «Есть дата?» ---------- */
@@ -875,6 +899,7 @@ function srtAnswer(isYes){
   var t=q.shift();
   if(isYes){store.sortYes=store.sortYes||[];store.sortYes.push(t);}
   else{store.sortNo=store.sortNo||[];store.sortNo.push(t);}
+  rbPushUndo({type:'sort',yes:isYes,text:t});
   save();srtRender();rbRender();
 }
 function rbShuffle(){
