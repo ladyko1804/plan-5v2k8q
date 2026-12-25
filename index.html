@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v143 -->
+<!-- версия v144 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -315,7 +315,37 @@ body.fs #fsExit{display:flex}
 .tkpomo .kb{display:flex;gap:10px;justify-content:center}
 .tkin{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;font-size:14px;background:#fff;margin-bottom:9px;color:var(--ink)}
 .tklb{font-size:11px;color:var(--muted);margin-bottom:3px;display:block;text-transform:uppercase;letter-spacing:.5px}
-@media(max-width:820px){.tkgrid{grid-template-columns:1fr}.tkpomo .t{font-size:48px}}
+@media(max-width:820px){.tkgrid{grid-template-columns:1fr}.tkpomo .t{font-size:48px}.tkgann{width:120px}.tkcal{font-size:11px}.tkcd{min-height:58px}}
+
+.tktbl{overflow-x:auto}
+.tktbl table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.tktbl th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);font-weight:700}
+.tktbl td{padding:9px 10px;border-bottom:1px solid #f0f0ee}
+.tktbl tbody tr{cursor:pointer}
+.tktbl tbody tr:hover{background:#fafaf9}
+.tkcalbar{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.tkcalbar b{font-size:15px}
+.tkcal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.tkcw{font-size:11px;color:var(--muted);text-align:center;text-transform:uppercase}
+.tkcd{background:#fff;border:1px solid var(--line);border-radius:8px;min-height:74px;padding:5px 6px}
+.tkcd.empty{background:transparent;border:0}
+.tkcd.today{border-color:#2e3a4a;box-shadow:inset 0 0 0 1px #2e3a4a}
+.tkdn{font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.tkev{font-size:11px;background:#eef1f5;border-radius:4px;padding:1px 4px;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.tkev.tdone{opacity:.5;text-decoration:line-through}
+.tkmore{font-size:10.5px;color:var(--muted)}
+.tkgan{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto}
+.tkganh{display:flex;font-size:11px;color:var(--muted);margin-bottom:8px;position:relative}
+.tkgd{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.tkganrow{display:flex;align-items:center;min-height:28px}
+.tkgann{width:230px;font-size:12.5px;cursor:pointer;padding-right:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tkganb{position:relative;flex:1;height:18px;border-left:1px solid #eee}
+.tkbar2{position:absolute;top:3px;height:12px;border-radius:6px;background:#2e3a4a}
+.tkbar2.late{background:#a84343}
+.tkbar2.tdone{background:#c3c9d0}
+.tkmapbox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto}
+.tkmapsvg{width:100%;height:auto;min-width:700px;display:block}
+.tkmaplb{font-size:11.5px;color:var(--muted);margin-top:6px}
 </style>
 </head>
 <body>
@@ -327,7 +357,7 @@ body.fs #fsExit{display:flex}
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v143</span>
+      <span class="ver" id="ver">v144</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -917,7 +947,7 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 80px))}
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='143';
+var VER='144';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -979,13 +1009,15 @@ function isLate(t){if(t.status==='done'||!t.end)return false;return d2n(t.end)<t
 
 
 /* ================= ЗАДАЧИ (тестовая вкладка, Taskade-подобная) ================= */
-var TKV=[['inbox','Входящие'],['gtd','GTD'],['kanban','Канбан'],['matrix','Матрица'],['para','PARA'],['pomo','Помодоро'],['log','Журнал']];
+var TKV=[['inbox','Входящие'],['gtd','GTD'],['kanban','Канбан'],['matrix','Матрица'],['para','PARA'],['table','Таблица'],['cal','Календарь'],['gantt','Гант'],['map','Карта'],['log','Журнал'],['pomo','Помодоро']];
 var TKL={inbox:'Входящие',next:'Следующие действия',wait:'Ожидаю',someday:'Когда-нибудь',ref:'Справочник'};
 var TKST={todo:'Надо',doing:'В работе',done:'Готово'};
 var TKPR={0:'без приоритета',1:'Важно и срочно',2:'Важно, не срочно',3:'Срочно, не важно',4:'Не важно'};
 var TKP={project:'Проекты',area:'Сферы',resource:'Ресурсы',archive:'Архив',none:'Без папки'};
 var TKT={task:'Задача •',event:'Событие ○',note:'Заметка —'};
 var TKEDIT=null;
+var TKCAL={y:(new Date()).getFullYear(),m:(new Date()).getMonth()};
+function tkN2(ms){ var d=new Date(ms||Date.now()); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
 var POMO={sec:25*60,run:false,mode:'work',id:'',timer:null,count:0};
 
 function tk(){ if(!store.tk||typeof store.tk!=='object')store.tk={items:[],view:'inbox'}; if(!store.tk.items)store.tk.items=[]; return store.tk; }
@@ -1000,7 +1032,7 @@ function renderTasks(){
   var bs=el('tkBar').querySelectorAll('.tkb');
   for(var j=0;j<bs.length;j++) bs[j].onclick=function(){ tk().view=this.getAttribute('data-v'); save(); renderTasks(); };
   var addRow=document.querySelector('#tab-tasks .tkadd');
-  if(addRow) addRow.style.display=(t.view==='pomo')?'none':'flex';
+  if(addRow) addRow.style.display=(t.view==='pomo'||t.view==='cal'||t.view==='gantt'||t.view==='map'||t.view==='table')?'none':'flex';
   tkBody();
 }
 
@@ -1075,6 +1107,83 @@ function tkBody(){
     el('pomoSel').onchange=function(){ POMO.id=this.value; };
     el('pomoStart').onclick=function(){ pomoToggle(); };
     el('pomoReset').onclick=function(){ pomoStop(); POMO.sec=(POMO.mode==='work'?25:5)*60; tkBody(); };
+  } else if(t.view==='table'){
+    var h='<div class="tktbl"><table><thead><tr><th>Задача</th><th>Список</th><th>Контекст</th><th>Проект</th><th>Срок</th><th>Приоритет</th><th>Статус</th></tr></thead><tbody>';
+    items.forEach(function(x){
+      h+='<tr data-id="'+x.id+'"><td>'+esc(x.text)+'</td><td>'+esc(TKL[x.list||'inbox']||'')+'</td><td>'+esc(x.ctx||'')+'</td><td>'+esc(x.proj||'')+'</td><td>'+esc(x.due||'')+'</td><td>'+esc(x.pr?TKPR[x.pr]:'')+'</td><td>'+esc(TKST[x.st||'todo'])+'</td></tr>';
+    });
+    h+='</tbody></table></div>';
+    if(!items.length) h+='<div class="tkempty">Задач пока нет</div>';
+    b.innerHTML=h;
+    var trs=b.querySelectorAll('tbody tr');
+    for(var i=0;i<trs.length;i++) trs[i].onclick=function(){ var it=tkFind(this.getAttribute('data-id')); if(it) tkOpen(it); };
+  } else if(t.view==='cal'){
+    var mk=TKCAL.y+'-'+pad(TKCAL.m+1);
+    var first=new Date(TKCAL.y,TKCAL.m,1);
+    var startW=(first.getDay()+6)%7; // пн=0
+    var days=new Date(TKCAL.y,TKCAL.m+1,0).getDate();
+    var byDay={};
+    items.forEach(function(x){ if(x.due) (byDay[x.due]=byDay[x.due]||[]).push(x); });
+    var h='<div class="tkcalbar"><button class="btn" id="calPrev">‹</button><b>'+['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'][TKCAL.m]+' '+TKCAL.y+'</b><button class="btn" id="calNext">›</button><span class="tkempty" style="margin-left:auto;padding:0">Без срока: '+items.filter(function(x){return !x.due&&!x.done;}).length+'</span></div>';
+    h+='<div class="tkcal">'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(function(w){return '<div class="tkcw">'+w+'</div>';}).join('');
+    for(var i=0;i<startW;i++) h+='<div class="tkcd empty"></div>';
+    var todayS=tkToday();
+    for(var d=1;d<=days;d++){
+      var ds=TKCAL.y+'-'+pad(TKCAL.m+1)+'-'+pad(d);
+      var arr=byDay[ds]||[];
+      h+='<div class="tkcd'+(ds===todayS?' today':'')+'"><div class="tkdn">'+d+'</div>'+(arr.slice(0,3).map(function(x){return '<div class="tkev'+(x.done?' tdone':'')+'" data-id="'+x.id+'">'+esc(x.text.slice(0,22))+'</div>';}).join(''))+(arr.length>3?'<div class="tkmore">+'+(arr.length-3)+'</div>':'')+'</div>';
+    }
+    h+='</div>';
+    b.innerHTML=h;
+    el('calPrev').onclick=function(){ TKCAL.m--; if(TKCAL.m<0){TKCAL.m=11;TKCAL.y--;} tkBody(); };
+    el('calNext').onclick=function(){ TKCAL.m++; if(TKCAL.m>11){TKCAL.m=0;TKCAL.y++;} tkBody(); };
+    var evs=b.querySelectorAll('.tkev');
+    for(var i=0;i<evs.length;i++) evs[i].onclick=function(){ var it=tkFind(this.getAttribute('data-id')); if(it) tkOpen(it); };
+  } else if(t.view==='gantt'){
+    var startN=d2n(tkToday());
+    var DAYS=30;
+    var rows=items.filter(function(x){return x.due||x.created;});
+    var minN=startN, maxN=startN+DAYS;
+    rows.forEach(function(x){ var dn=d2n(x.due|| tkN2(x.created)); if(dn&&dn<minN)minN=dn; if(dn&&dn>maxN)maxN=dn; });
+    var total=maxN-minN+1;
+    function pos(n){ return (n-minN)/total*100; }
+    var h='<div class="tkgan"><div class="tkganh"><span style="width:230px">Задача</span><div style="position:relative;flex:1">';
+    for(var i=0;i<total;i++){ var nn=minN+i; var dd=n2d(nn); if(i%5===0) h+='<span class="tkgd" style="left:'+(i/total*100)+'%">'+dd.slice(5)+'</span>'; }
+    h+='</div></div>';
+    rows.forEach(function(x){
+      var dn=d2n(x.due); if(!dn) return;
+      var sn=d2n(tkN2(x.created))||dn; if(sn>dn) sn=dn;
+      var l=pos(sn), w=Math.max(1.5,(dn-sn+1)/total*100);
+      var cls='tkbar2'+(dn<startN&&!x.done?' late':'')+(x.done?' tdone':'');
+      h+='<div class="tkganrow"><div class="tkgann" data-id="'+x.id+'">'+esc(x.text.slice(0,34))+'</div><div class="tkganb"><div class="'+cls+'" style="left:'+l+'%;width:'+w+'%"></div></div></div>';
+    });
+    h+='<div class="tkempty" style="margin-top:10px">Шкала: '+n2d(minN)+' — '+n2d(maxN)+'. Задачи без срока сюда не попадают.</div></div>';
+    b.innerHTML=h;
+    var gns=b.querySelectorAll('.tkgann');
+    for(var i=0;i<gns.length;i++) gns[i].onclick=function(){ var it=tkFind(this.getAttribute('data-id')); if(it) tkOpen(it); };
+  } else if(t.view==='map'){
+    var projs={}, ctxs={};
+    items.forEach(function(x){ if(x.done) return; if(x.proj)(projs[x.proj]=projs[x.proj]||[]).push(x); if(x.ctx)(ctxs[x.ctx]=ctxs[x.ctx]||[]).push(x); });
+    var pk=Object.keys(projs), ck=Object.keys(ctxs);
+    var n=Math.max(pk.length,ck.length,1);
+    var H=Math.max(220, n*74+60), W=1000, cx=W/2, cy=H/2;
+    var svg='<svg viewBox="0 0 '+W+' '+H+'" class="tkmapsvg">';
+    pk.forEach(function(k,i){
+      var y=70+i*(H-120)/Math.max(pk.length,1)+((pk.length===1)?(H/2-70):0)-((pk.length===1)?(H-120)/2:0);
+      var x1=cx-100, y1=cy, x2=250, y2=y;
+      svg+='<path d="M'+x1+' '+y1+' C '+(x1-90)+' '+y1+', '+(x2+120)+' '+y2+', '+x2+' '+y2+'" fill="none" stroke="#c3c9d0" stroke-width="1.6"/>';
+      svg+='<rect x="20" y="'+(y-19)+'" width="230" height="38" rx="9" fill="#fff" stroke="#d5d9de"/><text x="135" y="'+(y+5)+'" text-anchor="middle" font-size="14" fill="#1f2a37">'+esc(k.slice(0,26))+' ('+projs[k].length+')</text>';
+    });
+    ck.forEach(function(k,i){
+      var y=70+i*(H-120)/Math.max(ck.length,1)+((ck.length===1)?(H/2-70):0)-((ck.length===1)?(H-120)/2:0);
+      var x1=cx+100, x2=W-250;
+      svg+='<path d="M'+x1+' '+cy+' C '+(x1+90)+' '+cy+', '+(x2-120)+' '+y+', '+x2+' '+y+'" fill="none" stroke="#c3c9d0" stroke-width="1.6"/>';
+      svg+='<rect x="'+(W-252)+'" y="'+(y-19)+'" width="230" height="38" rx="9" fill="#fff" stroke="#d5d9de"/><text x="'+(W-137)+'" y="'+(y+5)+'" text-anchor="middle" font-size="14" fill="#1f2a37">'+esc(k.slice(0,26))+' ('+ctxs[k].length+')</text>';
+    });
+    svg+='<rect x="'+(cx-100)+'" y="'+(cy-28)+'" width="200" height="56" rx="12" fill="#2e3a4a"/><text x="'+cx+'" y="'+(cy+6)+'" text-anchor="middle" font-size="17" fill="#fff">Задачи ('+items.filter(function(x){return !x.done;}).length+')</text>';
+    svg+='</svg>';
+    var h='<div class="tkmapbox">'+svg+'<div class="tkmaplb">Слева — проекты, справа — контексты. Узлы — то, что связано с задачами.</div></div>';
+    b.innerHTML=h;
   } else if(t.view==='log'){
     var days={};
     items.forEach(function(x){ var d=x.day||tkToday(); (days[d]=days[d]||[]).push(x); });
