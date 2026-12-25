@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v136 -->
+<!-- версия v138 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -293,7 +293,7 @@ body.fs #fsExit{display:flex}
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v136</span>
+      <span class="ver" id="ver">v138</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -395,8 +395,8 @@ body.fs #fsExit{display:flex}
 </main>
 
 <style>
-#tab-sorting{padding-top:0;--sch:min(86vw,calc(100vh - 210px));--sx:calc(50vw - var(--sch) * 0.26)}
-body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 85px))}
+#tab-sorting{padding-top:0;--sch:min(86vw,calc(100vh - 212px));--sx:calc(var(--sch) * 0.38)}
+body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 80px))}
 #tab-sorting .swrap{position:relative;width:100%;height:var(--sch)}
 .statbar{display:flex;justify-content:center;gap:10px;margin:6px 0 4px;flex-wrap:wrap}
 .savemenu{max-width:320px;margin:12px auto 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:8px}
@@ -411,32 +411,32 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 85px))}
 .stbad{color:#a84343}
 
 #tab-sorting .cap{position:absolute;left:0;right:0;top:100%;margin-top:5px;text-align:center;font-size:12px;color:var(--muted);pointer-events:none;white-space:nowrap}
-#tab-sorting .simg{position:relative;width:calc(var(--sch) * 0.42797);margin:0 auto}
+#tab-sorting .simg{position:relative;width:calc(var(--sch) * 0.48644);margin:0 auto}
 #tab-sorting .simg>img{display:block;width:100%;height:auto}
-#tab-sorting .lwrap{position:absolute;top:0;right:calc(50% + var(--sx));height:calc(var(--sch) * 0.24051)}
+#tab-sorting .lwrap{position:absolute;top:0;right:calc(50% + var(--sx));height:calc(var(--sch) * 0.27333)}
 #tab-sorting .limg{display:block;height:100%;width:auto}
-#tab-sorting .calwrap{position:absolute;top:0;left:calc(50% + var(--sx));width:calc(var(--sch) * 0.24051)}
+#tab-sorting .calwrap{position:absolute;top:0;left:calc(50% + var(--sx));width:calc(var(--sch) * 0.27333)}
 #tab-sorting .calimg{display:block;width:100%;height:auto}
-#tab-sorting .arrowimg{position:absolute;pointer-events:none;z-index:4;height:calc(var(--sch) * 0.13165);width:auto}
+#tab-sorting .arrowimg{position:absolute;pointer-events:none;z-index:4;height:calc(var(--sch) * 0.08);width:auto}
 #tab-sorting .arrowL,#tab-sorting .arrowR{height:0;border-top:2px solid #2e3a4a;transform-origin:0 50%;width:auto}
 #tab-sorting .arrowL::after,#tab-sorting .arrowR::after{content:'';position:absolute;right:-1px;top:-7px;border-left:13px solid #2e3a4a;border-top:6px solid transparent;border-bottom:6px solid transparent}
-#tab-sorting .piei{position:absolute;right:calc(50% - var(--sx) - var(--sch) * 0.21909);top:calc(var(--sch) * 0.82);height:calc(var(--sch) * 0.18);width:auto;pointer-events:none;z-index:3}
-#tab-sorting .arrowR{left:calc(50% + var(--sch) * 0.214 + 12px);top:calc(var(--sch) * 0.12025 - 1px);width:calc(var(--sx) - var(--sch) * 0.214 - 24px);transform:none}
-#tab-sorting .arrowL{left:calc(50% - var(--sch) * 0.214 - 12px);top:calc(var(--sch) * 0.12025 - 1px);width:calc(var(--sx) - var(--sch) * 0.214 - 24px);transform:rotate(180deg)}
-#tab-sorting .arrowD{left:calc(50% + var(--sx) + var(--sch) * 0.12025);top:calc(var(--sch) * 0.332);height:calc(var(--sch) * 0.09);transform:translate(-50%,-50%)}
-#tab-sorting .arrowDL{left:calc(50% - var(--sx) - var(--sch) * 0.09717);top:calc(var(--sch) * 0.332);height:calc(var(--sch) * 0.09);transform:translate(-50%,-50%)}
-#tab-sorting .arrowDT{left:calc(50% - var(--sx) - var(--sch) * 0.09717);top:calc(var(--sch) * 0.706);height:calc(var(--sch) * 0.09);transform:translate(-50%,-50%)}
-#tab-sorting .arrowYD{left:calc(50% - var(--sx)/2);top:calc(var(--sch) * 0.332);height:calc(var(--sch) * 0.09);transform:translate(-50%,-50%) rotate(-9deg)}
-#tab-sorting .arrowYS{left:calc(50% - var(--sx)/2);top:calc(var(--sch) * 0.706);height:calc(var(--sch) * 0.09);transform:translate(-50%,-50%) rotate(-9deg)}
-#tab-sorting .yogawrap{position:absolute;top:calc(var(--sch) * 0.37975);left:calc(50% - var(--sx) - var(--sch) * 0.2142);height:calc(var(--sch) * 0.24051)}
+#tab-sorting .piei{position:absolute;right:calc(50% - var(--sx) - var(--sch) * 0.24);top:calc(var(--sch) * 0.82);height:calc(var(--sch) * 0.18);width:auto;pointer-events:none;z-index:3}
+#tab-sorting .arrowR{left:calc(50% + var(--sch) * 0.24322 + 12px);top:calc(var(--sch) * 0.13667 - 1px);width:calc(var(--sx) - var(--sch) * 0.24322 - 24px);transform:none}
+#tab-sorting .arrowL{left:calc(50% - var(--sch) * 0.24322 - 12px);top:calc(var(--sch) * 0.13667 - 1px);width:calc(var(--sx) - var(--sch) * 0.24322 - 24px);transform:rotate(180deg)}
+#tab-sorting .arrowD{left:calc(50% + var(--sx) + var(--sch) * 0.13667);top:calc(var(--sch) * 0.322);transform:translate(-50%,-50%)}
+#tab-sorting .arrowDL{left:calc(50% - var(--sx) - var(--sch) * 0.11042);top:calc(var(--sch) * 0.322);transform:translate(-50%,-50%)}
+#tab-sorting .arrowDT{left:calc(50% - var(--sx) - var(--sch) * 0.11042);top:calc(var(--sch) * 0.686);transform:translate(-50%,-50%)}
+#tab-sorting .arrowYD{left:calc(50% - var(--sx)/2);top:calc(var(--sch) * 0.322);transform:translate(-50%,-50%) rotate(-8deg)}
+#tab-sorting .arrowYS{left:calc(50% - var(--sx)/2);top:calc(var(--sch) * 0.686);transform:translate(-50%,-50%) rotate(-8deg)}
+#tab-sorting .yogawrap{position:absolute;top:calc(var(--sch) * 0.36333);left:calc(50% - var(--sx) - var(--sch) * 0.24346);height:calc(var(--sch) * 0.27333)}
 #tab-sorting .yogawrap img{display:block;height:100%;width:auto}
-#tab-sorting .dowrap{position:absolute;top:calc(var(--sch) * 0.37975);left:calc(50% - var(--sch) * 0.12382);height:calc(var(--sch) * 0.24051)}
+#tab-sorting .dowrap{position:absolute;top:calc(var(--sch) * 0.36333);left:calc(50% - var(--sch) * 0.14074);height:calc(var(--sch) * 0.27333)}
 #tab-sorting .dowrap img{display:block;height:100%;width:auto}
-#tab-sorting .firewrap{position:absolute;top:calc(var(--sch) * 0.37975);left:calc(50% + var(--sx) + var(--sch) * 0.0214);height:calc(var(--sch) * 0.24051)}
+#tab-sorting .firewrap{position:absolute;top:calc(var(--sch) * 0.36333);left:calc(50% + var(--sx) + var(--sch) * 0.02428);height:calc(var(--sch) * 0.27333)}
 #tab-sorting .firewrap img{display:block;height:100%;width:auto}
-#tab-sorting .thinkwrap{position:absolute;top:calc(var(--sch) * 0.75949);left:calc(50% - var(--sx) - var(--sch) * 0.24147);height:calc(var(--sch) * 0.24051)}
+#tab-sorting .thinkwrap{position:absolute;top:calc(var(--sch) * 0.72666);left:calc(50% - var(--sx) - var(--sch) * 0.27442);height:calc(var(--sch) * 0.27333)}
 #tab-sorting .thinkwrap img{display:block;height:100%;width:auto}
-#tab-sorting .spravwrap{position:absolute;top:calc(var(--sch) * 0.75949);left:calc(50% - var(--sch) * 0.12025);height:calc(var(--sch) * 0.24051)}
+#tab-sorting .spravwrap{position:absolute;top:calc(var(--sch) * 0.72666);left:calc(50% - var(--sch) * 0.13667);height:calc(var(--sch) * 0.27333)}
 #tab-sorting .spravwrap img{display:block;height:100%;width:auto}
 @media(max-width:820px){
   #tab-sorting .swrap{height:93.65vw}
@@ -838,7 +838,7 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 85px))}
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='136';
+var VER='138';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
