@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v107 -->
+<!-- версия v108 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -284,7 +284,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v107</span>
+      <span class="ver" id="ver">v108</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -370,7 +370,17 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
       <div class="cap">Главное Сегодня</div>
     </div>
   </div>
-  <div class="statbar"><button class="btn" id="statBtn">Статистика</button></div>
+  <div class="statbar">
+    <button class="btn" id="statBtn">Статистика</button>
+    <button class="btn primary" id="saveBtn">Сохранить дела</button>
+  </div>
+  <div class="savemenu" id="saveMenu" hidden>
+    <div class="svt">Что сохранить</div>
+    <label class="svl"><input type="checkbox" id="svPhone" checked> В телефон (файл)</label>
+    <label class="svl"><input type="checkbox" id="svDisk"> На Яндекс.Диск</label>
+    <label class="svl"><input type="checkbox" id="svXls"> Скачать Excel (по столбцам)</label>
+    <button class="btn primary" id="svGo">Сохранить</button>
+  </div>
 </main>
 
 <style>
@@ -384,7 +394,12 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 #tab-sorting .yogawrap img{display:block;height:100%;width:auto}
 #tab-sorting .firewrap{position:absolute;top:calc(18.55vw + 7vw);left:calc(50% + 26.67vw);height:calc(33vw * 413 / 735)}
 #tab-sorting .firewrap img{display:block;height:100%;width:auto}
-.statbar{display:flex;justify-content:center;margin-top:calc(70vw + 26px)}
+.statbar{display:flex;justify-content:center;gap:10px;margin-top:calc(70vw + 26px)}
+.savemenu{max-width:320px;margin:12px auto 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:8px}
+.savemenu[hidden]{display:none}
+.svt{font-size:13px;color:var(--muted);margin-bottom:2px}
+.svl{font-size:14px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.svl input{width:16px;height:16px}
 .strow{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid #eee;font-size:15px}
 .strow:last-child{border-bottom:0}
 .strow b{font-weight:700}
@@ -770,7 +785,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='107';
+var VER='108';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -1646,6 +1661,62 @@ function calRender(){
   calSelBar();
 }
 function calOpen(){el('calOvl').hidden=false;calRender();}
+/* ---------- сохранение дел ---------- */
+function fmtRuDate(d){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?(m[3]+'.'+m[2]+'.'+m[1]):(d||'');}
+function rbGroups(){
+  var cd=store.calDates||{};
+  return {
+    'Входящие':rbQueue().slice(),
+    'Дела с датой':(store.sortYes||[]).map(function(t){var d=cd[t];return d?(fmtRuDate(d)+' — '+t):t;}),
+    'Дела без даты':(store.sortNo||[]).slice(),
+    'Главное Сегодня':(store.sortHot||[]).slice(),
+    'Действия нужны':(store.sortDo||[]).slice(),
+    'Не требует действий':(store.sortAct||[]).slice(),
+    'Подумать':(store.sortThink||[]).slice(),
+    'Справочник':(store.sortRef||[]).slice()
+  };
+}
+function rbGroupsJson(){
+  var g=rbGroups();
+  return JSON.stringify({app:'Koza Nostra',kind:'dela',date:new Date().toISOString(),groups:g},null,1);
+}
+function rbSaveName(ext){var d=new Date(),p=function(n){return (n<10?'0':'')+n;};return 'Дела_'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+'-'+p(d.getMinutes())+'.'+ext;}
+function rbSavePhone(){downloadFile(new Blob([rbGroupsJson()],{type:'application/json'}),rbSaveName('json'));}
+async function rbSaveXls(){
+  try{
+    if(typeof XLSX==='undefined')await rbLoadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+    var g=rbGroups(),names=Object.keys(g),max=0;
+    names.forEach(function(n){if(g[n].length>max)max=g[n].length;});
+    var aoa=[names.slice()];
+    for(var r=0;r<max;r++){var row=[];for(var c=0;c<names.length;c++)row.push(g[names[c]][r]||'');aoa.push(row);}
+    var wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),'Дела');
+    var del=[['Удалённые дела']];(statsObj().delLog||[]).forEach(function(t){del.push([t]);});
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(del),'Удалённые');
+    XLSX.writeFile(wb,rbSaveName('xlsx'));
+    toast('Excel сохранён');
+  }catch(e){toast('Не смог собрать Excel: '+e.message);}
+}
+function rbSaveDisk(){
+  var tok=ydToken();
+  if(!tok){toast('Токена Диска нет — сохранила файлом');rbSavePhone();return;}
+  var dir='/МойАгент_бэкап/Копии данных приложений',H={Authorization:'OAuth '+tok},name=rbSaveName('json');
+  toast('Отправляю на Диск…');
+  fetch('https://cloud-api.yandex.net/v1/disk/resources?path='+encodeURIComponent(dir),{method:'PUT',headers:H})
+    .then(function(){return fetch('https://cloud-api.yandex.net/v1/disk/resources/upload?overwrite=true&path='+encodeURIComponent(dir+'/'+name),{headers:H});})
+    .then(function(r){return r.json();})
+    .then(function(j){if(!j||!j.href)throw new Error((j&&j.message)||'нет ссылки');return fetch(j.href,{method:'PUT',body:rbGroupsJson()});})
+    .then(function(r){if(!r.ok)throw new Error('код '+r.status);toast('На Диске: '+name);})
+    .catch(function(e){toast('Диск: '+e.message+' — сохранила файлом');rbSavePhone();});
+}
+function rbSaveGo(){
+  var ph=el('svPhone').checked,dk=el('svDisk').checked,xl=el('svXls').checked;
+  if(!ph&&!dk&&!xl){toast('Отметь хотя бы один пункт');return;}
+  if(ph)rbSavePhone();
+  if(dk)rbSaveDisk();
+  if(xl)rbSaveXls();
+  el('saveMenu').hidden=true;
+}
 /* ---------- статистика разбора ---------- */
 function statsObj(){ if(!store.stats)store.stats={added:0,deleted:0,delLog:[]}; if(!store.stats.delLog)store.stats.delLog=[]; return store.stats; }
 function statLogDel(t){ statsObj().delLog.push(t); }
@@ -2931,6 +3002,8 @@ document.addEventListener('DOMContentLoaded',function(){
   hotBind();
   actBind();
   el('statBtn').onclick=function(){statOpen();};
+  el('saveBtn').onclick=function(){el('saveMenu').hidden=!el('saveMenu').hidden;};
+  el('svGo').onclick=function(){rbSaveGo();};
   el('statClose').onclick=function(){el('statOvl').hidden=true;el('yogOvl').hidden=true;el('doOvl').hidden=true;el('thinkOvl').hidden=true;el('spravOvl').hidden=true;};
   el('statXls').onclick=function(){statExcel();};
   el('focusBtn').onclick=function(){store.ui=store.ui||{};store.ui.focusView=!store.ui.focusView;save();renderProjects();};
