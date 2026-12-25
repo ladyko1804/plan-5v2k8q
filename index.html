@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v114 -->
+<!-- версия v115 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -277,9 +277,15 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
   .pstats{text-align:left}
   .pnum{font-size:20px}
 }
+body.fs .top{display:none !important}
+body.fs .statbar{display:none !important}
+body.fs main{padding-top:8px}
+#fsExit{display:none;position:fixed;top:8px;right:10px;z-index:300;width:40px;height:40px;border:1px solid var(--line);background:rgba(255,255,255,.92);border-radius:10px;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:#2e3a4a;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+body.fs #fsExit{display:flex}
 </style>
 </head>
 <body>
+<button id="fsExit" title="Выйти из полного экрана">⤡</button>
 <div class="top">
   <div class="topbar"><div class="toprow">
     <div class="hdr">
@@ -287,7 +293,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v114</span>
+      <span class="ver" id="ver">v115</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -817,7 +823,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='114';
+var VER='115';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -3187,8 +3193,11 @@ document.addEventListener('DOMContentLoaded',function(){
   };
   document.addEventListener('fullscreenchange',function(){
     var on=!!document.fullscreenElement;
-    try{el('btnFull').title=on?'Свернуть':'Во весь экран';el('btnFull').style.background=on?'#e6eef6':'';}catch(e){}
+    try{el('btnFull').title=on?'Свернуть':'Во весь экран';el('btnFull').style.background=on?'#e6eef6':'';document.body.classList.toggle('fs',on);}catch(e){}
   });
+  el('fsExit').onclick=function(){
+    try{if(document.exitFullscreen)document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}catch(e){}
+  };
   el('btnReload').onclick=function(){
     try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.update&&x.update();});});}catch(e){}
     try{caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}catch(e){}
