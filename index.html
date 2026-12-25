@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v99 -->
+<!-- версия v100 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -275,7 +275,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v99</span>
+      <span class="ver" id="ver">v100</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -381,7 +381,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 .strow b{font-weight:700}
 .stok{color:#3f7a4f}
 .stbad{color:#a84343}
-@media(max-width:820px){.statbar{margin-top:26px}}
+
 #tab-sorting .cap{position:absolute;left:0;right:0;top:100%;margin-top:5px;text-align:center;font-size:12px;color:var(--muted);pointer-events:none;white-space:nowrap}
 #tab-sorting .simg{position:relative;width:33vw;min-width:280px;margin:0 auto}
 #tab-sorting .simg>img{display:block;width:100%;height:auto}
@@ -400,20 +400,14 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 #tab-sorting .spravwrap img{display:block;height:100%;width:auto}
 #tab-sorting .arrowYS{left:calc(50% - 19.4vw);top:47.7vw;width:12vw;transform:translate(-50%,-50%) rotate(221deg)}
 @media(max-width:820px){
-  #tab-sorting .yogawrap{position:static;height:auto;width:calc(60vw * 691 / 679);margin:10px auto 0}
-  #tab-sorting .dowrap{position:static;height:auto;width:calc(60vw * 655 / 636);margin:10px auto 0}
-  #tab-sorting .thinkwrap{position:static;height:auto;width:calc(60vw * 456 / 380);margin:10px auto 0}
-  #tab-sorting .spravwrap{position:static;height:auto;width:calc(60vw * 693 / 693);margin:10px auto 0}
-  #tab-sorting .spravwrap img{width:100%;height:auto}
-  #tab-sorting .thinkwrap img{width:100%;height:auto}
-  #tab-sorting .dowrap img{width:100%;height:auto}
-  #tab-sorting .yogawrap img{width:100%;height:auto}
-  #tab-sorting .firewrap{position:static;height:auto;width:calc(60vw * 736 / 895);margin:10px auto 0}
-  #tab-sorting .firewrap img{width:100%;height:auto}
-  #tab-sorting .lwrap{position:static;height:auto;margin:0 auto 10px}
-  #tab-sorting .limg{height:auto;width:calc(80vw * 736 / 911);margin:0 auto}
-  #tab-sorting .calwrap{position:static;margin:10px auto 0}
-  #tab-sorting .arrowimg{display:none}
+  #tab-sorting .simg{min-width:0}
+  #tab-sorting .calwrap{min-width:0}
+  #tab-sorting .arrowR,#tab-sorting .arrowL{min-width:0}
+  #tab-sorting .arrowD,#tab-sorting .arrowDL,#tab-sorting .arrowDT{min-height:0}
+  #tab-sorting .cap{font-size:8px;white-space:normal;line-height:1.05;margin-top:2px}
+  #tab-sorting .sbtns{gap:2px;bottom:2px}
+  #tab-sorting .sbtns .btn{font-size:7px;padding:2px 4px;box-shadow:none;white-space:nowrap;line-height:1.1}
+}
 }
 #tab-sorting .sbtns{position:absolute;left:0;right:0;bottom:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 #tab-sorting .sbtns .btn{box-shadow:0 2px 8px rgba(0,0,0,.18)}
@@ -759,7 +753,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='99';
+var VER='100';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
