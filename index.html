@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v109 -->
+<!-- версия v110 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -90,6 +90,9 @@ main[hidden]{display:none}
 .tdel:hover{color:var(--warn)}
 .tagline{font-size:12.5px;color:var(--muted)}
 .sphcol{position:relative;padding-left:344px}
+.piebtn{display:none;position:absolute;left:0;top:0;width:44px;height:44px;align-items:center;justify-content:center;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;padding:0}
+.piebtn:active{background:#eef2f7}
+@media(max-width:820px){.piebtn{display:flex}.piewrap{display:none !important}}
 .piewrap{position:absolute;left:0;top:0;bottom:0;width:322px;background:#fff;border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 14px;gap:12px;overflow:hidden}
 .piewrap svg{flex:none;display:block}
 .pleg{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:#1f2a37;width:100%}
@@ -284,7 +287,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v109</span>
+      <span class="ver" id="ver">v110</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -683,6 +686,14 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
   </div>
 </div>
 
+<div class="srtovl" id="pieOvl" hidden>
+  <div class="srtwin" style="height:92dvh;display:flex;flex-direction:column;text-align:left">
+    <div class="srtq" style="font-size:20px;text-align:center;margin-bottom:10px">Доля дел по сферам</div>
+    <div id="pieBody" style="flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px"></div>
+    <div class="srtfoot" style="margin-top:10px"><button class="btn" id="pieClose">Закрыть</button></div>
+  </div>
+</div>
+
 <div class="srtovl" id="statOvl" hidden>
   <div class="srtwin" style="text-align:left">
     <div class="srtq" style="font-size:22px;text-align:center">Статистика разбора</div>
@@ -785,7 +796,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='109';
+var VER='110';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -978,6 +989,13 @@ function pieHtml(){
   });
   return svg+'<div class="pleg">'+leg+'</div>';
 }
+function pieOpen(){
+  var body=el('pieBody');
+  body.innerHTML='<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px">'+pieHtml()+'</div>';
+  var svgs=body.querySelectorAll('svg');
+  for(var i=0;i<svgs.length;i++){svgs[i].style.width='min(80vw,420px)';svgs[i].style.height='auto';}
+  el('pieOvl').hidden=false;
+}
 function sphereBlock(sp,ps){
   var h='<details class="sph" data-sph="'+sp.id+'"'+(OPEN_SPH[sp.id]?' open':'')+'>';
   h+='<summary style="background:'+rgbaOf(sp.color,0.7)+'"><span class="sph-name">'+esc(sp.name)+'</span><span class="sph-n">'+ps.length+'</span></summary>';
@@ -997,10 +1015,11 @@ function renderProjects(){
   el('projStats').textContent=store.projects.length?(nFiles(store.projects.length,'проект','проекта','проектов')+' · '+nFiles(store.tasks.length,'задача','задачи','задач')):'';
   var fv=!!(store.ui&&store.ui.focusView);
   try{el('focusBtn').className='btn'+(fv?' primary':'');el('focusBtn').textContent=fv?'← Все сферы':'Фокус';}catch(e){}
+  var pieBtn='<button class="piebtn" id="pieBtn" title="Диаграмма по сферам"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#2e3a4a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></svg></button>';
   if(!store.projects.length){
     collectOpen();
     var hs0='';SPHERES.forEach(function(sp){hs0+=sphereBlock(sp,[]);});
-    L.innerHTML='<div class="empty" style="margin-bottom:12px">Пока нет проектов. Нажми «+ Проект» — выбери сферу, и проект появится в её списке.</div><div class="sphcol">'+hs0+'</div>';
+    L.innerHTML='<div class="sphcol">'+pieBtn+hs0+'</div>';
     return;
   }
   collectOpen();
@@ -1017,7 +1036,7 @@ function renderProjects(){
     var ps=store.projects.filter(function(p){return p.sphere===sp.id;});
     hs+=sphereBlock(sp,ps);
   });
-  h+='<div class="sphcol"><div class="piewrap">'+pieHtml()+'</div>'+hs+'</div>';
+  h+='<div class="sphcol">'+pieBtn+'<div class="piewrap">'+pieHtml()+'</div>'+hs+'</div>';
   L.innerHTML=h;
 }
 function projSections(ts){
@@ -1844,7 +1863,7 @@ function actAnswer(yes){
 function actBind(){
   el('actYes').onclick=function(){actAnswer(true);};
   el('actNo').onclick=function(){actAnswer(false);};
-  el('actClose').onclick=function(){el('actOvl').hidden=true;el('statOvl').hidden=true;el('yogOvl').hidden=true;el('doOvl').hidden=true;el('thinkOvl').hidden=true;el('spravOvl').hidden=true;};
+  el('actClose').onclick=function(){el('actOvl').hidden=true;el('statOvl').hidden=true;el('pieOvl').hidden=true;el('yogOvl').hidden=true;el('doOvl').hidden=true;el('thinkOvl').hidden=true;el('spravOvl').hidden=true;};
 }
 /* ---------- вторая сортировка: «Срочно? Давит? Горит?» для дел с датой ---------- */
 var HOTQ=[],HOTP=0;
@@ -3002,9 +3021,11 @@ document.addEventListener('DOMContentLoaded',function(){
   hotBind();
   actBind();
   el('statBtn').onclick=function(){statOpen();};
+  el('pieClose').onclick=function(){el('pieOvl').hidden=true;};
+  el('projList').addEventListener('click',function(e){if(e.target.closest('#pieBtn')){pieOpen();}},true);
   el('saveBtn').onclick=function(){el('saveMenu').hidden=!el('saveMenu').hidden;};
   el('svGo').onclick=function(){rbSaveGo();};
-  el('statClose').onclick=function(){el('statOvl').hidden=true;el('yogOvl').hidden=true;el('doOvl').hidden=true;el('thinkOvl').hidden=true;el('spravOvl').hidden=true;};
+  el('statClose').onclick=function(){el('statOvl').hidden=true;el('pieOvl').hidden=true;el('yogOvl').hidden=true;el('doOvl').hidden=true;el('thinkOvl').hidden=true;el('spravOvl').hidden=true;};
   el('statXls').onclick=function(){statExcel();};
   el('focusBtn').onclick=function(){store.ui=store.ui||{};store.ui.focusView=!store.ui.focusView;save();renderProjects();};
   todoBind();
@@ -3095,7 +3116,7 @@ document.addEventListener('DOMContentLoaded',function(){
     setTimeout(function(){location.replace(location.pathname+'?u='+Date.now());},300);
   };
   el('ovl').addEventListener('click',function(e){if(e.target===this)closeDlg();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;el('hotOvl').hidden=true;el('actOvl').hidden=true;el('statOvl').hidden=true;el('yogOvl').hidden=true;el('doOvl').hidden=true;el('thinkOvl').hidden=true;el('spravOvl').hidden=true;el('fireOvl').hidden=true;el('calOvl').hidden=true;el('nodOvl').hidden=true;}catch(err){}}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;el('hotOvl').hidden=true;el('actOvl').hidden=true;el('statOvl').hidden=true;el('pieOvl').hidden=true;el('yogOvl').hidden=true;el('doOvl').hidden=true;el('thinkOvl').hidden=true;el('spravOvl').hidden=true;el('fireOvl').hidden=true;el('calOvl').hidden=true;el('nodOvl').hidden=true;}catch(err){}}});
   var bs=document.querySelectorAll('nav.tabs button');
   for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){setTab(this.getAttribute('data-tab'));});
 
