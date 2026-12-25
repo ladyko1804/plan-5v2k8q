@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v144 -->
+<!-- версия v146 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -346,6 +346,19 @@ body.fs #fsExit{display:flex}
 .tkmapbox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto}
 .tkmapsvg{width:100%;height:auto;min-width:700px;display:block}
 .tkmaplb{font-size:11.5px;color:var(--muted);margin-top:6px}
+
+.tkparbar{display:flex;gap:8px;margin-bottom:10px}
+.tkparbar input{flex:1;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;background:#fff}
+.tkpcard{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-bottom:8px}
+.tkptitle{font-size:14px;font-weight:600;margin-bottom:3px}
+.tkpmeta{font-size:11.5px;color:#8b9099}
+.tkpacts{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.tkpacts button{border:1px solid var(--line);background:#fff;border-radius:6px;font:inherit;font-size:11.5px;padding:3px 8px;cursor:pointer;color:var(--muted)}
+.tkpacts button:hover{border-color:#2e3a4a;color:#1f2a37}
+.tkpq{display:flex;gap:8px;flex-direction:column;margin-bottom:12px}
+.tkpq button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 11px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.tkpq button:hover{background:#fafaf9}
+.tkrule{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -357,7 +370,7 @@ body.fs #fsExit{display:flex}
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v144</span>
+      <span class="ver" id="ver">v146</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -616,6 +629,31 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 80px))}
   <div id="tkBody"></div>
 </main>
 
+<div class="rbovl" id="tkpOvl" hidden>
+  <div class="rbwin" style="width:min(520px,94vw);height:auto;max-height:92vh;margin-top:4vh">
+    <div class="rbtop"><b style="font-size:17px">PARA</b><button class="btn" id="tkpClose" style="margin-left:auto">Закрыть</button></div>
+    <div style="padding:4px 2px;overflow:auto">
+      <div id="tkpAskBox"></div>
+      <label class="tklb">Название</label>
+      <input id="tkpF" class="tkin">
+      <label class="tklb">Категория</label>
+      <select id="tkpK" class="tkin"></select>
+      <label class="tklb">Тема (одна и та же тема может быть в разных категориях)</label>
+      <input id="tkpTag" class="tkin" placeholder="например: маркетинг">
+      <label class="tklb">Срок (для проекта)</label>
+      <input id="tkpDue" type="date" class="tkin">
+      <label class="tklb">Цель (что должно стать иначе)</label>
+      <input id="tkpGoal" class="tkin">
+      <label class="tklb">Заметка / материал</label>
+      <textarea id="tkpNote" style="width:100%;min-height:80px;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;font-size:14px;resize:vertical"></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn primary" id="tkpSave">Сохранить</button>
+        <button class="btn" id="tkpDel" style="margin-left:auto">Удалить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="rbovl" id="tkOvl" hidden>
   <div class="rbwin" id="tkWin" style="width:min(520px,94vw);height:auto;max-height:92vh;margin-top:4vh">
     <div class="rbtop">
@@ -632,8 +670,6 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 80px))}
       <label class="tklb">Проект / область</label>
       <input id="tkFProj" class="tkin" list="tkProjList" placeholder="например: Ремонт, Работа">
       <datalist id="tkProjList"></datalist>
-      <label class="tklb">PARA</label>
-      <select id="tkFPara" class="tkin"></select>
       <label class="tklb">Срок</label>
       <input id="tkFDue" type="date" class="tkin">
       <label class="tklb">Приоритет</label>
@@ -947,7 +983,7 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 80px))}
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='144';
+var VER='146';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -1032,7 +1068,7 @@ function renderTasks(){
   var bs=el('tkBar').querySelectorAll('.tkb');
   for(var j=0;j<bs.length;j++) bs[j].onclick=function(){ tk().view=this.getAttribute('data-v'); save(); renderTasks(); };
   var addRow=document.querySelector('#tab-tasks .tkadd');
-  if(addRow) addRow.style.display=(t.view==='pomo'||t.view==='cal'||t.view==='gantt'||t.view==='map'||t.view==='table')?'none':'flex';
+  if(addRow) addRow.style.display=(t.view==='pomo'||t.view==='cal'||t.view==='gantt'||t.view==='map'||t.view==='table'||t.view==='para')?'none':'flex';
   tkBody();
 }
 
@@ -1089,24 +1125,8 @@ function tkBody(){
     if(nopr.length) h+='<div class="tksec" style="margin-top:14px"><div class="tksech">Без приоритета ('+nopr.length+')</div>'+nopr.map(tkCard).join('')+'</div>';
     b.innerHTML=h;
   } else if(t.view==='para'){
-    var ks=['project','area','resource','archive','none'], h='';
-    ks.forEach(function(k){
-      var arr=items.filter(function(x){return ((x.para||'none')===k)&&!x.done;});
-      h+='<div class="tksec"><div class="tksech">'+TKP[k]+' ('+arr.length+')</div>'+(arr.length?arr.map(tkCard).join(''):'<div class="tkempty">—</div>')+'</div>';
-    });
-    b.innerHTML=h;
-  } else if(t.view==='pomo'){
-    var act=items.filter(function(x){return !x.done;});
-    var h='<div class="tkpomo"><div class="m">'+(POMO.mode==='work'?'Работа':'Перерыв')+'</div>';
-    h+='<div class="t" id="pomoT">'+pomoFmt(POMO.sec)+'</div>';
-    h+='<select class="tkin" id="pomoSel"><option value="">— без задачи —</option>';
-    act.forEach(function(x){ h+='<option value="'+x.id+'"'+(POMO.id===x.id?' selected':'')+'>'+esc(x.text.slice(0,70))+'</option>'; });
-    h+='</select><div class="kb"><button class="btn primary" id="pomoStart">'+(POMO.run?'Пауза':'Старт')+'</button><button class="btn" id="pomoReset">Сброс</button></div>';
-    h+='<div class="tkempty" style="margin-top:12px">Помодоро за сессию: '+POMO.count+'</div></div>';
-    b.innerHTML=h;
-    el('pomoSel').onchange=function(){ POMO.id=this.value; };
-    el('pomoStart').onclick=function(){ pomoToggle(); };
-    el('pomoReset').onclick=function(){ pomoStop(); POMO.sec=(POMO.mode==='work'?25:5)*60; tkBody(); };
+    b.innerHTML=tkParaHtml();
+    tkParaBind();
   } else if(t.view==='table'){
     var h='<div class="tktbl"><table><thead><tr><th>Задача</th><th>Список</th><th>Контекст</th><th>Проект</th><th>Срок</th><th>Приоритет</th><th>Статус</th></tr></thead><tbody>';
     items.forEach(function(x){
@@ -1221,7 +1241,7 @@ function tkCard(x){
   if(x.proj) meta+='<span class="tkchip">'+esc(x.proj)+'</span>';
   if(x.due) meta+='<span class="tkchip">'+esc(x.due)+'</span>';
   if(x.pr) meta+='<span class="tkchip">'+esc(TKPR[x.pr])+'</span>';
-  if(x.para&&x.para!=='none') meta+='<span class="tkchip">'+esc(TKP[x.para])+'</span>';
+
   if((x.type||'task')!=='task') meta+='<span class="tkchip">'+esc(TKT[x.type])+'</span>';
   if(x.list==='inbox') meta+='<span class="tkchip">входящие</span>';
   return '<div class="tkcard'+(x.done?' tdone':'')+'" draggable="true" data-id="'+x.id+'">'
@@ -1257,7 +1277,6 @@ function tkOpen(it){
   TKEDIT=it;
   el('tkFText').value=it.text||'';
   el('tkFList').innerHTML=Object.keys(TKL).map(function(k){return '<option value="'+k+'"'+(it.list===k?' selected':'')+'>'+TKL[k]+'</option>';}).join('');
-  el('tkFPara').innerHTML=Object.keys(TKP).map(function(k){return '<option value="'+k+'"'+((it.para||'none')===k?' selected':'')+'>'+TKP[k]+'</option>';}).join('');
   el('tkFPr').innerHTML=Object.keys(TKPR).map(function(k){return '<option value="'+k+'"'+(String(it.pr||0)===String(k)?' selected':'')+'>'+TKPR[k]+'</option>';}).join('');
   el('tkFSt').innerHTML=Object.keys(TKST).map(function(k){return '<option value="'+k+'"'+((it.st||'todo')===k?' selected':'')+'>'+TKST[k]+'</option>';}).join('');
   el('tkFType').innerHTML=Object.keys(TKT).map(function(k){return '<option value="'+k+'"'+((it.type||'task')===k?' selected':'')+'>'+TKT[k]+'</option>';}).join('');
@@ -1272,11 +1291,102 @@ function tkOpen(it){
 function tkApply(){
   var it=TKEDIT; if(!it) return;
   it.text=el('tkFText').value.trim()||it.text;
-  it.list=el('tkFList').value; it.para=el('tkFPara').value;
+  it.list=el('tkFList').value;
   it.pr=+el('tkFPr').value; it.st=el('tkFSt').value; it.done=(it.st==='done');
   it.type=el('tkFType').value;
   it.ctx=el('tkFCtx').value.trim(); it.proj=el('tkFProj').value.trim(); it.due=el('tkFDue').value;
   el('tkOvl').hidden=true; save(); tkBody(); toast('Сохранено');
+}
+
+
+/* ---------- PARA (по методу: сортировка по готовности к действию) ---------- */
+var TKK={inbox:'Входящие PARA',project:'Проекты',area:'Сферы',resource:'Ресурсы',archive:'Архивы'};
+var TKDESC={inbox:'не разобрано',project:'есть цель и срок',area:'постоянная ответственность',resource:'справочное',archive:'неактивное'};
+function tkpAll(){ var t=tk(); if(!t.para||!(t.para instanceof Array)) t.para=[]; return t.para; }
+function tkpNew(){ tkpAll(); }
+function tkpFind(id){ var a=tkpAll(); for(var i=0;i<a.length;i++) if(a[i].id===id) return a[i]; return null; }
+
+function tkParaHtml(){
+  var a=tkpAll(), q=(window.TKPQ||'').toLowerCase().trim();
+  function ok(x){ if(!q) return true; return ((x.title||'')+' '+(x.tag||'')+' '+(x.goal||'')+' '+(x.note||'')).toLowerCase().indexOf(q)>=0; }
+  function card(x){
+    var m=[];
+    if(x.tag) m.push('тема: '+esc(x.tag));
+    if(x.due) m.push('срок: '+esc(x.due));
+    if(x.goal) m.push('цель: '+esc(x.goal));
+    if(x.kind==='resource'&&x.note) m.push(esc(x.note).slice(0,140));
+    if(x.kind==='project'){ var n=tk().items.filter(function(z){return z.proj&&x.title&&z.proj.trim().toLowerCase()===x.title.trim().toLowerCase()&&!z.done;}).length; if(n) m.push('задач: '+n); }
+    var acts='<button data-a="edit">Править</button>';
+    if(x.kind==='inbox') acts='<button data-a="ask">Разобрать</button>'+acts;
+    if(x.kind==='project'||x.kind==='area'||x.kind==='resource') acts+='<button data-a="arch">В архив</button>';
+    if(x.kind==='archive') acts+='<button data-a="back">Вернуть</button>';
+    acts+='<button data-a="del">Удалить</button>';
+    return '<div class="tkpcard" data-id="'+x.id+'"><div class="tkptitle">'+esc(x.title)+'</div>'
+      +(m.length?'<div class="tkpmeta">'+m.join(' · ')+'</div>':'')
+      +'<div class="tkpacts">'+acts+'</div></div>';
+  }
+  var h='<div class="tkparbar"><input id="tkpNewInp" placeholder="Что-то прочитала/нашла — сюда, потом разберём:"><button class="btn primary" id="tkpAddBtn">В PARA</button></div>';
+  h+='<div class="tkrule">Сортировка — по готовности к действию, а не по теме. Один и тот же предмет может лежать сразу в четырёх папках (например «маркетинг»): проект этого квартала → Проекты, функция маркетинга → Сферы, исследование → Ресурсы, прошлогодняя кампания → Архивы.</div>';
+  h+='<div class="tkparbar"><input id="tkpQ" placeholder="поиск по теме (тег / текст)" value="'+esc(window.TKPQ||'')+'"></div>';
+  var kinds=['inbox','project','area','resource','archive'];
+  kinds.forEach(function(k){
+    var arr=a.filter(function(x){ return (x.kind||'inbox')===k && ok(x); });
+    if(k==='inbox'&&!arr.length){
+      return;
+    }
+    h+='<div class="tksec"><div class="tksech">'+TKK[k]+' ('+arr.length+') — '+TKDESC[k]+'</div>';
+    h+=arr.length?arr.map(card).join(''):'<div class="tkempty">—</div>';
+    h+='</div>';
+  });
+  if(!a.length) h+='<div class="tkempty">Пока пусто. Добавь первую заметку сверху.</div>';
+  return h;
+}
+
+function tkParaBind(){
+  el('tkpAddBtn').onclick=function(){
+    var v=(el('tkpNewInp').value||'').trim(); if(!v) return;
+    tkpAll().push({id:uid(),title:v,kind:'inbox',tag:'',due:'',goal:'',note:'',created:Date.now()});
+    save(); tkBody(); 
+  };
+  el('tkpNewInp').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); el('tkpAddBtn').click(); } });
+  el('tkpQ').oninput=function(){ window.TKPQ=this.value; tkBody(); setTimeout(function(){var q=el('tkpQ'); if(q){q.focus(); q.setSelectionRange(q.value.length,q.value.length);} },0); };
+  var cards=document.querySelectorAll('#tkBody .tkpcard');
+  for(var i=0;i<cards.length;i++){
+    (function(c){
+      c.onclick=function(e){
+        var b=e.target.closest('button[data-a]'); if(!b) return;
+        var a=b.getAttribute('data-a'), x=tkpFind(c.getAttribute('data-id')); if(!x) return;
+        if(a==='edit'){ tkpOpen(x); }
+        else if(a==='ask'){ tkpAsk(x); }
+        else if(a==='arch'){ x.kind='archive'; save(); tkBody(); }
+        else if(a==='back'){ x.kind='inbox'; save(); tkBody(); }
+        else if(a==='del'){ if(confirm('Удалить запись?')){ store.tk.para=tkpAll().filter(function(z){return z.id!==x.id;}); save(); tkBody(); } }
+      };
+    })(cards[i]);
+  }
+}
+
+function tkpAsk(x){
+  var h='<div class="tkpq">'
+    +'<button data-k="project">1. Есть чёткая цель и срок? → Проекты</button>'
+    +'<button data-k="area">2. Постоянная обязанность без срока? → Сферы</button>'
+    +'<button data-k="resource">3. Пригодится для справки? → Ресурсы</button>'
+    +'<button data-k="archive">Всё «нет» → Архивы</button>'
+    +'</div>';
+  var box=document.getElementById('tkpAskBox');
+  box.innerHTML='<div class="tkptitle" style="margin-bottom:8px">'+esc(x.title)+'</div>'+h;
+  el('tkpOvl').hidden=false;
+  var bs=box.querySelectorAll('button[data-k]');
+  for(var i=0;i<bs.length;i++) bs[i].onclick=function(){ x.kind=this.getAttribute('data-k'); el('tkpOvl').hidden=true; save(); tkBody(); };
+}
+
+var TKPEDIT=null;
+function tkpOpen(x){
+  TKPEDIT=x;
+  el('tkpF').value=x.title||''; el('tkpK').value=x.kind||'inbox';
+  el('tkpTag').value=x.tag||''; el('tkpDue').value=x.due||'';
+  el('tkpGoal').value=x.goal||''; el('tkpNote').value=x.note||'';
+  el('tkpOvl').hidden=false;
 }
 
 /* ---------- вкладки ---------- */
@@ -3608,7 +3718,21 @@ document.addEventListener('DOMContentLoaded',function(){
   el('tkNew').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); tkAddItem(); } });
   el('tkClose').onclick=function(){ el('tkOvl').hidden=true; };
   el('tkFSave').onclick=tkApply;
-  el('tkFDel').onclick=function(){ if(!TKEDIT)return; if(!confirm('Удалить запись?'))return; store.tk.items=store.tk.items.filter(function(z){return z.id!==TKEDIT.id;}); el('tkOvl').hidden=true; save(); tkBody(); };
+  el('tkpK').innerHTML=Object.keys(TKK).map(function(k){return '<option value="'+k+'">'+TKK[k]+' — '+TKDESC[k]+'</option>';}).join('');
+  el('tkpClose').onclick=function(){ el('tkpOvl').hidden=true; };
+  el('tkpSave').onclick=function(){
+    if(!TKPEDIT)return;
+    TKPEDIT.title=el('tkpF').value.trim()||TKPEDIT.title;
+    TKPEDIT.kind=el('tkpK').value; TKPEDIT.tag=el('tkpTag').value.trim();
+    TKPEDIT.due=el('tkpDue').value; TKPEDIT.goal=el('tkpGoal').value.trim(); TKPEDIT.note=el('tkpNote').value;
+    el('tkpOvl').hidden=true; save(); tkBody();
+  };
+  el('tkpDel').onclick=function(){
+    if(!TKPEDIT)return; if(!confirm('Удалить запись?'))return;
+    store.tk.para=tkpAll().filter(function(z){return z.id!==TKPEDIT.id;});
+    el('tkpOvl').hidden=true; save(); tkBody();
+  };
+    el('tkFDel').onclick=function(){ if(!TKEDIT)return; if(!confirm('Удалить запись?'))return; store.tk.items=store.tk.items.filter(function(z){return z.id!==TKEDIT.id;}); el('tkOvl').hidden=true; save(); tkBody(); };
 
   renderProjects();
   /* пример-подсказка, только при самом первом заходе */
