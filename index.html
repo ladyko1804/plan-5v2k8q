@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v106 -->
+<!-- версия v107 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -284,7 +284,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v106</span>
+      <span class="ver" id="ver">v107</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -770,7 +770,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='106';
+var VER='107';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -982,7 +982,12 @@ function renderProjects(){
   el('projStats').textContent=store.projects.length?(nFiles(store.projects.length,'проект','проекта','проектов')+' · '+nFiles(store.tasks.length,'задача','задачи','задач')):'';
   var fv=!!(store.ui&&store.ui.focusView);
   try{el('focusBtn').className='btn'+(fv?' primary':'');el('focusBtn').textContent=fv?'← Все сферы':'Фокус';}catch(e){}
-  if(!store.projects.length){L.innerHTML='<div class="empty">Пока нет проектов. Нажми «+ Проект» — выбери сферу, и проект появится в её списке.</div>';return;}
+  if(!store.projects.length){
+    collectOpen();
+    var hs0='';SPHERES.forEach(function(sp){hs0+=sphereBlock(sp,[]);});
+    L.innerHTML='<div class="empty" style="margin-bottom:12px">Пока нет проектов. Нажми «+ Проект» — выбери сферу, и проект появится в её списке.</div><div class="sphcol">'+hs0+'</div>';
+    return;
+  }
   collectOpen();
   var h='';
   if(fv){
