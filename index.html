@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v130 -->
+<!-- версия v135 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -293,7 +293,7 @@ body.fs #fsExit{display:flex}
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v130</span>
+      <span class="ver" id="ver">v135</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -316,6 +316,11 @@ body.fs #fsExit{display:flex}
 </div>
 
 <main id="tab-sorting">
+  <div class="statbar">
+    <button class="btn" id="statBtn">Статистика</button>
+    <button class="btn primary" id="saveBtn">Сохранить дела</button>
+    <button class="btn" id="trashBtn">Корзина (0)</button>
+  </div>
   <div class="swrap">
     <div class="lwrap">
       <img src="face.jpg?v=1" alt="мысли" id="faceImg" class="limg" style="cursor:pointer">
@@ -332,8 +337,8 @@ body.fs #fsExit{display:flex}
       </div>
       <div class="cap">Входящие</div>
     </div>
-    <img src="arrow_down.png?v=1" alt="" class="arrowimg arrowL" aria-hidden="true">
-    <img src="arrow_down.png?v=1" alt="" class="arrowimg arrowR" aria-hidden="true">
+    <div class="arrowimg arrowL" aria-hidden="true"></div>
+    <div class="arrowimg arrowR" aria-hidden="true"></div>
     <img src="arrow_down.png?v=1" alt="" class="arrowimg arrowD" aria-hidden="true">
     <img src="kanban.png?v=1" alt="" class="piei" aria-hidden="true">
     <div class="calwrap">
@@ -380,11 +385,6 @@ body.fs #fsExit{display:flex}
       <div class="cap">Главное Сегодня</div>
     </div>
   </div>
-  <div class="statbar">
-    <button class="btn" id="statBtn">Статистика</button>
-    <button class="btn primary" id="saveBtn">Сохранить дела</button>
-    <button class="btn" id="trashBtn">Корзина (0)</button>
-  </div>
   <div class="savemenu" id="saveMenu" hidden>
     <div class="svt">Что сохранить</div>
     <label class="svl"><input type="checkbox" id="svPhone" checked> В телефон (файл)</label>
@@ -395,10 +395,10 @@ body.fs #fsExit{display:flex}
 </main>
 
 <style>
-#tab-sorting{padding-top:0;--sch:min(86vw,calc(100vh - 232px));--sx:calc(50vw - var(--sch) * 0.26)}
-body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 120px))}
+#tab-sorting{padding-top:0;--sch:min(86vw,calc(100vh - 210px));--sx:calc(50vw - var(--sch) * 0.26)}
+body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 85px))}
 #tab-sorting .swrap{position:relative;width:100%;height:var(--sch)}
-.statbar{display:flex;justify-content:center;gap:10px;margin-top:20px}
+.statbar{display:flex;justify-content:center;gap:10px;margin:6px 0 4px;flex-wrap:wrap}
 .savemenu{max-width:320px;margin:12px auto 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:8px}
 .savemenu[hidden]{display:none}
 .svt{font-size:13px;color:var(--muted);margin-bottom:2px}
@@ -418,14 +418,16 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 120px))}
 #tab-sorting .calwrap{position:absolute;top:0;left:calc(50% + var(--sx));width:calc(var(--sch) * 0.24051)}
 #tab-sorting .calimg{display:block;width:100%;height:auto}
 #tab-sorting .arrowimg{position:absolute;pointer-events:none;z-index:4;height:calc(var(--sch) * 0.13165);width:auto}
-#tab-sorting .piei{position:absolute;right:calc(50% - var(--sx) - var(--sch) * 0.21909);top:calc(var(--sch) * 0.919);height:calc(var(--sch) * 0.081);width:auto;pointer-events:none;z-index:3}
-#tab-sorting .arrowR{left:calc(50% + var(--sx)/2 + var(--sch) * 0.107);top:calc(var(--sch) * 0.12025);height:calc(min(var(--sx) - var(--sch) * 0.214,var(--sch) * 0.22));transform:translate(-50%,-50%) rotate(-90deg)}
-#tab-sorting .arrowL{left:calc(50% - var(--sx)/2 - var(--sch) * 0.107);top:calc(var(--sch) * 0.12025);height:calc(min(var(--sx) - var(--sch) * 0.214,var(--sch) * 0.22));transform:translate(-50%,-50%) rotate(90deg)}
-#tab-sorting .arrowD{left:calc(50% + var(--sx) + var(--sch) * 0.12025);top:calc(var(--sch) * 0.31013);transform:translate(-50%,-50%)}
-#tab-sorting .arrowDL{left:calc(50% - var(--sx) - var(--sch) * 0.09717);top:calc(var(--sch) * 0.31013);transform:translate(-50%,-50%)}
-#tab-sorting .arrowDT{left:calc(50% - var(--sx) - var(--sch) * 0.09717);top:calc(var(--sch) * 0.68987);transform:translate(-50%,-50%)}
-#tab-sorting .arrowYD{left:calc(50% - var(--sx)/2);top:calc(var(--sch) * 0.31013);transform:translate(-50%,-50%) rotate(-10deg)}
-#tab-sorting .arrowYS{left:calc(50% - var(--sx)/2);top:calc(var(--sch) * 0.68987);transform:translate(-50%,-50%) rotate(-10deg)}
+#tab-sorting .arrowL,#tab-sorting .arrowR{height:0;border-top:2px solid #2e3a4a;transform-origin:0 50%;width:auto}
+#tab-sorting .arrowL::after,#tab-sorting .arrowR::after{content:'';position:absolute;right:-1px;top:-7px;border-left:13px solid #2e3a4a;border-top:6px solid transparent;border-bottom:6px solid transparent}
+#tab-sorting .piei{position:absolute;right:calc(50% - var(--sx) - var(--sch) * 0.21909);top:calc(var(--sch) * 0.90);height:calc(var(--sch) * 0.10);width:auto;pointer-events:none;z-index:3}
+#tab-sorting .arrowR{left:calc(50% + var(--sch) * 0.214 + 12px);top:calc(var(--sch) * 0.12025 - 1px);width:calc(var(--sx) - var(--sch) * 0.214 - 24px);transform:none}
+#tab-sorting .arrowL{left:calc(50% - var(--sch) * 0.214 - 12px);top:calc(var(--sch) * 0.12025 - 1px);width:calc(var(--sx) - var(--sch) * 0.214 - 24px);transform:rotate(180deg)}
+#tab-sorting .arrowD{left:calc(50% + var(--sx) + var(--sch) * 0.12025);top:calc(var(--sch) * 0.332);height:calc(var(--sch) * 0.09);transform:translate(-50%,-50%)}
+#tab-sorting .arrowDL{left:calc(50% - var(--sx) - var(--sch) * 0.09717);top:calc(var(--sch) * 0.332);height:calc(var(--sch) * 0.09);transform:translate(-50%,-50%)}
+#tab-sorting .arrowDT{left:calc(50% - var(--sx) - var(--sch) * 0.09717);top:calc(var(--sch) * 0.706);height:calc(var(--sch) * 0.09);transform:translate(-50%,-50%)}
+#tab-sorting .arrowYD{left:calc(50% - var(--sx)/2);top:calc(var(--sch) * 0.332);height:calc(var(--sch) * 0.09);transform:translate(-50%,-50%) rotate(-9deg)}
+#tab-sorting .arrowYS{left:calc(50% - var(--sx)/2);top:calc(var(--sch) * 0.706);height:calc(var(--sch) * 0.09);transform:translate(-50%,-50%) rotate(-9deg)}
 #tab-sorting .yogawrap{position:absolute;top:calc(var(--sch) * 0.37975);left:calc(50% - var(--sx) - var(--sch) * 0.2142);height:calc(var(--sch) * 0.24051)}
 #tab-sorting .yogawrap img{display:block;height:100%;width:auto}
 #tab-sorting .dowrap{position:absolute;top:calc(var(--sch) * 0.37975);left:calc(50% - var(--sch) * 0.12382);height:calc(var(--sch) * 0.24051)}
@@ -451,8 +453,9 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 120px))}
   #tab-sorting .thinkwrap{left:calc(50% - 44.2vw)}
   #tab-sorting .spravwrap{left:calc(50% - 9.27vw)}
   #tab-sorting .arrowimg{height:6vw}
-  #tab-sorting .arrowL{left:calc(50% - 20.75vw)}
-  #tab-sorting .arrowR{left:calc(50% + 20.75vw)}
+  #tab-sorting .arrowL,#tab-sorting .arrowR{height:0;width:calc(8.5vw - 8px);top:calc(9.27vw - 1px)}
+  #tab-sorting .arrowL{left:calc(50% - 16.5vw - 4px);transform:rotate(180deg)}
+  #tab-sorting .arrowR{left:calc(50% + 16.5vw + 4px);transform:none}
   #tab-sorting .arrowD{left:calc(50% + 34.27vw)}
   #tab-sorting .arrowDL,#tab-sorting .arrowDT{left:calc(50% - 32.5vw)}
   #tab-sorting .arrowD,#tab-sorting .arrowDL{top:28.05vw}
@@ -463,7 +466,7 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 120px))}
   #tab-sorting .cap{font-size:8px;white-space:normal;line-height:1.05;margin-top:2px}
   #tab-sorting .sbtns{gap:2px;bottom:2px}
   #tab-sorting .sbtns .btn{font-size:7px;padding:2px 4px;box-shadow:none;white-space:nowrap;line-height:1.1}
-  .statbar{margin-top:44px}
+  .statbar{margin:4px 0 2px}
 }
 #tab-sorting .sbtns{position:absolute;left:0;right:0;bottom:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 #tab-sorting .sbtns .btn{box-shadow:0 2px 8px rgba(0,0,0,.18)}
@@ -835,7 +838,7 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 120px))}
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='130';
+var VER='135';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
