@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v111 -->
+<!-- версия v112 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -287,7 +287,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v111</span>
+      <span class="ver" id="ver">v112</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -376,6 +376,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
   <div class="statbar">
     <button class="btn" id="statBtn">Статистика</button>
     <button class="btn primary" id="saveBtn">Сохранить дела</button>
+    <button class="btn" id="trashBtn">Корзина (0)</button>
   </div>
   <div class="savemenu" id="saveMenu" hidden>
     <div class="svt">Что сохранить</div>
@@ -686,6 +687,24 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
   </div>
 </div>
 
+<div class="rbovl" id="trashOvl" hidden>
+  <div class="rbwin" id="trashWin">
+    <div class="rbtop">
+      <b style="font-size:17px">Корзина — удалённые дела</b>
+      <button class="btn" id="trashClose" style="margin-left:auto">Закрыть</button>
+    </div>
+    <div class="rbnote" id="trashNote"></div>
+    <div class="rbselbar" id="trashSelBar" hidden>
+      <span class="cnt" id="trashCnt">Выбрано: 0</span>
+      <button class="btn small" id="trashSelAll">Выделить все</button>
+      <button class="btn small" id="trashSelNone">Снять</button>
+      <button class="btn small" id="trashRestore">Вернуть в «Входящие»</button>
+      <button class="btn small danger" id="trashDel">Удалить навсегда</button>
+    </div>
+    <div class="rblist" id="trashList"></div>
+  </div>
+</div>
+
 <div class="srtovl" id="pieOvl" hidden>
   <div class="srtwin" style="height:92dvh;display:flex;flex-direction:column;text-align:left">
     <div class="srtq" style="font-size:20px;text-align:center;margin-bottom:10px">Доля дел по сферам</div>
@@ -796,13 +815,13 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='111';
+var VER='112';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
 var STNAME={new:'не начата',work:'в работе',done:'сделана'};
 
-var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],sortQueue:[],sortYes:[],sortNo:[],sortHot:[],sortAct:[],sortDo:[],sortThink:[],sortRef:[],stats:{added:0,deleted:0},calDates:{},rbUndo:[],ui:{}};
+var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],sortQueue:[],sortYes:[],sortNo:[],sortHot:[],sortAct:[],sortDo:[],sortThink:[],sortRef:[],trash:[],stats:{added:0,deleted:0},calDates:{},rbUndo:[],ui:{}};
 var LOCKKEY='kn_vault_v1';
 var KEY=null;
 function loadLegacy(){try{var s=localStorage.getItem(LS);if(s){var o=JSON.parse(s);if(o&&o.projects){store.projects=o.projects||[];store.tasks=o.tasks||[];store.articles=o.articles||[];return true;}}}catch(e){}return false;}
@@ -1149,6 +1168,7 @@ function rbRender(){
   }
   ['rbList','pageList'].forEach(function(id){var L=el(id);if(L)L.innerHTML=html;});
   rbSelBar();
+  trashCountUI();
 }
 function rbSelIdx(){return Object.keys(RBSEL).filter(function(k){return RBSEL[k];}).map(Number).sort(function(a,b){return a-b;});}
 function rbSelBar(){
@@ -1680,6 +1700,47 @@ function calRender(){
   calSelBar();
 }
 function calOpen(){el('calOvl').hidden=false;calRender();}
+/* ---------- корзина ---------- */
+var TRSEL={},TRSEL_LAST=null;
+function trSelIdx(){return Object.keys(TRSEL).filter(function(k){return TRSEL[k];}).map(Number).sort(function(a,b){return a-b;});}
+function trSelBar(){
+  try{
+    var n=trSelIdx().length,b=el('trashSelBar');if(!b)return;
+    b.hidden=!trashArr().length;
+    el('trashCnt').textContent='Выбрано: '+n;
+    el('trashRestore').textContent=n?('Вернуть ('+n+')'):'Вернуть в «Входящие»';
+    el('trashDel').textContent=n?('Удалить навсегда ('+n+')'):'Удалить навсегда';
+    el('trashRestore').disabled=!(n>0); el('trashDel').disabled=!(n>0);
+  }catch(e){}
+}
+function trashRender(){
+  var L=el('trashList');if(!L)return;
+  var arr=trashArr();
+  el('trashNote').textContent=arr.length?('Удалённых дел: '+arr.length+'. Просмотри и нажми «Вернуть» или «Удалить навсегда».'):'Корзина пуста — сюда попадает всё, что ты удаляешь, пока не удалишь навсегда.';
+  if(!arr.length){L.innerHTML='<div class="rbdrop">Пусто</div>';trSelBar();return;}
+  var h='';
+  arr.forEach(function(t,i){
+    h+='<div class="rbrow'+(TRSEL[i]?' sel':'')+'" data-tri="'+i+'"><span class="rbnum">'+(i+1)+'</span><span class="rbtxt">'+esc(t)+'</span></div>';
+  });
+  L.innerHTML=h;
+  trSelBar();
+}
+function trashOpen(){trashRender();el('trashOvl').hidden=false;}
+function trashRestore(){
+  var ids=trSelIdx();if(!ids.length){toast('Ничего не выбрано');return;}
+  var arr=trashArr(),q=rbQueue();
+  for(var k=ids.length-1;k>=0;k--){var t=arr[ids[k]];if(t!==undefined){q.push(t);arr.splice(ids[k],1);}}
+  TRSEL={};TRSEL_LAST=null;
+  save();trashRender();rbRender();trashCountUI();toast('Вернула в «Входящие»: '+ids.length);
+}
+function trashDelForever(){
+  var ids=trSelIdx();if(!ids.length){toast('Ничего не выбрано');return;}
+  if(!confirm('Удалить навсегда выбранные дела ('+ids.length+')? Вернуть будет нельзя.'))return;
+  var arr=trashArr();
+  for(var k=ids.length-1;k>=0;k--)arr.splice(ids[k],1);
+  TRSEL={};TRSEL_LAST=null;
+  save();trashRender();trashCountUI();toast('Удалено навсегда');
+}
 /* ---------- сохранение дел ---------- */
 function fmtRuDate(d){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?(m[3]+'.'+m[2]+'.'+m[1]):(d||'');}
 function rbGroups(){
@@ -1738,8 +1799,11 @@ function rbSaveGo(){
 }
 /* ---------- статистика разбора ---------- */
 function statsObj(){ if(!store.stats)store.stats={added:0,deleted:0,delLog:[]}; if(!store.stats.delLog)store.stats.delLog=[]; return store.stats; }
-function statLogDel(t){ statsObj().delLog.push(t); }
-function statLogUndel(t){ var l=statsObj().delLog; var i=l.lastIndexOf(t); if(i>=0)l.splice(i,1); }
+function trashArr(){ if(!store.trash)store.trash=[]; return store.trash; }
+function trashCountUI(){ try{var b=el('trashBtn');if(b)b.textContent='Корзина ('+trashArr().length+')';}catch(e){} }
+function statLogDel(t){ statsObj().delLog.push(t); if(t)trashArr().push(t); trashCountUI(); }
+function statLogUndel(t){ var l=statsObj().delLog; var i=l.lastIndexOf(t); if(i>=0)l.splice(i,1);
+  var a=trashArr(); var j=a.lastIndexOf(t); if(j>=0)a.splice(j,1); trashCountUI(); }
 function statData(){
   var st=statsObj();
   var q=rbQueue(),y=store.sortYes||[],n=store.sortNo||[],h=store.sortHot||[],a=store.sortAct||[],dd=store.sortDo||[],tt=store.sortThink||[],rr=store.sortRef||[];
@@ -1863,7 +1927,7 @@ function actAnswer(yes){
 function actBind(){
   el('actYes').onclick=function(){actAnswer(true);};
   el('actNo').onclick=function(){actAnswer(false);};
-  el('actClose').onclick=function(){el('actOvl').hidden=true;el('statOvl').hidden=true;el('pieOvl').hidden=true;el('yogOvl').hidden=true;el('doOvl').hidden=true;el('thinkOvl').hidden=true;el('spravOvl').hidden=true;};
+  el('actClose').onclick=function(){el('actOvl').hidden=true;el('statOvl').hidden=true;el('pieOvl').hidden=true;el('trashOvl').hidden=true;el('yogOvl').hidden=true;el('doOvl').hidden=true;el('thinkOvl').hidden=true;el('spravOvl').hidden=true;};
 }
 /* ---------- вторая сортировка: «Срочно? Давит? Горит?» для дел с датой ---------- */
 var HOTQ=[],HOTP=0;
@@ -2911,7 +2975,7 @@ function lockShow(mode){
       try{
         KEY=await deriveKey(a,b642buf(lk.salt),lk.iter||200000);
         var obj=await decStore(KEY,{iv:lk.iv,ct:lk.ct});
-        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.sortDo=obj.sortDo||[];store.sortThink=obj.sortThink||[];store.sortRef=obj.sortRef||[];store.stats=obj.stats||{added:0,deleted:0};store.calDates=obj.calDates||{};store.rbUndo=obj.rbUndo||[];store.ui=obj.ui||{};cleanTodoLists();
+        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.sortDo=obj.sortDo||[];store.sortThink=obj.sortThink||[];store.sortRef=obj.sortRef||[];store.trash=obj.trash||[];store.stats=obj.stats||{added:0,deleted:0};store.calDates=obj.calDates||{};store.rbUndo=obj.rbUndo||[];store.ui=obj.ui||{};cleanTodoLists();
         unlockUI();
       }catch(e){KEY=null;el('lockErr').textContent='Неверный пароль';}
     };
@@ -3021,11 +3085,24 @@ document.addEventListener('DOMContentLoaded',function(){
   hotBind();
   actBind();
   el('statBtn').onclick=function(){statOpen();};
-  el('pieClose').onclick=function(){el('pieOvl').hidden=true;};
+  el('pieClose').onclick=function(){el('pieOvl').hidden=true;el('trashOvl').hidden=true;};
   el('projList').addEventListener('click',function(e){if(e.target.closest('#pieBtn')){pieOpen();}},true);
   el('saveBtn').onclick=function(){el('saveMenu').hidden=!el('saveMenu').hidden;};
+  el('trashBtn').onclick=function(){trashOpen();};
+  el('trashClose').onclick=function(){el('trashOvl').hidden=true;};
+  el('trashSelAll').onclick=function(){var a=trashArr();TRSEL={};a.forEach(function(_,i){TRSEL[i]=1;});trashRender();};
+  el('trashSelNone').onclick=function(){TRSEL={};TRSEL_LAST=null;trashRender();};
+  el('trashRestore').onclick=function(){trashRestore();};
+  el('trashDel').onclick=function(){trashDelForever();};
+  el('trashList').addEventListener('click',function(e){
+    var row=e.target.closest('.rbrow');if(!row)return;
+    var idx=+row.getAttribute('data-tri');
+    if(e.shiftKey&&TRSEL_LAST!=null){var a=Math.min(TRSEL_LAST,idx),b=Math.max(TRSEL_LAST,idx);for(var k=a;k<=b;k++)TRSEL[k]=1;}
+    else{if(TRSEL[idx])delete TRSEL[idx];else TRSEL[idx]=1;TRSEL_LAST=idx;}
+    trashRender();
+  });
   el('svGo').onclick=function(){rbSaveGo();};
-  el('statClose').onclick=function(){el('statOvl').hidden=true;el('pieOvl').hidden=true;el('yogOvl').hidden=true;el('doOvl').hidden=true;el('thinkOvl').hidden=true;el('spravOvl').hidden=true;};
+  el('statClose').onclick=function(){el('statOvl').hidden=true;el('pieOvl').hidden=true;el('trashOvl').hidden=true;el('yogOvl').hidden=true;el('doOvl').hidden=true;el('thinkOvl').hidden=true;el('spravOvl').hidden=true;};
   el('statXls').onclick=function(){statExcel();};
   el('focusBtn').onclick=function(){store.ui=store.ui||{};store.ui.focusView=!store.ui.focusView;save();renderProjects();};
   todoBind();
@@ -3116,7 +3193,7 @@ document.addEventListener('DOMContentLoaded',function(){
     setTimeout(function(){location.replace(location.pathname+'?u='+Date.now());},300);
   };
   el('ovl').addEventListener('click',function(e){if(e.target===this)closeDlg();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;el('hotOvl').hidden=true;el('actOvl').hidden=true;el('statOvl').hidden=true;el('pieOvl').hidden=true;el('yogOvl').hidden=true;el('doOvl').hidden=true;el('thinkOvl').hidden=true;el('spravOvl').hidden=true;el('fireOvl').hidden=true;el('calOvl').hidden=true;el('nodOvl').hidden=true;}catch(err){}}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;el('hotOvl').hidden=true;el('actOvl').hidden=true;el('statOvl').hidden=true;el('pieOvl').hidden=true;el('trashOvl').hidden=true;el('yogOvl').hidden=true;el('doOvl').hidden=true;el('thinkOvl').hidden=true;el('spravOvl').hidden=true;el('fireOvl').hidden=true;el('calOvl').hidden=true;el('nodOvl').hidden=true;}catch(err){}}});
   var bs=document.querySelectorAll('nav.tabs button');
   for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){setTab(this.getAttribute('data-tab'));});
 
@@ -3156,7 +3233,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(e.key!==LOCKKEY||!KEY)return;
     var lk=lockData();if(!lk||!lk.ct)return;
     decStore(KEY,{iv:lk.iv,ct:lk.ct}).then(function(obj){
-      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.sortDo=obj.sortDo||[];store.sortThink=obj.sortThink||[];store.sortRef=obj.sortRef||[];store.stats=obj.stats||{added:0,deleted:0};store.calDates=obj.calDates||{};store.ui=obj.ui||{};
+      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.sortDo=obj.sortDo||[];store.sortThink=obj.sortThink||[];store.sortRef=obj.sortRef||[];store.trash=obj.trash||[];store.stats=obj.stats||{added:0,deleted:0};store.calDates=obj.calDates||{};store.ui=obj.ui||{};
       renderProjects();renderGantt();renderArticles();renderTodos();
     }).catch(function(){});
   });
