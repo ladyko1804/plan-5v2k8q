@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v135 -->
+<!-- версия v136 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -293,7 +293,7 @@ body.fs #fsExit{display:flex}
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v135</span>
+      <span class="ver" id="ver">v136</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -420,7 +420,7 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 85px))}
 #tab-sorting .arrowimg{position:absolute;pointer-events:none;z-index:4;height:calc(var(--sch) * 0.13165);width:auto}
 #tab-sorting .arrowL,#tab-sorting .arrowR{height:0;border-top:2px solid #2e3a4a;transform-origin:0 50%;width:auto}
 #tab-sorting .arrowL::after,#tab-sorting .arrowR::after{content:'';position:absolute;right:-1px;top:-7px;border-left:13px solid #2e3a4a;border-top:6px solid transparent;border-bottom:6px solid transparent}
-#tab-sorting .piei{position:absolute;right:calc(50% - var(--sx) - var(--sch) * 0.21909);top:calc(var(--sch) * 0.90);height:calc(var(--sch) * 0.10);width:auto;pointer-events:none;z-index:3}
+#tab-sorting .piei{position:absolute;right:calc(50% - var(--sx) - var(--sch) * 0.21909);top:calc(var(--sch) * 0.82);height:calc(var(--sch) * 0.18);width:auto;pointer-events:none;z-index:3}
 #tab-sorting .arrowR{left:calc(50% + var(--sch) * 0.214 + 12px);top:calc(var(--sch) * 0.12025 - 1px);width:calc(var(--sx) - var(--sch) * 0.214 - 24px);transform:none}
 #tab-sorting .arrowL{left:calc(50% - var(--sch) * 0.214 - 12px);top:calc(var(--sch) * 0.12025 - 1px);width:calc(var(--sx) - var(--sch) * 0.214 - 24px);transform:rotate(180deg)}
 #tab-sorting .arrowD{left:calc(50% + var(--sx) + var(--sch) * 0.12025);top:calc(var(--sch) * 0.332);height:calc(var(--sch) * 0.09);transform:translate(-50%,-50%)}
@@ -462,7 +462,7 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 85px))}
   #tab-sorting .arrowDT{top:65.6vw}
   #tab-sorting .arrowYD{top:28.05vw;left:calc(50% - 16.25vw);transform:translate(-50%,-50%) rotate(-30deg)}
   #tab-sorting .arrowYS{top:65.6vw;left:calc(50% - 16.25vw);transform:translate(-50%,-50%) rotate(-30deg)}
-  #tab-sorting .piei{top:calc(93.65vw - 8vw);height:8vw}
+  #tab-sorting .piei{top:calc(93.65vw - 14vw);height:14vw}
   #tab-sorting .cap{font-size:8px;white-space:normal;line-height:1.05;margin-top:2px}
   #tab-sorting .sbtns{gap:2px;bottom:2px}
   #tab-sorting .sbtns .btn{font-size:7px;padding:2px 4px;box-shadow:none;white-space:nowrap;line-height:1.1}
@@ -838,7 +838,7 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 85px))}
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='135';
+var VER='136';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
