@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v116 -->
+<!-- версия v117 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -293,7 +293,7 @@ body.fs #fsExit{display:flex}
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v116</span>
+      <span class="ver" id="ver">v117</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -335,6 +335,7 @@ body.fs #fsExit{display:flex}
     <img src="arrow_side.png?v=1" alt="" class="arrowimg arrowL" aria-hidden="true">
     <img src="arrow_side.png?v=1" alt="" class="arrowimg arrowR" aria-hidden="true">
     <img src="arrow_down.png?v=1" alt="" class="arrowimg arrowD" aria-hidden="true">
+    <img src="pieicon.png?v=1" alt="" class="piei" aria-hidden="true">
     <div class="calwrap">
       <img src="calendar.jpg?v=1" alt="календарь" id="calImg" class="calimg" style="cursor:pointer">
       <div class="sbtns">
@@ -424,6 +425,7 @@ body.fs #fsExit{display:flex}
 #tab-sorting .calwrap{position:absolute;top:0;left:calc(50% + 25vw);width:calc(33vw * 413 / 735);min-width:calc(280px * 413 / 735)}
 #tab-sorting .calimg{display:block;width:100%;height:auto}
 #tab-sorting .arrowimg{position:absolute;pointer-events:none;z-index:4;height:auto}
+#tab-sorting .piei{position:absolute;right:calc(50% - 41.9vw);top:calc(69.65vw - 32px);height:32px;width:auto;pointer-events:none;z-index:3}
 #tab-sorting .arrowR{left:calc(50% + 20.75vw);top:50%;width:11vw;min-width:90px;transform:translate(-50%,-50%) scaleX(-1)}
 #tab-sorting .arrowL{left:calc(50% - 20.75vw);top:50%;width:11vw;min-width:90px;transform:translate(-50%,-50%)}
 #tab-sorting .arrowD{left:calc(50% + 34.27vw);top:calc(22.05vw);height:8vw;min-height:70px;width:auto;transform:translate(-50%,-50%)}
@@ -443,6 +445,7 @@ body.fs #fsExit{display:flex}
   #tab-sorting .arrowYD{top:28.05vw;left:calc(50% - 16.25vw);transform:translate(-50%,-50%) rotate(210deg)}
   #tab-sorting .arrowYS{top:65.6vw;left:calc(50% - 16.25vw);transform:translate(-50%,-50%) rotate(210deg)}
   .statbar{margin-top:calc(94vw + 20px)}
+  #tab-sorting .piei{top:calc(93.65vw - 15px);height:15px}
   #tab-sorting .simg{min-width:0}
   #tab-sorting .calwrap{min-width:0}
   #tab-sorting .arrowR,#tab-sorting .arrowL{min-width:0}
@@ -823,7 +826,7 @@ body.fs #fsExit{display:flex}
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='116';
+var VER='117';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
