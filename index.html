@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v123 -->
+<!-- версия v124 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -293,7 +293,7 @@ body.fs #fsExit{display:flex}
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v123</span>
+      <span class="ver" id="ver">v124</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -397,7 +397,7 @@ body.fs #fsExit{display:flex}
 <style>
 #tab-sorting{padding-top:0}
 #tab-sorting .swrap{position:relative;width:100%;height:40vw}
-.statbar{display:flex;justify-content:center;gap:10px;margin-top:18px}
+.statbar{display:flex;justify-content:center;gap:10px;margin-top:28px}
 .savemenu{max-width:320px;margin:12px auto 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:8px}
 .savemenu[hidden]{display:none}
 .svt{font-size:13px;color:var(--muted);margin-bottom:2px}
@@ -458,10 +458,11 @@ body.fs #fsExit{display:flex}
   #tab-sorting .arrowDT{top:65.6vw}
   #tab-sorting .arrowYD{top:28.05vw;left:calc(50% - 16.25vw);transform:translate(-50%,-50%) rotate(-30deg)}
   #tab-sorting .arrowYS{top:65.6vw;left:calc(50% - 16.25vw);transform:translate(-50%,-50%) rotate(-30deg)}
-  #tab-sorting .piei{top:calc(93.65vw - 5vw);height:5vw}
+  #tab-sorting .piei{top:calc(93.65vw - 8vw);height:8vw}
   #tab-sorting .cap{font-size:8px;white-space:normal;line-height:1.05;margin-top:2px}
   #tab-sorting .sbtns{gap:2px;bottom:2px}
   #tab-sorting .sbtns .btn{font-size:7px;padding:2px 4px;box-shadow:none;white-space:nowrap;line-height:1.1}
+  .statbar{margin-top:44px}
 }
 #tab-sorting .sbtns{position:absolute;left:0;right:0;bottom:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 #tab-sorting .sbtns .btn{box-shadow:0 2px 8px rgba(0,0,0,.18)}
@@ -833,7 +834,7 @@ body.fs #fsExit{display:flex}
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='123';
+var VER='124';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
