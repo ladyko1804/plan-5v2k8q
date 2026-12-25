@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v97 -->
+<!-- версия v98 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -275,7 +275,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v97</span>
+      <span class="ver" id="ver">v98</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -473,6 +473,13 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
         <label class="btn" style="cursor:pointer">Добавить из файла<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
       </div>
       <div class="tagline" style="margin-top:10px">Данные зашифрованы паролем и хранятся только в этом браузере, на этом компьютере. Файл копии тоже зашифрован — без пароля его не прочитать.</div>
+    </div>
+    <div class="fld"><label>Яндекс.Диск</label>
+      <div class="tagline" id="ydStat" style="margin-bottom:8px"></div>
+      <div class="row" id="ydTokRow">
+        <input id="ydTokInput" type="text" placeholder="Вставь токен Диска (только если ещё не подключён)" style="flex:1;min-width:220px" autocomplete="off" spellcheck="false">
+        <button class="btn small" id="ydTokSave">Сохранить токен</button>
+      </div>
     </div>
     <div class="fld"><label>Опасное</label>
       <button class="btn small" id="btnPass">Сменить пароль</button>
@@ -752,7 +759,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='97';
+var VER='98';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -821,6 +828,7 @@ function setTab(name){
   if(name==='gantt')renderGantt();
   if(name==='todo')renderTodos();
   if(name==='articles')renderArticles();
+  if(name==='data')ydStatRender();
 }
 
 /* ---------- проекты ---------- */
@@ -2748,6 +2756,16 @@ function mergeIncoming(obj){
 }
 /* ---------- копии ---------- */
 function ydToken(){try{return localStorage.getItem('ya_disk_token')||''}catch(e){return ''}}
+function ydStatRender(){
+  try{
+    var has=!!ydToken();
+    var st=el('ydStat'),row=el('ydTokRow');
+    if(st)st.innerHTML=has
+      ?'<span style="color:#3f7a4f">✓ Подключён.</span> Копия уходит на Диск в папку «МойАгент_бэкап / Копии данных приложений».'
+      :'Токен Диска в этом браузере не найден. Обычно он уже есть, если ты заходила в DofaMin или Копилку на этом устройстве; если нет — вставь токен в поле.';
+    if(row)row.style.display=has?'none':'';
+  }catch(e){}
+}
 function backupName(){var d=new Date();return 'KozaNostra_'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'_'+pad(d.getHours())+'-'+pad(d.getMinutes())+'.json';}
 function backupJson(){var lk=lockData()||{};return JSON.stringify({app:'Koza Nostra',enc:1,ver:VER,date:todayS(),iter:lk.iter,salt:lk.salt,iv:lk.iv,ct:lk.ct},null,1);}
 function exportCopy(){save();Promise.resolve(_saving).then(function(){downloadFile(new Blob([backupJson()],{type:'application/json'}),backupName());});}
@@ -2922,6 +2940,13 @@ document.addEventListener('DOMContentLoaded',function(){
   el('btnExport').onclick=exportCopy;
   el('btnPass').onclick=changePassDlg;
   el('btnDisk').onclick=saveToDisk;
+  el('ydTokSave').onclick=function(){
+    var v=(el('ydTokInput').value||'').trim();
+    if(!v){toast('Поле пустое');return;}
+    try{localStorage.setItem('ya_disk_token',v);}catch(e){}
+    el('ydTokInput').value='';
+    ydStatRender();toast('Токен сохранён');
+  };
   el('btnBackup').onclick=saveToDisk;
   el('fileImport').onchange=function(e){
     var f=e.target.files[0];if(!f)return;var r=new FileReader();
