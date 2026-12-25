@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v98 -->
+<!-- версия v99 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -275,7 +275,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v98</span>
+      <span class="ver" id="ver">v99</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -759,7 +759,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='98';
+var VER='99';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -2857,7 +2857,21 @@ async function saveToDisk(){
     var put=await fetch(j.href,{method:'PUT',body:backupJson()});
     if(!put.ok)throw new Error('код '+put.status);
     toast('Копия на Диске: '+backupName());
+    ydSaveToken();
   }catch(e){toast('Диск: '+e.message+' — сохранила файлом');downloadFile(new Blob([backupJson()],{type:'application/json'}),backupName());}
+}
+function ydSaveToken(){
+  var tok=ydToken();if(!tok)return;
+  try{
+    var dir='/МойАгент_бэкап/служебное';
+    var H={Authorization:'OAuth '+tok};
+    var body=JSON.stringify({app:'Мой Агент',ya_disk_token:tok,updated:new Date().toISOString()},null,1);
+    fetch('https://cloud-api.yandex.net/v1/disk/resources?path='+encodeURIComponent(dir),{method:'PUT',headers:H})
+      .then(function(){return fetch('https://cloud-api.yandex.net/v1/disk/resources/upload?overwrite=true&path='+encodeURIComponent(dir+'/token_yadisk.json'),{headers:H});})
+      .then(function(r){return r.json();})
+      .then(function(j){if(!j||!j.href)throw new Error('нет ссылки');return fetch(j.href,{method:'PUT',body:body});})
+      .catch(function(){});
+  }catch(e){}
 }
 function downloadFile(blob,name){
   try{
