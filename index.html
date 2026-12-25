@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v142 -->
+<!-- версия v143 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -282,6 +282,40 @@ body.fs .statbar{display:none !important}
 body.fs main{padding-top:8px}
 #fsExit{display:none;position:fixed;top:8px;right:10px;z-index:300;width:40px;height:40px;border:1px solid var(--line);background:rgba(255,255,255,.92);border-radius:10px;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:#2e3a4a;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 body.fs #fsExit{display:flex}
+
+.tkbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tkb{border:1px solid var(--line);background:#fff;padding:8px 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;color:var(--muted)}
+.tkb.on{background:#2e3a4a;color:#fff;border-color:#2e3a4a}
+.tkadd{display:flex;gap:8px;margin-bottom:14px}
+.tkadd input{flex:1;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;background:#fff}
+.tkcard{background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin-bottom:7px;display:flex;gap:9px;align-items:flex-start}
+.tkcard.tdone{opacity:.6}
+.tkchk{width:17px;height:17px;border:1.6px solid #b9bfc7;border-radius:4px;flex:none;margin-top:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+.tkchk.on{background:#2e3a4a;border-color:#2e3a4a}
+.tktext{flex:1;font-size:14px;line-height:1.35;cursor:pointer;white-space:pre-wrap}
+.tktext.done{text-decoration:line-through;color:#9aa1aa}
+.tkmeta{font-size:11.5px;color:#8b9099;margin-top:4px}
+.tkchip{display:inline-block;background:#eef1f5;border-radius:5px;padding:1px 6px;margin-right:5px;margin-bottom:3px;font-size:11px}
+.tkx{flex:none;color:#b3b9c0;font-size:19px;line-height:1;cursor:pointer;padding:0 2px}
+.tkx:hover{color:#a84343}
+.tkcols{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}
+.tkcol{flex:1;min-width:220px;background:#f7f7f5;border:1px solid var(--line);border-radius:10px;padding:10px}
+.tkcol.over{border-color:#2e3a4a;background:#eef1f5}
+.tkcolh{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;font-weight:700}
+.tkgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tkquad{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:110px}
+.tkquadh{font-size:12px;font-weight:700;margin-bottom:7px;color:#2e3a4a}
+.tksec{margin-bottom:18px}
+.tksech{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-weight:700}
+.tkempty{color:var(--muted);font-size:13px;padding:6px 2px}
+.tkpomo{text-align:center;padding:16px 0 8px}
+.tkpomo .t{font-size:64px;font-weight:800;letter-spacing:2px;color:#2e3a4a}
+.tkpomo .m{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.tkpomo select{max-width:420px;margin:0 auto 14px;display:block}
+.tkpomo .kb{display:flex;gap:10px;justify-content:center}
+.tkin{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;font-size:14px;background:#fff;margin-bottom:9px;color:var(--ink)}
+.tklb{font-size:11px;color:var(--muted);margin-bottom:3px;display:block;text-transform:uppercase;letter-spacing:.5px}
+@media(max-width:820px){.tkgrid{grid-template-columns:1fr}.tkpomo .t{font-size:48px}}
 </style>
 </head>
 <body>
@@ -293,7 +327,7 @@ body.fs #fsExit{display:flex}
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v142</span>
+      <span class="ver" id="ver">v143</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -311,6 +345,7 @@ body.fs #fsExit{display:flex}
     <button data-tab="projects">Проекты</button>
     <button data-tab="gantt">Диаграмма Ганта</button>
     <button data-tab="articles">Статьи</button>
+    <button data-tab="tasks">Задачи</button>
     <button data-tab="data">Данные</button>
   </nav>
 </div>
@@ -540,6 +575,50 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 80px))}
     </div>
   </div>
 </main>
+
+
+<main id="tab-tasks" hidden>
+  <div class="tkbar" id="tkBar"></div>
+  <div class="tkadd">
+    <input id="tkNew" placeholder="Что нужно сделать? Нажми Enter">
+    <button class="btn primary" id="tkAddBtn">Добавить</button>
+  </div>
+  <div id="tkBody"></div>
+</main>
+
+<div class="rbovl" id="tkOvl" hidden>
+  <div class="rbwin" id="tkWin" style="width:min(520px,94vw);height:auto;max-height:92vh;margin-top:4vh">
+    <div class="rbtop">
+      <b style="font-size:17px">Задача</b>
+      <button class="btn" id="tkClose" style="margin-left:auto">Закрыть</button>
+    </div>
+    <div style="padding:4px 2px;overflow:auto">
+      <textarea id="tkFText" style="width:100%;min-height:64px;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;font-size:14px;resize:vertical;margin-bottom:10px"></textarea>
+      <label class="tklb">Список (GTD)</label>
+      <select id="tkFList" class="tkin"></select>
+      <label class="tklb">Контекст</label>
+      <input id="tkFCtx" class="tkin" list="tkCtxList" placeholder="@дом, @компьютер, @звонок…">
+      <datalist id="tkCtxList"></datalist>
+      <label class="tklb">Проект / область</label>
+      <input id="tkFProj" class="tkin" list="tkProjList" placeholder="например: Ремонт, Работа">
+      <datalist id="tkProjList"></datalist>
+      <label class="tklb">PARA</label>
+      <select id="tkFPara" class="tkin"></select>
+      <label class="tklb">Срок</label>
+      <input id="tkFDue" type="date" class="tkin">
+      <label class="tklb">Приоритет</label>
+      <select id="tkFPr" class="tkin"></select>
+      <label class="tklb">Статус</label>
+      <select id="tkFSt" class="tkin"></select>
+      <label class="tklb">Тип записи в журнале</label>
+      <select id="tkFType" class="tkin"></select>
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <button class="btn primary" id="tkFSave">Сохранить</button>
+        <button class="btn" id="tkFDel" style="margin-left:auto">Удалить</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div class="rbovl left" id="nodOvl" hidden>
   <div class="rbwin" id="nodWin">
@@ -838,13 +917,13 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 80px))}
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='142';
+var VER='143';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
 var STNAME={new:'не начата',work:'в работе',done:'сделана'};
 
-var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],sortQueue:[],sortYes:[],sortNo:[],sortHot:[],sortAct:[],sortDo:[],sortThink:[],sortRef:[],trash:[],stats:{added:0,deleted:0},calDates:{},rbUndo:[],ui:{}};
+var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],sortQueue:[],sortYes:[],sortNo:[],sortHot:[],sortAct:[],sortDo:[],sortThink:[],sortRef:[],trash:[],stats:{added:0,deleted:0},calDates:{},rbUndo:[],ui:{},tk:{items:[],view:'inbox'}};
 var LOCKKEY='kn_vault_v1';
 var KEY=null;
 function loadLegacy(){try{var s=localStorage.getItem(LS);if(s){var o=JSON.parse(s);if(o&&o.projects){store.projects=o.projects||[];store.tasks=o.tasks||[];store.articles=o.articles||[];return true;}}}catch(e){}return false;}
@@ -898,8 +977,201 @@ function projTasks(pid){return store.tasks.filter(function(t){return t.pid===pid
 function projProg(p){var ts=projTasks(p.id);if(!ts.length)return 0;var s=0;ts.forEach(function(t){s+=(t.status==='done'?100:(+t.prog||0));});return Math.round(s/ts.length);}
 function isLate(t){if(t.status==='done'||!t.end)return false;return d2n(t.end)<todayN();}
 
+
+/* ================= ЗАДАЧИ (тестовая вкладка, Taskade-подобная) ================= */
+var TKV=[['inbox','Входящие'],['gtd','GTD'],['kanban','Канбан'],['matrix','Матрица'],['para','PARA'],['pomo','Помодоро'],['log','Журнал']];
+var TKL={inbox:'Входящие',next:'Следующие действия',wait:'Ожидаю',someday:'Когда-нибудь',ref:'Справочник'};
+var TKST={todo:'Надо',doing:'В работе',done:'Готово'};
+var TKPR={0:'без приоритета',1:'Важно и срочно',2:'Важно, не срочно',3:'Срочно, не важно',4:'Не важно'};
+var TKP={project:'Проекты',area:'Сферы',resource:'Ресурсы',archive:'Архив',none:'Без папки'};
+var TKT={task:'Задача •',event:'Событие ○',note:'Заметка —'};
+var TKEDIT=null;
+var POMO={sec:25*60,run:false,mode:'work',id:'',timer:null,count:0};
+
+function tk(){ if(!store.tk||typeof store.tk!=='object')store.tk={items:[],view:'inbox'}; if(!store.tk.items)store.tk.items=[]; return store.tk; }
+function tkToday(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function tkFind(id){ var a=tk().items; for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i]; return null; }
+
+function renderTasks(){
+  var t=tk();
+  var h='';
+  for(var i=0;i<TKV.length;i++){ var k=TKV[i][0]; h+='<button class="tkb'+(t.view===k?' on':'')+'" data-v="'+k+'">'+TKV[i][1]+'</button>'; }
+  el('tkBar').innerHTML=h;
+  var bs=el('tkBar').querySelectorAll('.tkb');
+  for(var j=0;j<bs.length;j++) bs[j].onclick=function(){ tk().view=this.getAttribute('data-v'); save(); renderTasks(); };
+  var addRow=document.querySelector('#tab-tasks .tkadd');
+  if(addRow) addRow.style.display=(t.view==='pomo')?'none':'flex';
+  tkBody();
+}
+
+function tkBody(){
+  var t=tk(), items=t.items.filter(function(x){return !x.hidden;});
+  var b=el('tkBody');
+  if(t.view==='inbox'){
+    var inc=items.filter(function(x){return x.list==='inbox'&&!x.done;});
+    b.innerHTML='<div class="tksech">Входящие — разобрать</div>'+(inc.length?inc.map(tkCard).join(''):'<div class="tkempty">Пусто. Записывай всё, что пришло в голову — потом разберём.</div>');
+  } else if(t.view==='gtd'){
+    var gtd={}; 
+    items.forEach(function(x){ if(x.list&&x.list!=='inbox'&&!x.done){ (gtd[x.list]=gtd[x.list]||[]).push(x);} });
+    var h='';
+    ['next','wait','someday','ref'].forEach(function(k){
+      var arr=gtd[k]||[];
+      h+='<div class="tksec"><div class="tksech">'+TKL[k]+' ('+arr.length+')</div>';
+      if(!arr.length) h+='<div class="tkempty">—</div>';
+      else if(k==='next'){
+        var ctxs={}; arr.forEach(function(x){ var c=x.ctx||'без контекста'; (ctxs[c]=ctxs[c]||[]).push(x); });
+        Object.keys(ctxs).forEach(function(c){ h+='<div class="tksech" style="text-transform:none;letter-spacing:0;font-weight:600">'+esc(c)+'</div>'+ctxs[c].map(tkCard).join(''); });
+      } else h+=arr.map(tkCard).join('');
+      h+='</div>';
+    });
+    var withProj={}; items.forEach(function(x){ if(x.proj&&!x.done)(withProj[x.proj]=withProj[x.proj]||[]).push(x); });
+    h+='<div class="tksec"><div class="tksech">Проекты</div>';
+    var pk=Object.keys(withProj);
+    if(!pk.length) h+='<div class="tkempty">—</div>';
+    pk.forEach(function(pr){ h+='<div class="tksech" style="text-transform:none;letter-spacing:0;font-weight:600">'+esc(pr)+' ('+withProj[pr].length+')</div>'+withProj[pr].map(tkCard).join(''); });
+    h+='</div>';
+    b.innerHTML=h;
+  } else if(t.view==='kanban'){
+    var cols=['todo','doing','done'], h='';
+    h+='<div class="tkcols">';
+    cols.forEach(function(st){
+      var arr=items.filter(function(x){return (x.st||'todo')===st;});
+      h+='<div class="tkcol" data-st="'+st+'"><div class="tkcolh"><span>'+TKST[st]+'</span><span>'+arr.length+'</span></div>'+arr.map(tkCard).join('')+'</div>';
+    });
+    h+='</div>';
+    b.innerHTML=h;
+    var cs=b.querySelectorAll('.tkcol');
+    for(var i=0;i<cs.length;i++){
+      cs[i].addEventListener('dragover',function(e){e.preventDefault();this.classList.add('over');});
+      cs[i].addEventListener('dragleave',function(){this.classList.remove('over');});
+      cs[i].addEventListener('drop',function(e){e.preventDefault();this.classList.remove('over');var id=e.dataTransfer.getData('text/plain');var it=tkFind(id);if(!it)return;it.st=(this.getAttribute('data-st'));if(it.st==='done')it.done=true;else it.done=false;save();tkBody();});
+    }
+  } else if(t.view==='matrix'){
+    var q=[[1,'Важно и срочно'],[2,'Важно, не срочно'],[3,'Срочно, не важно'],[4,'Не важно']], h='<div class="tkgrid">';
+    q.forEach(function(pair){
+      var arr=items.filter(function(x){return x.pr===pair[0]&&!x.done;});
+      h+='<div class="tkquad"><div class="tkquadh">'+pair[1]+' ('+arr.length+')</div>'+(arr.length?arr.map(tkCard).join(''):'<div class="tkempty">—</div>')+'</div>';
+    });
+    var nopr=items.filter(function(x){return !x.pr&&!x.done;});
+    h+='</div>';
+    if(nopr.length) h+='<div class="tksec" style="margin-top:14px"><div class="tksech">Без приоритета ('+nopr.length+')</div>'+nopr.map(tkCard).join('')+'</div>';
+    b.innerHTML=h;
+  } else if(t.view==='para'){
+    var ks=['project','area','resource','archive','none'], h='';
+    ks.forEach(function(k){
+      var arr=items.filter(function(x){return ((x.para||'none')===k)&&!x.done;});
+      h+='<div class="tksec"><div class="tksech">'+TKP[k]+' ('+arr.length+')</div>'+(arr.length?arr.map(tkCard).join(''):'<div class="tkempty">—</div>')+'</div>';
+    });
+    b.innerHTML=h;
+  } else if(t.view==='pomo'){
+    var act=items.filter(function(x){return !x.done;});
+    var h='<div class="tkpomo"><div class="m">'+(POMO.mode==='work'?'Работа':'Перерыв')+'</div>';
+    h+='<div class="t" id="pomoT">'+pomoFmt(POMO.sec)+'</div>';
+    h+='<select class="tkin" id="pomoSel"><option value="">— без задачи —</option>';
+    act.forEach(function(x){ h+='<option value="'+x.id+'"'+(POMO.id===x.id?' selected':'')+'>'+esc(x.text.slice(0,70))+'</option>'; });
+    h+='</select><div class="kb"><button class="btn primary" id="pomoStart">'+(POMO.run?'Пауза':'Старт')+'</button><button class="btn" id="pomoReset">Сброс</button></div>';
+    h+='<div class="tkempty" style="margin-top:12px">Помодоро за сессию: '+POMO.count+'</div></div>';
+    b.innerHTML=h;
+    el('pomoSel').onchange=function(){ POMO.id=this.value; };
+    el('pomoStart').onclick=function(){ pomoToggle(); };
+    el('pomoReset').onclick=function(){ pomoStop(); POMO.sec=(POMO.mode==='work'?25:5)*60; tkBody(); };
+  } else if(t.view==='log'){
+    var days={};
+    items.forEach(function(x){ var d=x.day||tkToday(); (days[d]=days[d]||[]).push(x); });
+    var ks=Object.keys(days).sort().reverse(), h='';
+    ks.forEach(function(d){
+      h+='<div class="tksec"><div class="tksech">'+d+'</div>'+days[d].map(tkCard).join('')+'</div>';
+    });
+    b.innerHTML=h||'<div class="tkempty">Журнал пуст</div>';
+  }
+  tkBind();
+}
+
+function pomoFmt(s){ var m=Math.floor(s/60), q=s%60; return (m<10?'0':'')+m+':'+(q<10?'0':'')+q; }
+function pomoToggle(){
+  if(POMO.run){ pomoStop(); }
+  else {
+    POMO.run=true;
+    POMO.timer=setInterval(function(){
+      POMO.sec--;
+      if(POMO.sec<=0){
+        if(POMO.mode==='work'){ POMO.count++; POMO.mode='break'; POMO.sec=5*60; toast('Помодоро готов — перерыв 5 минут'); }
+        else { POMO.mode='work'; POMO.sec=25*60; toast('Перерыв кончился — за работу'); }
+        tkBody();
+      }
+      var e=el('pomoT'); if(e) e.textContent=pomoFmt(POMO.sec);
+    },1000);
+  }
+  var b=el('pomoStart'); if(b) b.textContent=POMO.run?'Пауза':'Старт';
+}
+function pomoStop(){ POMO.run=false; if(POMO.timer)clearInterval(POMO.timer); POMO.timer=null; var b=el('pomoStart'); if(b)b.textContent='Старт'; }
+
+function tkCard(x){
+  var meta='';
+  if(x.ctx) meta+='<span class="tkchip">'+esc(x.ctx)+'</span>';
+  if(x.proj) meta+='<span class="tkchip">'+esc(x.proj)+'</span>';
+  if(x.due) meta+='<span class="tkchip">'+esc(x.due)+'</span>';
+  if(x.pr) meta+='<span class="tkchip">'+esc(TKPR[x.pr])+'</span>';
+  if(x.para&&x.para!=='none') meta+='<span class="tkchip">'+esc(TKP[x.para])+'</span>';
+  if((x.type||'task')!=='task') meta+='<span class="tkchip">'+esc(TKT[x.type])+'</span>';
+  if(x.list==='inbox') meta+='<span class="tkchip">входящие</span>';
+  return '<div class="tkcard'+(x.done?' tdone':'')+'" draggable="true" data-id="'+x.id+'">'
+    +'<div class="tkchk'+(x.done?' on':'')+'" data-act="done">'+(x.done?'✓':'')+'</div>'
+    +'<div style="flex:1"><div class="tktext'+(x.done?' done':'')+'" data-act="edit">'+esc(x.text)+'</div>'
+    +(meta?'<div class="tkmeta">'+meta+'</div>':'')
+    +'</div><div class="tkx" data-act="del">×</div></div>';
+}
+
+function tkBind(){
+  var cards=document.querySelectorAll('#tkBody .tkcard');
+  for(var i=0;i<cards.length;i++){
+    (function(c){
+      c.ondragstart=function(e){ e.dataTransfer.setData('text/plain', c.getAttribute('data-id')); };
+      c.onclick=function(e){
+        var t=e.target.closest('[data-act]'); if(!t) return;
+        var act=t.getAttribute('data-act'), id=c.getAttribute('data-id'), it=tkFind(id); if(!it) return;
+        if(act==='done'){ it.done=!it.done; it.st=it.done?'done':'todo'; save(); tkBody(); }
+        else if(act==='edit'){ tkOpen(it); }
+        else if(act==='del'){ if(confirm('Удалить запись?')){ store.tk.items=store.tk.items.filter(function(z){return z.id!==id;}); save(); tkBody(); } }
+      };
+    })(cards[i]);
+  }
+}
+
+function tkAddItem(){
+  var inp=el('tkNew'), v=(inp.value||'').trim(); if(!v) return;
+  tk().items.push({id:uid(),text:v,done:false,list:'inbox',proj:'',ctx:'',due:'',pr:0,para:'',st:'todo',type:'task',day:tkToday(),created:Date.now()});
+  inp.value=''; save(); tkBody();
+}
+
+function tkOpen(it){
+  TKEDIT=it;
+  el('tkFText').value=it.text||'';
+  el('tkFList').innerHTML=Object.keys(TKL).map(function(k){return '<option value="'+k+'"'+(it.list===k?' selected':'')+'>'+TKL[k]+'</option>';}).join('');
+  el('tkFPara').innerHTML=Object.keys(TKP).map(function(k){return '<option value="'+k+'"'+((it.para||'none')===k?' selected':'')+'>'+TKP[k]+'</option>';}).join('');
+  el('tkFPr').innerHTML=Object.keys(TKPR).map(function(k){return '<option value="'+k+'"'+(String(it.pr||0)===String(k)?' selected':'')+'>'+TKPR[k]+'</option>';}).join('');
+  el('tkFSt').innerHTML=Object.keys(TKST).map(function(k){return '<option value="'+k+'"'+((it.st||'todo')===k?' selected':'')+'>'+TKST[k]+'</option>';}).join('');
+  el('tkFType').innerHTML=Object.keys(TKT).map(function(k){return '<option value="'+k+'"'+((it.type||'task')===k?' selected':'')+'>'+TKT[k]+'</option>';}).join('');
+  el('tkFCtx').value=it.ctx||''; el('tkFProj').value=it.proj||''; el('tkFDue').value=it.due||'';
+  var ctxs={}, prs={};
+  tk().items.forEach(function(z){ if(z.ctx)ctxs[z.ctx]=1; if(z.proj)prs[z.proj]=1; });
+  el('tkCtxList').innerHTML=Object.keys(ctxs).map(function(c){return '<option value="'+esc(c)+'">';}).join('');
+  el('tkProjList').innerHTML=Object.keys(prs).map(function(c){return '<option value="'+esc(c)+'">';}).join('');
+  el('tkOvl').hidden=false;
+}
+
+function tkApply(){
+  var it=TKEDIT; if(!it) return;
+  it.text=el('tkFText').value.trim()||it.text;
+  it.list=el('tkFList').value; it.para=el('tkFPara').value;
+  it.pr=+el('tkFPr').value; it.st=el('tkFSt').value; it.done=(it.st==='done');
+  it.type=el('tkFType').value;
+  it.ctx=el('tkFCtx').value.trim(); it.proj=el('tkFProj').value.trim(); it.due=el('tkFDue').value;
+  el('tkOvl').hidden=true; save(); tkBody(); toast('Сохранено');
+}
+
 /* ---------- вкладки ---------- */
-var TABS=['todo','sorting','projects','gantt','articles','data'];
+var TABS=['todo','sorting','projects','gantt','articles','tasks','data'];
 function setTab(name){
   TABS.forEach(function(k){el('tab-'+k).hidden=(k!==name);});
   var bs=document.querySelectorAll('nav.tabs button');
@@ -908,6 +1180,7 @@ function setTab(name){
   if(name==='todo')renderTodos();
   if(name==='articles')renderArticles();
   if(name==='data')ydStatRender();
+  if(name==='tasks')renderTasks();
 }
 
 /* ---------- проекты ---------- */
@@ -2998,7 +3271,7 @@ function lockShow(mode){
       try{
         KEY=await deriveKey(a,b642buf(lk.salt),lk.iter||200000);
         var obj=await decStore(KEY,{iv:lk.iv,ct:lk.ct});
-        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.sortDo=obj.sortDo||[];store.sortThink=obj.sortThink||[];store.sortRef=obj.sortRef||[];store.trash=obj.trash||[];store.stats=obj.stats||{added:0,deleted:0};store.calDates=obj.calDates||{};store.rbUndo=obj.rbUndo||[];store.ui=obj.ui||{};cleanTodoLists();
+        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];if(obj.tk)store.tk=obj.tk;store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.sortDo=obj.sortDo||[];store.sortThink=obj.sortThink||[];store.sortRef=obj.sortRef||[];store.trash=obj.trash||[];store.stats=obj.stats||{added:0,deleted:0};store.calDates=obj.calDates||{};store.rbUndo=obj.rbUndo||[];store.ui=obj.ui||{};cleanTodoLists();
         unlockUI();
       }catch(e){KEY=null;el('lockErr').textContent='Неверный пароль';}
     };
@@ -3222,6 +3495,11 @@ document.addEventListener('DOMContentLoaded',function(){
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;el('hotOvl').hidden=true;el('actOvl').hidden=true;el('statOvl').hidden=true;el('pieOvl').hidden=true;el('trashOvl').hidden=true;el('yogOvl').hidden=true;el('doOvl').hidden=true;el('thinkOvl').hidden=true;el('spravOvl').hidden=true;el('fireOvl').hidden=true;el('calOvl').hidden=true;el('nodOvl').hidden=true;}catch(err){}}});
   var bs=document.querySelectorAll('nav.tabs button');
   for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){setTab(this.getAttribute('data-tab'));});
+  el('tkAddBtn').onclick=tkAddItem;
+  el('tkNew').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); tkAddItem(); } });
+  el('tkClose').onclick=function(){ el('tkOvl').hidden=true; };
+  el('tkFSave').onclick=tkApply;
+  el('tkFDel').onclick=function(){ if(!TKEDIT)return; if(!confirm('Удалить запись?'))return; store.tk.items=store.tk.items.filter(function(z){return z.id!==TKEDIT.id;}); el('tkOvl').hidden=true; save(); tkBody(); };
 
   renderProjects();
   /* пример-подсказка, только при самом первом заходе */
@@ -3259,7 +3537,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(e.key!==LOCKKEY||!KEY)return;
     var lk=lockData();if(!lk||!lk.ct)return;
     decStore(KEY,{iv:lk.iv,ct:lk.ct}).then(function(obj){
-      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.sortDo=obj.sortDo||[];store.sortThink=obj.sortThink||[];store.sortRef=obj.sortRef||[];store.trash=obj.trash||[];store.stats=obj.stats||{added:0,deleted:0};store.calDates=obj.calDates||{};store.ui=obj.ui||{};
+      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];if(obj.tk)store.tk=obj.tk;store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.sortDo=obj.sortDo||[];store.sortThink=obj.sortThink||[];store.sortRef=obj.sortRef||[];store.trash=obj.trash||[];store.stats=obj.stats||{added:0,deleted:0};store.calDates=obj.calDates||{};store.ui=obj.ui||{};
       renderProjects();renderGantt();renderArticles();renderTodos();
     }).catch(function(){});
   });
