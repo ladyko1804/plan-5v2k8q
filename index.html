@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v126 -->
+<!-- версия v130 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -293,7 +293,7 @@ body.fs #fsExit{display:flex}
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v126</span>
+      <span class="ver" id="ver">v130</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -395,8 +395,9 @@ body.fs #fsExit{display:flex}
 </main>
 
 <style>
-#tab-sorting{padding-top:0}
-#tab-sorting .swrap{position:relative;width:100%;height:40vw}
+#tab-sorting{padding-top:0;--sch:min(86vw,calc(100vh - 232px));--sx:calc(50vw - var(--sch) * 0.26)}
+body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 120px))}
+#tab-sorting .swrap{position:relative;width:100%;height:var(--sch)}
 .statbar{display:flex;justify-content:center;gap:10px;margin-top:20px}
 .savemenu{max-width:320px;margin:12px auto 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:8px}
 .savemenu[hidden]{display:none}
@@ -409,31 +410,31 @@ body.fs #fsExit{display:flex}
 .stok{color:#3f7a4f}
 .stbad{color:#a84343}
 
-#tab-sorting .cap{position:absolute;left:0;right:0;top:100%;margin-top:5px;text-align:center;font-size:11.5px;color:var(--muted);pointer-events:none;white-space:nowrap}
-#tab-sorting .simg{position:relative;width:calc(10.53vw * 735 / 413);margin:0 auto}
+#tab-sorting .cap{position:absolute;left:0;right:0;top:100%;margin-top:5px;text-align:center;font-size:12px;color:var(--muted);pointer-events:none;white-space:nowrap}
+#tab-sorting .simg{position:relative;width:calc(var(--sch) * 0.42797);margin:0 auto}
 #tab-sorting .simg>img{display:block;width:100%;height:auto}
-#tab-sorting .lwrap{position:absolute;top:0;right:calc(50% + 13.57vw);height:10.53vw}
+#tab-sorting .lwrap{position:absolute;top:0;right:calc(50% + var(--sx));height:calc(var(--sch) * 0.24051)}
 #tab-sorting .limg{display:block;height:100%;width:auto}
-#tab-sorting .calwrap{position:absolute;top:0;left:calc(50% + 13.57vw);width:10.53vw}
+#tab-sorting .calwrap{position:absolute;top:0;left:calc(50% + var(--sx));width:calc(var(--sch) * 0.24051)}
 #tab-sorting .calimg{display:block;width:100%;height:auto}
-#tab-sorting .arrowimg{position:absolute;pointer-events:none;z-index:4;height:4.2vw;width:auto}
-#tab-sorting .piei{position:absolute;right:calc(50% - 23.17vw);top:calc(40vw - 3.2vw);height:3.2vw;width:auto;pointer-events:none;z-index:3}
-#tab-sorting .arrowR{left:calc(50% + 11.47vw);top:5.27vw;transform:translate(-50%,-50%) rotate(-90deg)}
-#tab-sorting .arrowL{left:calc(50% - 11.47vw);top:5.27vw;transform:translate(-50%,-50%) rotate(90deg)}
-#tab-sorting .arrowD{left:calc(50% + 18.84vw);top:12.63vw;transform:translate(-50%,-50%)}
-#tab-sorting .arrowDL{left:calc(50% - 17.83vw);top:12.63vw;transform:translate(-50%,-50%)}
-#tab-sorting .arrowDT{left:calc(50% - 17.83vw);top:27.36vw;transform:translate(-50%,-50%)}
-#tab-sorting .arrowYD{left:calc(50% - 8.9vw);top:12.63vw;transform:translate(-50%,-50%) rotate(-13deg)}
-#tab-sorting .arrowYS{left:calc(50% - 8.9vw);top:27.36vw;transform:translate(-50%,-50%) rotate(-13deg)}
-#tab-sorting .yogawrap{position:absolute;top:14.73vw;left:calc(50% - 22.96vw);height:10.53vw}
+#tab-sorting .arrowimg{position:absolute;pointer-events:none;z-index:4;height:calc(var(--sch) * 0.13165);width:auto}
+#tab-sorting .piei{position:absolute;right:calc(50% - var(--sx) - var(--sch) * 0.21909);top:calc(var(--sch) * 0.919);height:calc(var(--sch) * 0.081);width:auto;pointer-events:none;z-index:3}
+#tab-sorting .arrowR{left:calc(50% + var(--sx)/2 + var(--sch) * 0.107);top:calc(var(--sch) * 0.12025);height:calc(min(var(--sx) - var(--sch) * 0.214,var(--sch) * 0.22));transform:translate(-50%,-50%) rotate(-90deg)}
+#tab-sorting .arrowL{left:calc(50% - var(--sx)/2 - var(--sch) * 0.107);top:calc(var(--sch) * 0.12025);height:calc(min(var(--sx) - var(--sch) * 0.214,var(--sch) * 0.22));transform:translate(-50%,-50%) rotate(90deg)}
+#tab-sorting .arrowD{left:calc(50% + var(--sx) + var(--sch) * 0.12025);top:calc(var(--sch) * 0.31013);transform:translate(-50%,-50%)}
+#tab-sorting .arrowDL{left:calc(50% - var(--sx) - var(--sch) * 0.09717);top:calc(var(--sch) * 0.31013);transform:translate(-50%,-50%)}
+#tab-sorting .arrowDT{left:calc(50% - var(--sx) - var(--sch) * 0.09717);top:calc(var(--sch) * 0.68987);transform:translate(-50%,-50%)}
+#tab-sorting .arrowYD{left:calc(50% - var(--sx)/2);top:calc(var(--sch) * 0.31013);transform:translate(-50%,-50%) rotate(-10deg)}
+#tab-sorting .arrowYS{left:calc(50% - var(--sx)/2);top:calc(var(--sch) * 0.68987);transform:translate(-50%,-50%) rotate(-10deg)}
+#tab-sorting .yogawrap{position:absolute;top:calc(var(--sch) * 0.37975);left:calc(50% - var(--sx) - var(--sch) * 0.2142);height:calc(var(--sch) * 0.24051)}
 #tab-sorting .yogawrap img{display:block;height:100%;width:auto}
-#tab-sorting .dowrap{position:absolute;top:14.73vw;left:calc(50% - 5.42vw);height:10.53vw}
+#tab-sorting .dowrap{position:absolute;top:calc(var(--sch) * 0.37975);left:calc(50% - var(--sch) * 0.12382);height:calc(var(--sch) * 0.24051)}
 #tab-sorting .dowrap img{display:block;height:100%;width:auto}
-#tab-sorting .firewrap{position:absolute;top:14.73vw;left:calc(50% + 14.51vw);height:10.53vw}
+#tab-sorting .firewrap{position:absolute;top:calc(var(--sch) * 0.37975);left:calc(50% + var(--sx) + var(--sch) * 0.0214);height:calc(var(--sch) * 0.24051)}
 #tab-sorting .firewrap img{display:block;height:100%;width:auto}
-#tab-sorting .thinkwrap{position:absolute;top:29.46vw;left:calc(50% - 24.15vw);height:10.53vw}
+#tab-sorting .thinkwrap{position:absolute;top:calc(var(--sch) * 0.75949);left:calc(50% - var(--sx) - var(--sch) * 0.24147);height:calc(var(--sch) * 0.24051)}
 #tab-sorting .thinkwrap img{display:block;height:100%;width:auto}
-#tab-sorting .spravwrap{position:absolute;top:29.46vw;left:calc(50% - 5.27vw);height:10.53vw}
+#tab-sorting .spravwrap{position:absolute;top:calc(var(--sch) * 0.75949);left:calc(50% - var(--sch) * 0.12025);height:calc(var(--sch) * 0.24051)}
 #tab-sorting .spravwrap img{display:block;height:100%;width:auto}
 @media(max-width:820px){
   #tab-sorting .swrap{height:93.65vw}
@@ -834,7 +835,7 @@ body.fs #fsExit{display:flex}
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='126';
+var VER='130';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
