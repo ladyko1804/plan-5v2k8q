@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v100 -->
+<!-- версия v101 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -243,6 +243,13 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 .lockbox button:hover{background:#222c38}
 .lockerr{color:var(--warn);font-size:13px;min-height:18px;margin-top:8px}
 @media(max-width:820px){
+  .rbovl.right,.rbovl.left{padding-left:0;justify-content:center}
+  .rbwin{width:96vw;min-width:0;max-width:96vw;height:94vh;margin-top:3vh;padding:12px 12px 10px}
+  .rbtop{flex-wrap:wrap;gap:6px}
+  .rbtop b{width:100%;margin-bottom:2px}
+  .rbtop .btn{font-size:12.5px;padding:7px 10px;margin-left:0 !important}
+  .rbselbar{flex-wrap:wrap}
+  .caldate{width:112px}
   .sph{margin-left:26px}
   .sphcol{padding-left:0}
   .piewrap{position:static;width:auto;margin-bottom:12px}
@@ -275,7 +282,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v100</span>
+      <span class="ver" id="ver">v101</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -753,7 +760,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 100px 
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='100';
+var VER='101';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
