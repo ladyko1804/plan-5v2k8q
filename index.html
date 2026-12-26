@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v146 -->
+<!-- версия v147 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -359,6 +359,9 @@ body.fs #fsExit{display:flex}
 .tkpq button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 11px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
 .tkpq button:hover{background:#fafaf9}
 .tkrule{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.45}
+.tkacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tksm{border:1px solid var(--line);background:#fff;border-radius:6px;font:inherit;font-size:11.5px;padding:3px 8px;cursor:pointer;color:var(--muted)}
+.tksm:hover{border-color:#2e3a4a;color:#1f2a37}
 </style>
 </head>
 <body>
@@ -370,7 +373,7 @@ body.fs #fsExit{display:flex}
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v146</span>
+      <span class="ver" id="ver">v147</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -388,6 +391,7 @@ body.fs #fsExit{display:flex}
     <button data-tab="projects">Проекты</button>
     <button data-tab="gantt">Диаграмма Ганта</button>
     <button data-tab="articles">Статьи</button>
+    <button data-tab="apps">Приложения</button>
     <button data-tab="tasks">Задачи</button>
     <button data-tab="data">Данные</button>
   </nav>
@@ -593,6 +597,22 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 80px))}
   </div>
   <div class="chips" id="aChips"></div>
   <div class="artlist" id="aList"></div>
+</main>
+
+<main id="tab-apps" hidden>
+  <div class="row" style="margin-bottom:14px"><button class="btn" id="apToggle">+ Добавить приложение</button></div>
+  <div class="artform" id="apForm" hidden>
+    <div class="fld"><label>Название</label><input type="text" id="apTitle" autocomplete="off" placeholder="например: Копилка"></div>
+    <div class="fld"><label>Ссылка (если есть)</label><input type="url" id="apUrl" autocomplete="off" placeholder="https://…"></div>
+    <div class="fld"><label>Описание — что это и зачем (вставь сюда)</label><textarea id="apText" placeholder="Что делает, как зайти, пароль не писать"></textarea></div>
+    <div class="fld"><label>Теги через запятую</label><input type="text" id="apTags" autocomplete="off" placeholder="например: моё, работа, сервис"></div>
+    <div class="row"><button class="btn primary" id="apSave">Сохранить приложение</button><span class="tagline" id="apHint"></span></div>
+  </div>
+  <div class="row" style="margin-bottom:12px">
+    <input type="text" id="apSearch" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Поиск по приложениям…" style="flex:1;min-width:200px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;background:#fff">
+  </div>
+  <div class="chips" id="apChips"></div>
+  <div class="artlist" id="apList"></div>
 </main>
 
 <main id="tab-data" hidden>
@@ -983,13 +1003,13 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 80px))}
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='146';
+var VER='147';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
 var STNAME={new:'не начата',work:'в работе',done:'сделана'};
 
-var store={v:1,projects:[],tasks:[],articles:[],todos:[],todoLists:[],sortQueue:[],sortYes:[],sortNo:[],sortHot:[],sortAct:[],sortDo:[],sortThink:[],sortRef:[],trash:[],stats:{added:0,deleted:0},calDates:{},rbUndo:[],ui:{},tk:{items:[],view:'inbox'}};
+var store={v:1,projects:[],tasks:[],articles:[],apps:[],todos:[],todoLists:[],sortQueue:[],sortYes:[],sortNo:[],sortHot:[],sortAct:[],sortDo:[],sortThink:[],sortRef:[],trash:[],stats:{added:0,deleted:0},calDates:{},rbUndo:[],ui:{},tk:{items:[],view:'inbox'}};
 var LOCKKEY='kn_vault_v1';
 var KEY=null;
 function loadLegacy(){try{var s=localStorage.getItem(LS);if(s){var o=JSON.parse(s);if(o&&o.projects){store.projects=o.projects||[];store.tasks=o.tasks||[];store.articles=o.articles||[];return true;}}}catch(e){}return false;}
@@ -1079,9 +1099,22 @@ function tkBody(){
     var inc=items.filter(function(x){return x.list==='inbox'&&!x.done;});
     b.innerHTML='<div class="tksech">Входящие — разобрать</div>'+(inc.length?inc.map(tkCard).join(''):'<div class="tkempty">Пусто. Записывай всё, что пришло в голову — потом разберём.</div>');
   } else if(t.view==='gtd'){
+    var inc0=items.filter(function(x){return (x.list||'inbox')==='inbox'&&!x.done;});
+    var h='<div class="tksec"><div class="tksech">Входящие — разобрать ('+inc0.length+')</div>';
+    h+='<div class="tkrule">Разбор в один клик: «Следующее действие» — конкретный шаг, который можно сделать сейчас; «Ожидаю» — ждёшь кого-то; «Когда-нибудь» — не сейчас; «Справочник» — не дело, а информация.</div>';
+    if(!inc0.length) h+='<div class="tkempty">Входящие пусты. Новое дело добавь в поле сверху — оно сначала попадёт сюда.</div>';
+    else h+=inc0.map(function(x){
+      return '<div class="tkcard" data-id="'+x.id+'"><div style="flex:1"><div class="tktext">'+esc(x.text)+'</div>'
+        +'<div class="tkacts">'
+        +'<button class="tksm" data-gtd="next" data-id="'+x.id+'">Следующее действие</button>'
+        +'<button class="tksm" data-gtd="wait" data-id="'+x.id+'">Ожидаю</button>'
+        +'<button class="tksm" data-gtd="someday" data-id="'+x.id+'">Когда-нибудь</button>'
+        +'<button class="tksm" data-gtd="ref" data-id="'+x.id+'">Справочник</button>'
+        +'</div></div></div>';
+    }).join('');
+    h+='</div>';
     var gtd={}; 
     items.forEach(function(x){ if(x.list&&x.list!=='inbox'&&!x.done){ (gtd[x.list]=gtd[x.list]||[]).push(x);} });
-    var h='';
     ['next','wait','someday','ref'].forEach(function(k){
       var arr=gtd[k]||[];
       h+='<div class="tksec"><div class="tksech">'+TKL[k]+' ('+arr.length+')</div>';
@@ -1252,6 +1285,8 @@ function tkCard(x){
 }
 
 function tkBind(){
+  var gbs=document.querySelectorAll('#tkBody [data-gtd]');
+  for(var gi=0;gi<gbs.length;gi++){ (function(g){ g.onclick=function(e){ e.stopPropagation(); var id=g.getAttribute('data-id'); var it=tkFind(id); if(!it)return; it.list=g.getAttribute('data-gtd'); if(it.list==='next'&&!it.ctx){ it.ctx=''; } save(); tkBody(); }; })(gbs[gi]); }
   var cards=document.querySelectorAll('#tkBody .tkcard');
   for(var i=0;i<cards.length;i++){
     (function(c){
@@ -1390,7 +1425,7 @@ function tkpOpen(x){
 }
 
 /* ---------- вкладки ---------- */
-var TABS=['todo','sorting','projects','gantt','articles','tasks','data'];
+var TABS=['todo','sorting','projects','gantt','articles','apps','tasks','data'];
 function setTab(name){
   TABS.forEach(function(k){el('tab-'+k).hidden=(k!==name);});
   var bs=document.querySelectorAll('nav.tabs button');
@@ -1400,6 +1435,7 @@ function setTab(name){
   if(name==='articles')renderArticles();
   if(name==='data')ydStatRender();
   if(name==='tasks')renderTasks();
+  if(name==='apps')renderApps();
 }
 
 /* ---------- проекты ---------- */
@@ -3145,6 +3181,70 @@ function renderArticles(){
   }).join('');
 }
 
+
+/* ---------- приложения ---------- */
+var apTag='';
+function renderApps(){
+  store.apps=store.apps||[];
+  var q=(el('apSearch').value||'').toLowerCase();
+  var tags={};
+  store.apps.forEach(function(a){(a.tags||[]).forEach(function(t){tags[t]=(tags[t]||0)+1;});});
+  var ch='<button class="chip'+(apTag===''?' on':'')+'" data-apchip="">все ('+store.apps.length+')</button>';
+  Object.keys(tags).sort().forEach(function(t){
+    ch+='<button class="chip'+(apTag===t?' on':'')+'" data-apchip="'+esc(t)+'">'+esc(t)+' '+tags[t]+'</button>';
+  });
+  el('apChips').innerHTML=ch;
+  var list=store.apps.filter(function(a){
+    if(apTag&&(a.tags||[]).indexOf(apTag)<0)return false;
+    if(!q)return true;
+    return ((a.title||'')+' '+(a.text||'')+' '+(a.url||'')+' '+(a.tags||[]).join(' ')).toLowerCase().indexOf(q)>=0;
+  }).sort(function(a,b){return (b.date||'')<(a.date||'')?-1:1;});
+  if(!list.length){el('apList').innerHTML='<div class="empty">'+(store.apps.length?'Ничего не найдено.':'Приложений пока нет — нажми «Добавить приложение».')+'</div>';return;}
+  el('apList').innerHTML=list.map(function(a){
+    var frm=[];
+    if(a.url)frm.push('<a href="'+esc(a.url)+'" target="_blank" rel="noopener">открыть ссылку</a>');
+    if(a.date)frm.push(fmtD(a.date));
+    return '<div class="art" data-apid="'+a.id+'">'+
+      '<h3><span class="artlink" data-apopen="'+a.id+'">'+esc(a.title||'Без названия')+'</span></h3>'+
+      '<div class="ameta">'+frm.join(' · ')+((a.tags||[]).length?' · '+esc(a.tags.join(', ')):'')+'</div>'+
+      '<div class="atext clip" contenteditable="true" data-apid2="'+a.id+'">'+(a.html?cleanHtml(a.html):esc(a.text||''))+'</div>'+
+      '<div class="row" style="margin-top:10px">'+
+        '<button class="btn small" data-apmore="'+a.id+'">Развернуть</button>'+
+        '<button class="btn small" data-apedit="'+a.id+'">Изменить</button>'+
+        '<button class="btn small danger" data-apdel="'+a.id+'">Удалить</button>'+
+      '</div></div>';
+  }).join('');
+}
+function saveAppFromEl(elA){
+  if(!elA)return;
+  var id=elA.getAttribute('data-apid2');
+  var a=null;
+  for(var i=0;i<store.apps.length;i++)if(store.apps[i].id===id)a=store.apps[i];
+  if(!a)return;
+  a.html=cleanHtml(elA.innerHTML);
+  a.text=elA.innerText.replace(/\u00a0/g,' ');
+  save();
+}
+function appForm(a){
+  a=a||{title:'',url:'',text:'',tags:[],date:todayS()};
+  openDlg('<h2>'+(a.id?'Приложение':'Новое приложение')+'</h2>'+
+    '<div class="fld"><label>Название</label><input type="text" id="mTitle" value="'+esc(a.title||'')+'"></div>'+
+    '<div class="fld"><label>Ссылка</label><input type="url" id="mUrl" value="'+esc(a.url||'')+'"></div>'+
+    '<div class="fld"><label>Описание</label><textarea id="mText" style="min-height:200px">'+esc(a.text||'')+'</textarea></div>'+
+    '<div class="fld"><label>Теги через запятую</label><input type="text" id="mTags" value="'+esc((a.tags||[]).join(', '))+'"></div>'+
+    '<div class="dlgfoot"><button class="btn" id="mCancel">Отмена</button><button class="btn primary" id="mOk">Сохранить</button></div>');
+  el('mCancel').onclick=closeDlg;
+  el('mOk').onclick=function(){
+    var tt=el('mTitle').value.trim();
+    var tags=el('mTags').value.split(',').map(function(s){return s.trim().toLowerCase();}).filter(Boolean);
+    var txt=el('mText').value;
+    if(!tt){tt=(txt||'').split('\n')[0].slice(0,80)||'Без названия';}
+    if(a.id){var x=store.apps.filter(function(z){return z.id===a.id;})[0];x.title=tt;x.url=el('mUrl').value.trim();x.text=txt;x.tags=tags;}
+    else{store.apps.unshift({id:uid(),title:tt,url:el('mUrl').value.trim(),text:txt,tags:tags,date:todayS()});}
+    save();closeDlg();renderApps();toast('Приложение сохранено');
+  };
+}
+
 /* ---------- выделение и цвет текста в статьях (как в Google Docs) ---------- */
 function cleanHtml(h){
   var doc=new DOMParser().parseFromString('<div>'+h+'</div>','text/html');
@@ -3437,6 +3537,11 @@ function mergeIncoming(obj){
     for(var q=0;q<store.articles.length;q++)if(store.articles[q].id===a.id||(store.articles[q].title===a.title&&store.articles[q].text===a.text)){dup=true;break;}
     if(!dup){if(!a.id)a.id=uid();store.articles.push(a);}
   });
+  (obj.apps||[]).forEach(function(a){
+    var dup=false;
+    for(var q=0;q<store.apps.length;q++)if(store.apps[q].id===a.id||(store.apps[q].title===a.title&&store.apps[q].text===a.text)){dup=true;break;}
+    if(!dup){if(!a.id)a.id=uid();store.apps.push(a);}
+  });
   return {added:added,upd:upd};
 }
 /* ---------- копии ---------- */
@@ -3490,7 +3595,7 @@ function lockShow(mode){
       try{
         KEY=await deriveKey(a,b642buf(lk.salt),lk.iter||200000);
         var obj=await decStore(KEY,{iv:lk.iv,ct:lk.ct});
-        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];if(obj.tk)store.tk=obj.tk;store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.sortDo=obj.sortDo||[];store.sortThink=obj.sortThink||[];store.sortRef=obj.sortRef||[];store.trash=obj.trash||[];store.stats=obj.stats||{added:0,deleted:0};store.calDates=obj.calDates||{};store.rbUndo=obj.rbUndo||[];store.ui=obj.ui||{};cleanTodoLists();
+        store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.apps=obj.apps||[];if(obj.tk)store.tk=obj.tk;store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.sortDo=obj.sortDo||[];store.sortThink=obj.sortThink||[];store.sortRef=obj.sortRef||[];store.trash=obj.trash||[];store.stats=obj.stats||{added:0,deleted:0};store.calDates=obj.calDates||{};store.rbUndo=obj.rbUndo||[];store.ui=obj.ui||{};cleanTodoLists();
         unlockUI();
       }catch(e){KEY=null;el('lockErr').textContent='Неверный пароль';}
     };
@@ -3734,6 +3839,34 @@ document.addEventListener('DOMContentLoaded',function(){
   };
     el('tkFDel').onclick=function(){ if(!TKEDIT)return; if(!confirm('Удалить запись?'))return; store.tk.items=store.tk.items.filter(function(z){return z.id!==TKEDIT.id;}); el('tkOvl').hidden=true; save(); tkBody(); };
 
+  el('apSave').onclick=function(){
+    var tt=el('apTitle').value.trim(),tx=el('apText').value.trim(),u=el('apUrl').value.trim();
+    if(!tt&&!u&&!tx){toast('Нужно название');return;}
+    if(!tt)tt=(tx||u||'').split('\n')[0].slice(0,80);
+    var tags=el('apTags').value.split(',').map(function(s){return s.trim().toLowerCase();}).filter(Boolean);
+    store.apps.unshift({id:uid(),title:tt,url:u,text:tx,tags:tags,date:todayS()});
+    save();el('apTitle').value='';el('apUrl').value='';el('apText').value='';el('apTags').value='';
+    apTag='';el('apSearch').value='';
+    try{el('apForm').hidden=true;el('apToggle').textContent='+ Добавить приложение';}catch(e){}
+    renderApps();toast('Приложение сохранено');
+  };
+  el('apToggle').onclick=function(){
+    var f=el('apForm');f.hidden=!f.hidden;
+    this.textContent=f.hidden?'+ Добавить приложение':'− Свернуть';
+    if(!f.hidden){try{el('apTitle').focus();}catch(e){}}
+  };
+  el('apSearch').addEventListener('input',renderApps);
+  el('apChips').addEventListener('click',function(e){var c=e.target.closest('[data-apchip]');if(!c)return;apTag=c.getAttribute('data-apchip');renderApps();});
+  el('apList').addEventListener('click',function(e){
+    if(e.target.closest('[data-apopen]')){var id0=e.target.closest('[data-apopen]').getAttribute('data-apopen');var a0=store.apps.filter(function(x){return x.id===id0;})[0];if(a0&&a0.url){window.open(a0.url,'_blank');}return;}
+    if(e.target.closest('[data-apmore]')){var c1=e.target.closest('[data-apmore]').parentNode.parentNode;c1.classList.toggle('open');e.target.closest('[data-apmore]').textContent=c1.classList.contains('open')?'Свернуть':'Развернуть';return;}
+    if(e.target.closest('[data-apedit]')){var id1=e.target.closest('[data-apedit]').getAttribute('data-apedit');appForm(store.apps.filter(function(x){return x.id===id1;})[0]);return;}
+    if(e.target.closest('[data-apdel]')){var id2=e.target.closest('[data-apdel]').getAttribute('data-apdel');if(confirm('Удалить приложение?')){store.apps=store.apps.filter(function(x){return x.id!==id2;});save();renderApps();}return;}
+  });
+  el('apList').addEventListener('blur',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('atext')){saveAppFromEl(e.target);}},true);
+  el('apList').addEventListener('input',function(e){
+    if(e.target&&e.target.classList&&e.target.classList.contains('atext')){clearTimeout(window.__apT);window.__apT=setTimeout(function(){saveAppFromEl(e.target);},600);}
+  });
   renderProjects();
   /* пример-подсказка, только при самом первом заходе */
   if(!store.projects.length&&!store.tasks.length&&!store.articles.length&&!localStorage.getItem(LS)){
@@ -3770,7 +3903,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(e.key!==LOCKKEY||!KEY)return;
     var lk=lockData();if(!lk||!lk.ct)return;
     decStore(KEY,{iv:lk.iv,ct:lk.ct}).then(function(obj){
-      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];if(obj.tk)store.tk=obj.tk;store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.sortDo=obj.sortDo||[];store.sortThink=obj.sortThink||[];store.sortRef=obj.sortRef||[];store.trash=obj.trash||[];store.stats=obj.stats||{added:0,deleted:0};store.calDates=obj.calDates||{};store.ui=obj.ui||{};
+      store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.apps=obj.apps||[];if(obj.tk)store.tk=obj.tk;store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.sortDo=obj.sortDo||[];store.sortThink=obj.sortThink||[];store.sortRef=obj.sortRef||[];store.trash=obj.trash||[];store.stats=obj.stats||{added:0,deleted:0};store.calDates=obj.calDates||{};store.ui=obj.ui||{};
       renderProjects();renderGantt();renderArticles();renderTodos();
     }).catch(function(){});
   });
