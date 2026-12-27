@@ -3811,9 +3811,10 @@ document.addEventListener('DOMContentLoaded',function(){
     try{if(document.exitFullscreen)document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}catch(e){}
   };
   el('btnReload').onclick=function(){
+    if(this.dataset.busy) return; this.dataset.busy='1'; try{ toast('Обновляю…'); }catch(e){}
     try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.update&&x.update();});});}catch(e){}
     try{caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}catch(e){}
-    setTimeout(function(){location.replace(location.pathname+'?u='+Date.now());},300);
+    setTimeout(function(){try{ var _u=new URL(location.href); _u.searchParams.set('u',Date.now()); location.replace(_u.toString()); }catch(e){ location.replace(location.pathname+'?u='+Date.now()); }},300);
   };
   el('ovl').addEventListener('click',function(e){if(e.target===this)closeDlg();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDlg();try{el('rbOvl').hidden=true;el('srtOvl').hidden=true;el('hotOvl').hidden=true;el('actOvl').hidden=true;el('statOvl').hidden=true;el('pieOvl').hidden=true;el('trashOvl').hidden=true;el('yogOvl').hidden=true;el('doOvl').hidden=true;el('thinkOvl').hidden=true;el('spravOvl').hidden=true;el('fireOvl').hidden=true;el('calOvl').hidden=true;el('nodOvl').hidden=true;}catch(err){}}});
