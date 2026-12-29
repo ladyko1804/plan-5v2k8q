@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v151 -->
+<!-- версия v154 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -397,7 +397,7 @@ body.fs #fsExit{display:flex}
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v151</span>
+      <span class="ver" id="ver">v154</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -1040,7 +1040,7 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 80px))}
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='151';
+var VER='154';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -1274,6 +1274,16 @@ function tkBody(){
     svg+='</svg>';
     var h='<div class="tkmapbox">'+svg+'<div class="tkmaplb">Слева — проекты, справа — контексты. Узлы — то, что связано с задачами.</div></div>';
     b.innerHTML=h;
+  } else if(t.view==='pomo'){
+    var act=items.filter(function(x){return !x.done;});
+    var sel='<select id="pomoSel" class="tkin">'+(act.length?act.map(function(x){return '<option value="'+x.id+'"'+(POMO.id===x.id?' selected':'')+'>'+esc(x.text.slice(0,60))+'</option>';}).join(''):'<option value="">— нет Задач —</option>')+'</select>';
+    b.innerHTML='<div class="tkpomo"><div class="m">'+(POMO.mode==='work'?'Работа — 25 минут':'Перерыв — 5 минут')+'</div>'
+      +'<div class="t" id="pomoT">'+pomoFmt(POMO.sec)+'</div>'+sel
+      +'<div class="kb"><button class="btn primary" id="pomoStart">'+(POMO.run?'Пауза':'Старт')+'</button><button class="btn" id="pomoReset">Сброс</button></div>'
+      +'<div class="tkempty" style="margin-top:12px">Помодоро: 25 минут работы, 5 минут перерыва. Готово помодоро: '+POMO.count+'</div></div>';
+    var psb=el('pomoStart'); if(psb) psb.onclick=pomoToggle;
+    var prb=el('pomoReset'); if(prb) prb.onclick=function(){ pomoStop(); POMO.mode='work'; POMO.sec=25*60; tkBody(); };
+    var psl=el('pomoSel'); if(psl) psl.onchange=function(){ POMO.id=this.value; };
   } else if(t.view==='log'){
     var days={};
     items.forEach(function(x){ var d=x.day||tkToday(); (days[d]=days[d]||[]).push(x); });
@@ -1644,6 +1654,8 @@ function renderProjects(){
     var ps=store.projects.filter(function(p){return p.sphere===sp.id;});
     hs+=sphereBlock(sp,ps);
   });
+  var nosp=store.projects.filter(function(p){return !p.sphere||!sphereById(p.sphere);});
+  if(nosp.length) hs+=sphereBlock({id:'none',name:'Без сферы',color:'#8b9099'},nosp);
   h+='<div class="sphcol">'+pieBtn+'<div class="piewrap">'+pieHtml()+'</div>'+hs+'</div>';
   L.innerHTML=h;
 }
@@ -3532,11 +3544,14 @@ function projForm(p){
   };}catch(e){}
   el('fCancel').onclick=closeDlg;
   el('fOk').onclick=function(){
+    var newId=null;
     var nm=el('fName').value.trim();if(!nm){toast('Нужно название');return;}
     var sph=el('fSph')?el('fSph').value:'',foc=el('fFocus')?el('fFocus').value==='1':true;
     if(p.id){var o=projById(p.id);o.name=nm;o.note=el('fNote').value.trim();o.color=col;o.start=el('fStart').value;o.due=el('fDue').value;o.status=el('fStatus').value;o.sphere=sph;o.focus=foc;}
-    else{store.projects.push({id:uid(),name:nm,note:el('fNote').value.trim(),color:col,start:el('fStart').value,due:el('fDue').value,status:el('fStatus').value,sphere:sph,focus:foc});}
-    save();closeDlg();renderProjects();renderGantt();toast('Сохранено');
+    else{newId=uid();store.projects.push({id:newId,name:nm,note:el('fNote').value.trim(),color:col,start:el('fStart').value,due:el('fDue').value,status:el('fStatus').value,sphere:sph,focus:foc});}
+    save();closeDlg();renderProjects();renderGantt();
+    if(newId){ try{ var d1=document.querySelector('#projList details.sph[data-sph="'+(sph||'none')+'"]'); if(d1)d1.open=true; var d2=document.querySelector('#projList details.pitem[data-pid="'+newId+'"]'); if(d2){d2.open=true; d2.scrollIntoView({block:'center'});} }catch(e){} }
+    toast('Сохранено');
   };
   if(el('fDel'))el('fDel').onclick=function(){
     if(!confirm('Удалить проект «'+p.name+'» вместе с задачами?'))return;
