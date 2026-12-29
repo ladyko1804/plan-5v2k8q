@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v158 -->
+<!-- версия v162 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -430,7 +430,7 @@ body.fs #fsExit{display:flex}
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v158</span>
+      <span class="ver" id="ver">v162</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -713,6 +713,14 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 80px))}
         <label class="btn" style="cursor:pointer">Добавить из файла<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
       </div>
       <div class="tagline" style="margin-top:10px">Данные зашифрованы паролем и хранятся только в этом браузере, на этом компьютере. Файл копии тоже зашифрован — без пароля его не прочитать.</div>
+    </div>
+    <div class="fld"><label>Синхронизация между устройствами (через Яндекс.Диск)</label>
+      <div class="tagline" id="syncStat" style="margin-bottom:8px"></div>
+      <div class="row">
+        <button class="btn" id="btnSyncNow">Синхронизировать сейчас</button>
+        <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="chkSync"> Автосинхронизация</label>
+      </div>
+      <div class="tagline" style="margin-top:10px">Этот компьютер — главный: при каждом сохранении копия сама уходит на Диск. На телефоне при входе сайт сам возьмёт свежую версию.</div>
     </div>
     <div class="fld"><label>Яндекс.Диск</label>
       <div class="tagline" id="ydStat" style="margin-bottom:8px"></div>
@@ -1092,7 +1100,7 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 80px))}
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='158';
+var VER='162';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -1121,6 +1129,8 @@ async function decStore(key,o){
 var _saving=null;
 function save(){
   if(!KEY)return;
+  try{localStorage.setItem('kn_mod',String(Date.now()));}catch(e){}
+  syncPushSoon();
   _saving=(_saving||Promise.resolve()).then(async function(){
     var r=await encStore(KEY);
     var lock=JSON.parse(localStorage.getItem(LOCKKEY)||'{}');
@@ -1727,7 +1737,7 @@ function setTab(name){
   if(name==='gantt')renderGantt();
   if(name==='todo')renderTodos();
   if(name==='articles')renderArticles();
-  if(name==='data')ydStatRender();
+  if(name==='data'){ydStatRender();syncStatRender();}
   if(name==='tasks')renderTasks();
   if(name==='apps')renderApps();
   if(name==='st')renderStudy();
@@ -4030,7 +4040,7 @@ function lockShow(mode){
       if(a!==b2){el('lockErr').textContent='Пароли не совпадают';return;}
       try{
         var salt=crypto.getRandomValues(new Uint8Array(16)),iter=200000;
-        KEY=await deriveKey(a,salt,iter);
+        KEY=await deriveKey(a,salt,iter);_pw=a;
         loadLegacy();
         localStorage.setItem(LOCKKEY,JSON.stringify({salt:buf2b64(salt),iter:iter,iv:'',ct:''}));
         await save();
@@ -4048,7 +4058,7 @@ function lockShow(mode){
       el('lockErr').textContent='';
       var lk=lockData();
       try{
-        KEY=await deriveKey(a,b642buf(lk.salt),lk.iter||200000);
+        KEY=await deriveKey(a,b642buf(lk.salt),lk.iter||200000);_pw=a;
         var obj=await decStore(KEY,{iv:lk.iv,ct:lk.ct});
         store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.apps=obj.apps||[];if(obj.st)store.st=obj.st;if(obj.ex)store.ex=obj.ex;if(obj.tk)store.tk=obj.tk;store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.sortDo=obj.sortDo||[];store.sortThink=obj.sortThink||[];store.sortRef=obj.sortRef||[];store.trash=obj.trash||[];store.stats=obj.stats||{added:0,deleted:0};store.calDates=obj.calDates||{};store.rbUndo=obj.rbUndo||[];store.ui=obj.ui||{};cleanTodoLists();
         unlockUI();
@@ -4063,6 +4073,8 @@ function unlockUI(){
   try{el('aSearch').value='';el('aTitle').value='';el('aUrl').value='';el('aText').value='';el('aTags').value='';}catch(e){}
   aTag='';
   renderProjects();renderGantt();renderArticles();renderTodos();try{rbRender();}catch(e){}
+  refreshAll();
+  setTimeout(function(){try{syncAuto();}catch(e){}},800);
 }
 function bootLock(){ if(lockData())lockShow('enter'); else lockShow('set'); }
 function changePassDlg(){
@@ -4081,7 +4093,7 @@ function changePassDlg(){
       await decStore(kOld,{iv:lk.iv,ct:lk.ct});
     }catch(e){toast('Текущий пароль неверный');return;}
     var salt=crypto.getRandomValues(new Uint8Array(16)),iter=200000;
-    KEY=await deriveKey(np,salt,iter);
+    KEY=await deriveKey(np,salt,iter);_pw=np;
     localStorage.setItem(LOCKKEY,JSON.stringify({salt:buf2b64(salt),iter:iter,iv:lk.iv,ct:lk.ct}));
     await save();closeDlg();toast('Пароль сменён');
   };
@@ -4104,6 +4116,130 @@ async function saveToDisk(){
     toast('Копия на Диске: '+backupName());
     ydSaveToken();
   }catch(e){toast('Диск: '+e.message+' — сохранила файлом');downloadFile(new Blob([backupJson()],{type:'application/json'}),backupName());}
+}
+/* ---------- синхронизация через Яндекс.Диск (комп — главный) ---------- */
+function syncEnabled(){try{return localStorage.getItem('kn_sync')!=='0';}catch(e){return true;}}
+function syncPath(){return '/МойАгент_бэкап/Копии данных приложений/KozaNostra_sync.json';}
+function syncAt(){return +localStorage.getItem('kn_sync_at')||0;}
+function syncMod(){return +localStorage.getItem('kn_mod')||0;}
+function syncWhen(ms){try{var d=new Date(ms);return d.getDate()+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes());}catch(e){return '';}}
+function syncFileJson(){var lk=lockData()||{};return JSON.stringify({app:'Koza Nostra',sync:1,at:Date.now(),ver:VER,enc:1,iter:lk.iter,salt:lk.salt,iv:lk.iv,ct:lk.ct});}
+function syncStatRender(){
+  var st=el('syncStat'); if(!st)return;
+  if(!ydToken()){st.innerHTML='Диск не подключён — синхронизация выключена.';return;}
+  var at=syncAt();
+  st.innerHTML='Синхронизация с Диском: '+(syncEnabled()?'включена':'выключена')+(at?' · последняя '+syncWhen(at):'');
+}
+var _syncT=null,_syncPaused=false;
+function syncPushSoon(){
+  if(!ydToken()||!syncEnabled()||_syncPaused)return;
+  clearTimeout(_syncT);
+  _syncT=setTimeout(function(){syncPush(true);},2500);
+}
+async function syncPush(silent){
+  var tok=ydToken(); if(!tok)return false;
+  try{
+    if(_saving)await _saving;
+    var H={Authorization:'OAuth '+tok};
+    var up=await fetch('https://cloud-api.yandex.net/v1/disk/resources/upload?path='+encodeURIComponent(syncPath())+'&overwrite=true',{headers:H});
+    var j=await up.json(); if(!j.href)throw new Error(j.message||'нет ссылки');
+    var body=syncFileJson();
+    var put=await fetch(j.href,{method:'PUT',body:body});
+    if(!put.ok)throw new Error('код '+put.status);
+    localStorage.setItem('kn_sync_at',String(JSON.parse(body).at));
+    syncStatRender();
+    if(!silent)toast('Синхронизировано с Диском');
+    return true;
+  }catch(e){ if(!silent)toast('Диск: '+e.message); return false; }
+}
+async function syncFetch(){
+  var tok=ydToken(); if(!tok)return null;
+  var H={Authorization:'OAuth '+tok};
+  var r=await fetch('https://cloud-api.yandex.net/v1/disk/resources/download?path='+encodeURIComponent(syncPath()),{headers:H});
+  if(r.status===404)return null;
+  var j=await r.json(); if(!j.href)return null;
+  var f=await fetch(j.href,{cache:'no-store'}); if(!f.ok)return null;
+  return await f.json();
+}
+async function syncDecode(f){
+  var lk=lockData()||{},k=KEY;
+  if(f.salt===lk.salt){ return await decStore(k,f); }
+  try{ return await decStore(k,f); }catch(e1){}
+  if(_pw){
+    try{ var k2=await deriveKey(_pw,b642buf(f.salt),f.iter||200000); return await decStore(k2,f); }catch(e2){}
+  }
+  var pw=prompt('Файл на Диске зашифрован другим паролем (на другом устройстве пароль был свой). Введи пароль от Диска:');
+  if(!pw)throw new Error('отменено');
+  k=await deriveKey(pw,b642buf(f.salt),f.iter||200000);
+  return await decStore(k,f);
+}
+function refreshAll(){
+  try{renderProjects();renderGantt();renderArticles();renderTodos();}catch(e){}
+  try{renderApps();renderStudy();renderExp();rbRender();syncStatRender();}catch(e){}
+}
+function applySynced(obj){
+  store.projects=obj.projects||[];store.tasks=obj.tasks||[];store.articles=obj.articles||[];store.apps=obj.apps||[];store.st=obj.st||{exams:[],cfg:null,done:{}};store.ex=obj.ex||{items:[],cats:[],cur:''};store.tk=obj.tk||store.tk;store.todos=obj.todos||[];store.todoLists=obj.todoLists||[];store.sortQueue=obj.sortQueue||[];store.sortYes=obj.sortYes||[];store.sortNo=obj.sortNo||[];store.sortHot=obj.sortHot||[];store.sortAct=obj.sortAct||[];store.sortDo=obj.sortDo||[];store.sortThink=obj.sortThink||[];store.sortRef=obj.sortRef||[];store.trash=obj.trash||[];store.stats=obj.stats||{added:0,deleted:0};store.calDates=obj.calDates||{};store.rbUndo=obj.rbUndo||[];store.ui=obj.ui||{};
+  try{cleanTodoLists();}catch(e){}
+  save();refreshAll();
+}
+async function syncAuto(){
+  if(!ydToken()||!syncEnabled())return;
+  try{
+    var f=await syncFetch();
+    var myAt=syncMod(),lastAt=syncAt();
+    if(!f){ syncPush(true); return; }
+    // на этом устройстве ещё пусто (первый заход) — берём версию с Диска
+    var empty=!(store.projects.length||store.tasks.length||store.articles.length||store.apps.length||(store.ex&&store.ex.items&&store.ex.items.length)||(store.tk&&store.tk.items&&store.tk.items.length)||(store.todos&&store.todos.length));
+    if(empty&&(f.at||0)>0){
+      try{
+        var obj0=await syncDecode(f); applySynced(obj0);
+        try{localStorage.setItem('kn_sync_at',String(f.at));}catch(e){}
+        toast('Взял версию с Диска ('+syncWhen(f.at)+')',4000);
+        return;
+      }catch(e){}
+    }
+    if((f.at||0)<=myAt){ if(myAt>lastAt)syncPush(true); return; }
+    if(myAt<=lastAt){
+      var obj=await syncDecode(f);
+      applySynced(obj);
+      try{localStorage.setItem('kn_sync_at',String(f.at));}catch(e){}
+      toast('Взял свежую версию с Диска ('+syncWhen(f.at)+')',4000);
+      return;
+    }
+    if(confirm('На Диске свежая версия с другого устройства ('+syncWhen(f.at)+'). Загрузить её? Текущая версия этого устройства сохранится файлом копии.')){
+      var obj2=await syncDecode(f);
+      if(_saving)await _saving;
+      downloadFile(new Blob([backupJson()],{type:'application/json'}),'перед_синхронизацией_'+backupName());
+      applySynced(obj2);
+      try{localStorage.setItem('kn_sync_at',String(f.at));}catch(e){}
+      toast('Взял версию с Диска ('+syncWhen(f.at)+')',4000);
+    }else{
+      _syncPaused=true;
+      toast('Оставил версию этого устройства, копию на Диске не тронул',4500);
+    }
+  }catch(e){}
+}
+async function syncNow(){
+  if(!ydToken()){toast('Диск не подключён — вставь токен в поле выше');return;}
+  toast('Синхронизирую…');
+  try{
+    var f=await syncFetch();
+    var myAt=syncMod(),lastAt=syncAt();
+    if(f&&(f.at||0)>myAt){
+      if(confirm('На Диске свежая версия с другого устройства ('+syncWhen(f.at)+'). Загрузить её? Текущая версия сохранится файлом.')){
+        if(_saving)await _saving;
+        downloadFile(new Blob([backupJson()],{type:'application/json'}),'перед_синхронизацией_'+backupName());
+        var obj=await syncDecode(f);
+        applySynced(obj);
+        localStorage.setItem('kn_sync_at',String(f.at));
+        toast('Взял версию с Диска');
+        return;
+      }
+      toast('Оставил версию этого устройства, копию на Диске не тронул',4500);
+      return;
+    }
+    await syncPush(false);
+  }catch(e){toast('Диск: '+e.message);}
 }
 function ydSaveToken(){
   var tok=ydToken();if(!tok)return;
@@ -4224,6 +4360,10 @@ document.addEventListener('DOMContentLoaded',function(){
     ydStatRender();toast('Токен сохранён');
   };
   el('btnBackup').onclick=saveToDisk;
+  el('btnSyncNow').onclick=syncNow;
+  el('chkSync').checked=syncEnabled();
+  el('chkSync').onchange=function(){try{localStorage.setItem('kn_sync',this.checked?'1':'0');}catch(e){}syncStatRender();if(this.checked)syncNow();};
+  syncStatRender();
   el('fileImport').onchange=function(e){
     var f=e.target.files[0];if(!f)return;var r=new FileReader();
     r.onload=async function(){try{var o=JSON.parse(r.result);var obj=o;
