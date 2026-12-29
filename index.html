@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v157 -->
+<!-- версия v158 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -430,7 +430,7 @@ body.fs #fsExit{display:flex}
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v157</span>
+      <span class="ver" id="ver">v158</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -1092,7 +1092,7 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 80px))}
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='157';
+var VER='158';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -1132,7 +1132,7 @@ function save(){
 function lockData(){try{return JSON.parse(localStorage.getItem(LOCKKEY)||'null');}catch(e){return null;}}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 var _tt=null;
-function toast(t){var e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(_tt);_tt=setTimeout(function(){e.classList.remove('show');},2400);}
+function toast(t,ms){var e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(_tt);_tt=setTimeout(function(){e.classList.remove('show');},ms||2400);}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function el(id){return document.getElementById(id);}
 
@@ -1626,9 +1626,12 @@ function expForm(type){
     var v=parseFloat(el('eSum').value)||0;
     if(v<=0){toast('Введи сумму');return;}
     var d=el('eDate').value||todayS();
-    exp().items.push({id:uid(),type:type,sum:v,cat:type==='in'?'':el('eCat').value,date:d,note:el('eNote').value.trim()});
+    var cid=type==='in'?'':el('eCat').value;
+    exp().items.push({id:uid(),type:type,sum:v,cat:cid,date:d,note:el('eNote').value.trim()});
     exp().cur=d.slice(0,7);
-    save();closeDlg();renderExp();toast('Сохранено');
+    save();closeDlg();renderExp();
+    var warnMsg=expLimitMsg(cid,exp().cur);
+    if(warnMsg)toast(warnMsg,5200); else toast('Сохранено');
   };
 }
 function expCatsForm(){
@@ -1684,6 +1687,18 @@ function expSummary(){
     '<div class="dlgfoot"><button class="btn" id="esCancel">Закрыть</button><button class="btn" id="esXls">Excel</button></div>');
   el('esCancel').onclick=closeDlg;
   el('esXls').onclick=expExcel;
+}
+function expLimitMsg(catId,mon){
+  if(!catId)return '';
+  var c=null, cats=exp().cats;
+  for(var i=0;i<cats.length;i++)if(cats[i].id===catId)c=cats[i];
+  if(!c||c.kind==='bill')return '';
+  var lim=+c.budget||0; if(!lim)return '';
+  var sp=0;
+  exp().items.forEach(function(x){ if(x.type!=='in'&&x.cat===catId&&(x.date||'').slice(0,7)===mon)sp+=(+x.sum||0); });
+  if(sp>lim)return 'ВЫШЕЛ ЗА ЛИМИТ: '+c.name+' — '+expRub(sp)+' из '+expRub(lim)+' (+'+expRub(sp-lim)+')';
+  if(sp>=lim*0.85)return 'К лимиту близко: '+c.name+' — '+expRub(sp)+' из '+expRub(lim);
+  return '';
 }
 function expExcel(){
   try{
@@ -3928,6 +3943,24 @@ function artForm(a){
   };
 }
 
+function expImport(obj){
+  if(!obj||!obj.ex)return 0;
+  var t=exp(), added=0;
+  var byName={}; t.cats.forEach(function(c){ byName[c.name.toLowerCase()]=c.id; });
+  var ids={}; t.items.forEach(function(x){ ids[x.id]=1; });
+  (obj.ex.cats||[]).forEach(function(c){
+    var k=(c.name||'').toLowerCase(); if(!k)return;
+    if(!byName[k]){ var id=c.id&&!byName[k]?c.id:uid(); t.cats.push({id:id,name:c.name,budget:+c.budget||0,kind:c.kind||'limit'}); byName[k]=id; }
+  });
+  (obj.ex.items||[]).forEach(function(x){
+    if(x.id&&ids[x.id])return;
+    var cid=x.cat;
+    if(x.catName){ var k=String(x.catName).toLowerCase(); if(byName[k])cid=byName[k]; }
+    t.items.push({id:x.id||uid(),type:x.type||'out',sum:+x.sum||0,cat:cid||'',date:x.date||todayS(),note:x.note||''});
+    added++;
+  });
+  return added;
+}
 function mergeIncoming(obj){
   store.todos=store.todos||[];
   var map={},added=0,upd=0,i;
@@ -4203,11 +4236,11 @@ document.addEventListener('DOMContentLoaded',function(){
         }
         try{obj=await decStore(k,o);}catch(err2){throw new Error('файл зашифрован другим паролем');}
       }
-      if(!obj.projects&&!obj.tasks)throw new Error('не тот файл');
-      var res=mergeIncoming(obj);
+      if(!obj.projects&&!obj.tasks&&!obj.ex&&!obj.apps&&!obj.st)throw new Error('не тот файл');
+      var res=mergeIncoming(obj);var exAdd=expImport(obj);
       aTag='';try{el('aSearch').value='';}catch(e){}
-      save();renderProjects();renderGantt();renderArticles();
-      toast('Добавлено проектов: '+res.added+', обновлено: '+res.upd+', задач: '+store.tasks.length);
+      save();renderProjects();renderGantt();renderArticles();try{renderExp();}catch(e){}
+      toast('Добавлено проектов: '+res.added+', обновлено: '+res.upd+', задач: '+store.tasks.length+(exAdd?', расходов: '+exAdd:''),4200);
     }catch(err){toast('Не получилось: '+err.message);}};
     r.readAsText(f);e.target.value='';
   };
