@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<!-- версия v155 -->
+<!-- версия v157 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3f8c94">
@@ -412,8 +412,13 @@ body.fs #fsExit{display:flex}
 .exrow .x:hover{color:#a84343}
 .excatrow{display:flex;gap:8px;margin-bottom:6px;align-items:center}
 .excatrow input{flex:1;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:13px;background:#fff}
-.excatrow input.b{width:110px;flex:0 0 110px;text-align:right}
+.excatrow input.b{width:100px;flex:0 0 100px;text-align:right}
+.excatrow select{flex:0 0 170px;border:1px solid var(--line);border-radius:8px;padding:6px;font:inherit;font-size:12px;background:#fff}
 .exhd{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700;margin:14px 0 8px}
+.exbillrow{display:flex;align-items:center;gap:10px;font-size:13.5px;margin-bottom:8px}
+.exbillrow .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exbillrow .s{font-weight:700;white-space:nowrap}
+.exbillrow .pr{font-weight:400;color:var(--muted);font-size:12px}
 </style>
 </head>
 <body>
@@ -425,7 +430,7 @@ body.fs #fsExit{display:flex}
     </div>
     <div class="topstat" id="projStats"></div>
     <div class="hbtns">
-      <span class="ver" id="ver">v155</span>
+      <span class="ver" id="ver">v157</span>
       <button class="iconbtn" id="btnFull" title="Во весь экран">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2e3a4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
       </button>
@@ -1087,7 +1092,7 @@ body.fs #tab-sorting{--sch:min(86vw,calc(100vh - 80px))}
 <div class="toast" id="toast"></div>
 
 <script>
-var VER='155';
+var VER='157';
 var LS='projects_site_v1';
 var COLORS=['#000000','#a84343','#8a5a3c','#1f4e79','#ee8a1f','#478759','#ffca28','#7b5a9e'];
 var STATUS=['new','work','done'];
@@ -1520,17 +1525,23 @@ function tkpOpen(x){
 
 
 /* ---------- расходы и бюджет (по мотивам Taskade Expense Tracker) ---------- */
-var EXDEF=[['Ипотека',25029],['Кредитки и рассрочки',13373],['ЖКХ',8538],['Связь и интернет',2880],['Лекарства',5076],['Еда',10000],['Бензин',5000],['Сигареты',5370],['Личное',3000],['Прочее',0]];
+var EXDEF=[['Ипотека',25029,'bill'],['Кредитки и рассрочки',13373,'bill'],['ЖКХ',8538,'bill'],['Связь и интернет',2880,'bill'],['Лекарства',5076,'limit'],['Еда',10000,'limit'],['Бензин',5000,'limit'],['Сигареты',5370,'limit'],['Личное',3000,'limit'],['Прочее',0,'limit']];
+var EXBILL=['Ипотека','Кредитки и рассрочки','ЖКХ','Связь и интернет'];
 function exp(){
   if(!store.ex||typeof store.ex!=='object')store.ex={items:[],cats:[],cur:''};
   var t=store.ex;
   if(!t.items)t.items=[];
-  if(!t.cats||!t.cats.length)t.cats=EXDEF.map(function(c){return {id:uid(),name:c[0],budget:c[1]};});
+  if(!t.cats||!t.cats.length)t.cats=EXDEF.map(function(c){return {id:uid(),name:c[0],budget:c[1],kind:c[2]};});
+  t.cats.forEach(function(c){ if(!c.kind) c.kind=(EXBILL.indexOf(c.name)>=0?'bill':'limit'); });
   if(!t.cur)t.cur=todayS().slice(0,7);
   return t;
 }
 function expCatName(id){var c=exp().cats;for(var i=0;i<c.length;i++)if(c[i].id===id)return c[i].name;return 'Без категории';}
 function expCur(){return exp().items.filter(function(x){return (x.date||'').slice(0,7)===exp().cur;}).sort(function(a,b){return (b.date||'')<(a.date||'')?-1:1;});}
+function expPrevMon(m){ var y=+m.slice(0,4), mm=+m.slice(5,7)-1; mm--; if(mm<0){mm=11;y--;} return y+'-'+pad(mm+1); }
+function expPrevList(){ var pm=expPrevMon(exp().cur); return exp().items.filter(function(x){return (x.date||'').slice(0,7)===pm;}); }
+function expSumBy(list){ var o={}; list.forEach(function(x){ if(x.type==='in')return; o[x.cat]=(o[x.cat]||0)+(+x.sum||0); }); return o; }
+function expLastSum(catId){ var arr=exp().items.filter(function(x){return x.type!=='in'&&x.cat===catId&&(x.date||'')<exp().cur+'-99';}).sort(function(a,b){return (a.date||'')<(b.date||'')?1:-1;}); return arr.length?(+arr[0].sum||0):0; }
 function expRub(n){return (Math.round(n*100)/100).toLocaleString('ru-RU')+' ₽';}
 var EXMN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 function renderExp(){
@@ -1539,33 +1550,49 @@ function renderExp(){
   el('exMon').textContent=EXMN[mm]+' '+yy;
   var out=0,inc=0;
   list.forEach(function(x){ if(x.type==='in')inc+=(+x.sum||0); else out+=(+x.sum||0); });
-  var plan=0; t.cats.forEach(function(c){plan+=(+c.budget||0);});
+  var byCat=expSumBy(list), prevByCat=expSumBy(expPrevList());
+  var bills=t.cats.filter(function(c){return c.kind==='bill';});
+  var lims=t.cats.filter(function(c){return c.kind!=='bill';});
+  var sumBill=0,sumLim=0;
+  bills.forEach(function(c){sumBill+=byCat[c.id]||0;});
+  lims.forEach(function(c){sumLim+=(byCat[c.id]||0);});
+  var plan=0; lims.forEach(function(c){plan+=(+c.budget||0);});
   el('exTop').innerHTML=
     '<div class="excard"><div class="l">Расходы</div><div class="v">'+expRub(out)+'</div></div>'+
     '<div class="excard"><div class="l">Доходы</div><div class="v">'+expRub(inc)+'</div></div>'+
     '<div class="excard"><div class="l">Остаток</div><div class="v">'+expRub(inc-out)+'</div></div>'+
-    '<div class="excard"><div class="l">Бюджет месяца</div><div class="v">'+expRub(plan)+'</div>'+
-    '<div class="l" style="margin-top:6px;text-transform:none;letter-spacing:0">потрачено '+Math.round(plan?out/plan*100:0)+'% от плана</div></div>';
+    '<div class="excard"><div class="l">Месяц по плану</div><div class="v">'+expRub(sumBill+plan)+'</div>'+
+      '<div class="l" style="margin-top:6px;text-transform:none;letter-spacing:0">обяз. '+expRub(sumBill)+' · траты '+expRub(sumLim)+' из '+expRub(plan)+'</div></div>';
   // предупреждения
   var w='';
-  var byCat={};
-  list.forEach(function(x){ if(x.type==='in')return; byCat[x.cat]=(byCat[x.cat]||0)+(+x.sum||0); });
-  var over=[],near=[];
-  t.cats.forEach(function(c){ var sp=byCat[c.id]||0, b=+c.budget||0; if(!b)return; if(sp>b)over.push(c.name+' — '+expRub(sp)+' из '+expRub(b)+' (+'+expRub(sp-b)+')'); else if(sp>=b*0.85)near.push(c.name+' — '+expRub(sp)+' из '+expRub(b)); });
-  if(over.length)w+='<div class="exwarn"><b>Превышен бюджет:</b><br>'+over.map(esc).join('<br>')+'</div>';
+  var over=[],near=[],jump=[];
+  lims.forEach(function(c){ var sp=byCat[c.id]||0, b=+c.budget||0; if(!b)return; if(sp>b)over.push(c.name+' — '+expRub(sp)+' из '+expRub(b)+' (+'+expRub(sp-b)+')'); else if(sp>=b*0.85)near.push(c.name+' — '+expRub(sp)+' из '+expRub(b)); });
+  bills.forEach(function(c){ var sp=byCat[c.id]||0, pr=prevByCat[c.id]||0; if(sp&&pr&&sp>pr*1.1)jump.push(c.name+' — '+expRub(sp)+', в прошлом месяце '+expRub(pr)+' (+'+Math.round((sp/pr-1)*100)+'%)'); });
+  if(over.length)w+='<div class="exwarn"><b>Превышен лимит:</b><br>'+over.map(esc).join('<br>')+'</div>';
+  if(jump.length)w+='<div class="exwarn soft"><b>Выше прошлого месяца:</b><br>'+jump.map(esc).join('<br>')+'</div>';
   if(near.length)w+='<div class="exwarn soft"><b>Почти исчерпано:</b><br>'+near.map(esc).join('<br>')+'</div>';
   if(!list.length)w+='<div class="extop"><div class="excard" style="flex:1"><div class="v" style="font-size:15px;font-weight:600">Пока пусто — нажми «+ Расход»</div></div></div>';
   el('exWarn').innerHTML=w;
-  // полосы
+  // бюджет по категориям: обязательные платёжи без полосы, траты — с полосой
   var b='';
-  t.cats.forEach(function(c){
-    var sp=byCat[c.id]||0, lim=+c.budget||0;
-    var pct=lim?Math.min(100,Math.round(sp/lim*100)):0;
-    var cls=lim?(sp>lim?'over':(sp>=lim*0.85?'near':'')):'';
-    b+='<div class="exbarrow"><div class="n">'+esc(c.name)+'</div><div class="p"><i class="'+cls+'" style="width:'+(lim?pct:(sp?100:0))+'%"></i></div>'+
-       '<div class="s">'+(lim?expRub(sp)+' / '+expRub(lim):expRub(sp))+'</div></div>';
-  });
-  el('exBars').innerHTML=b;
+  if(bills.length){
+    b+='<div class="exhd" style="margin-top:0">Обязательные платежи — сумма каждый месяц разная</div>';
+    bills.forEach(function(c){
+      var sp=byCat[c.id]||0, pr=prevByCat[c.id]||0;
+      b+='<div class="exbillrow"><div class="n">'+esc(c.name)+'</div><div class="s">'+(sp?expRub(sp):'—')+(pr?' <span class="pr">· в прошлом '+expRub(pr)+'</span>':'')+'</div></div>';
+    });
+  }
+  if(lims.length){
+    b+='<div class="exhd">'+(bills.length?'Траты с лимитом':'Бюджет по категориям')+'</div>';
+    lims.forEach(function(c){
+      var sp=byCat[c.id]||0, lim=+c.budget||0;
+      var pct=lim?Math.min(100,Math.round(sp/lim*100)):0;
+      var cls=lim?(sp>lim?'over':(sp>=lim*0.85?'near':'')):'';
+      b+='<div class="exbarrow"><div class="n">'+esc(c.name)+'</div><div class="p"><i class="'+cls+'" style="width:'+(lim?pct:(sp?100:0))+'%"></i></div>'+
+         '<div class="s">'+(lim?expRub(sp)+' / '+expRub(lim):expRub(sp))+'</div></div>';
+    });
+  }
+  el('exBars').innerHTML=b||'<div class="empty">Категорий нет.</div>';
   // список
   var h='';
   list.forEach(function(x){
@@ -1587,6 +1614,14 @@ function expForm(type){
     '<div class="fld"><label>Заметка (что купила / откуда доход)</label><input type="text" id="eNote" placeholder="например: продукты на неделю"></div>'+
     '<div class="dlgfoot"><button class="btn" id="eCancel">Отмена</button><button class="btn primary" id="eOk">Сохранить</button></div>');
   el('eCancel').onclick=closeDlg;
+  if(el('eCat')){
+    var setPrev=function(){
+      var last=expLastSum(el('eCat').value), f=el('eSum');
+      f.placeholder=last?('в прошлый раз '+last):'0';
+      if(last && !parseFloat(f.value)) f.value=last;
+    };
+    el('eCat').onchange=setPrev; setPrev();
+  }
   el('eOk').onclick=function(){
     var v=parseFloat(el('eSum').value)||0;
     if(v<=0){toast('Введи сумму');return;}
@@ -1599,18 +1634,20 @@ function expForm(type){
 function expCatsForm(){
   var t=exp();
   var rows=t.cats.map(function(c,i){
-    return '<div class="excatrow" data-ci="'+i+'"><input value="'+esc(c.name)+'" placeholder="название"><input class="b" type="number" min="0" value="'+(+c.budget||0)+'" placeholder="лимит"><button class="btn small danger" data-cdel="'+i+'">×</button></div>';
+    return '<div class="excatrow" data-ci="'+i+'" data-cid="'+esc(c.id||'')+'"><input value="'+esc(c.name)+'" placeholder="название">'
+      +'<select class="k"><option value="bill"'+(c.kind==='bill'?' selected':'')+'>платёж, сумма меняется</option><option value="limit"'+(c.kind!=='bill'?' selected':'')+'>траты с лимитом</option></select>'
+      +'<input class="b" type="number" min="0" value="'+(+c.budget||0)+'" placeholder="лимит"><button class="btn small danger" data-cdel="'+i+'">×</button></div>';
   }).join('');
   openDlg('<h2>Категории и лимиты в месяц</h2>'+
-    '<div class="fld"><div class="exhd" style="margin-top:0">Категория · лимит, ₽</div><div id="exCatRows">'+rows+'</div>'+
+    '<div class="fld"><div class="exhd" style="margin-top:0">Категория · тип · лимит, ₽</div><div id="exCatRows">'+rows+'</div>'+
     '<button class="btn small" id="exCatAdd">+ категория</button></div>'+
-    '<div class="tagline" style="margin-top:8px">Лимит 0 — без контроля, полоса не краснеет.</div>'+
+    '<div class="tagline" style="margin-top:8px">«Платёж» — сумма каждый месяц разная (ипотека, ЖКХ, связь, кредитки): лимит не нужен, видно прошлый месяц. «Траты с лимитом» — контроль по полосе; лимит 0 — без контроля.</div>'+
     '<div class="dlgfoot"><button class="btn" id="ecCancel">Отмена</button><button class="btn primary" id="ecOk">Сохранить</button></div>');
   el('ecCancel').onclick=closeDlg;
   el('exCatAdd').onclick=function(){
     var box=el('exCatRows'), i=box.children.length;
     var d=document.createElement('div'); d.className='excatrow'; d.setAttribute('data-ci',i);
-    d.innerHTML='<input value="" placeholder="название"><input class="b" type="number" min="0" value="" placeholder="лимит"><button class="btn small danger" data-cdel="'+i+'">×</button>';
+    d.innerHTML='<input value="" placeholder="название"><select class="k"><option value="limit" selected>траты с лимитом</option><option value="bill">платёж, сумма меняется</option></select><input class="b" type="number" min="0" value="" placeholder="лимит"><button class="btn small danger" data-cdel="'+i+'">×</button>';
     box.appendChild(d); d.querySelector('input').focus();
   };
   el('exCatRows').addEventListener('click',function(e){
@@ -1620,8 +1657,9 @@ function expCatsForm(){
     var out=[];
     el('exCatRows').querySelectorAll('.excatrow').forEach(function(r){
       var ins=r.querySelectorAll('input');
+      var sl=r.querySelector('select');
       var nm=(ins[0].value||'').trim(); if(!nm)return;
-      out.push({id:uid(),name:nm,budget:parseFloat(ins[1].value)||0});
+      out.push({id:r.getAttribute('data-cid')||uid(),name:nm,budget:parseFloat(ins[1].value)||0,kind:(sl&&sl.value)||'limit'});
     });
     if(!out.length){toast('Нужна хотя бы одна категория');return;}
     exp().cats=out; save();closeDlg();renderExp();toast('Категории сохранены');
@@ -1634,14 +1672,15 @@ function expSummary(){
     if(x.type==='in'){inc+=(+x.sum||0);return;}
     out+=(+x.sum||0); byCat[x.cat]=(byCat[x.cat]||0)+(+x.sum||0);
   });
+  var pv=expSumBy(expPrevList());
   var rows=t.cats.map(function(c){
-    var sp=byCat[c.id]||0, lim=+c.budget||0;
-    return '<tr><td>'+esc(c.name)+'</td><td>'+(lim?expRub(lim):'—')+'</td><td>'+expRub(sp)+'</td><td>'+(lim?expRub(lim-sp):'—')+'</td></tr>';
+    var sp=byCat[c.id]||0, lim=+c.budget||0, isBill=(c.kind==='bill');
+    return '<tr><td>'+esc(c.name)+(isBill?' <span style="color:#8b9099;font-size:11px">платёж</span>':'')+'</td><td>'+(isBill?'—':(lim?expRub(lim):'—'))+'</td><td>'+(pv[c.id]?expRub(pv[c.id]):'—')+'</td><td>'+expRub(sp)+'</td><td>'+(isBill?'—':(lim?expRub(lim-sp):'—'))+'</td></tr>';
   }).join('');
   openDlg('<h2>Сводка за '+EXMN[+t.cur.slice(5,7)-1]+' '+t.cur.slice(0,4)+'</h2>'+
     '<div class="tagline" style="margin-bottom:10px">Расходы: <b>'+expRub(out)+'</b> · Доходы: <b>'+expRub(inc)+'</b> · Остаток: <b>'+expRub(inc-out)+'</b></div>'+
     '<div style="overflow:auto"><table class="tktbl" style="border:1px solid var(--line);width:100%;border-collapse:collapse;font-size:13px">'+
-    '<thead><tr><th style="text-align:left;padding:6px 8px">Категория</th><th style="text-align:right;padding:6px 8px">Лимит</th><th style="text-align:right;padding:6px 8px">Потрачено</th><th style="text-align:right;padding:6px 8px">Остаток</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<thead><tr><th style="text-align:left;padding:6px 8px">Категория</th><th style="text-align:right;padding:6px 8px">Лимит</th><th style="text-align:right;padding:6px 8px">Прошлый мес.</th><th style="text-align:right;padding:6px 8px">Потрачено</th><th style="text-align:right;padding:6px 8px">Остаток</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
     '<div class="dlgfoot"><button class="btn" id="esCancel">Закрыть</button><button class="btn" id="esXls">Excel</button></div>');
   el('esCancel').onclick=closeDlg;
   el('esXls').onclick=expExcel;
@@ -1652,9 +1691,10 @@ function expExcel(){
     list.forEach(function(x){ if(x.type==='in'){inc+=(+x.sum||0);return;} out+=(+x.sum||0); byCat[x.cat]=(byCat[x.cat]||0)+(+x.sum||0); });
     var go=function(){
       var wb=XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Категория','Лимит','Потрачено','Остаток']].concat(t.cats.map(function(c){var sp=byCat[c.id]||0;return [c.name,+c.budget||0,sp,(+c.budget||0)-sp];}))), 'По категориям');
+      var pvx=expSumBy(expPrevList());
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Категория','Тип','Лимит','Прошлый месяц','Потрачено','Остаток']].concat(t.cats.map(function(c){var sp=byCat[c.id]||0;return [c.name,c.kind==='bill'?'платёж':'траты',(c.kind==='bill'?0:+c.budget||0),pvx[c.id]||0,sp,(c.kind==='bill'?0:(+c.budget||0)-sp)];}))), 'По категориям');
       XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Дата','Тип','Категория','Сумма','Заметка']].concat(list.map(function(x){return [x.date,x.type==='in'?'доход':'расход',x.type==='in'?'—':expCatName(x.cat),+x.sum||0,x.note||''];}))), 'Операции');
-      XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Показатель','Значение'],['Расходы',out],['Доходы',inc],['Остаток',inc-out],['Бюджет месяца',t.cats.reduce(function(a,c){return a+(+c.budget||0);},0)]]), 'Итоги');
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Показатель','Значение'],['Расходы',out],['Доходы',inc],['Остаток',inc-out],['Обязательные платежи',t.cats.filter(function(c){return c.kind==='bill';}).reduce(function(a,c){return a+(byCat[c.id]||0);},0)],['Лимиты трат',t.cats.filter(function(c){return c.kind!=='bill';}).reduce(function(a,c){return a+(+c.budget||0);},0)]]), 'Итоги');
       XLSX.writeFile(wb,'Расходы_'+t.cur+'.xlsx');
       toast('Excel сохранён');
     };
